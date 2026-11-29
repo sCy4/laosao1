@@ -67,7 +67,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   ok((await js(() => document.querySelector('.steps').innerText.replace(/\n/g, '/'))) === '召喚替身/進行中/驗收/付款/完成', 'stepper = 召喚替身/進行中/驗收/付款/完成（第十五版）');
   await act('openNotes');
   const n1 = await js(() => Array.from(document.querySelectorAll('.note')).map(n => n.innerText.replace(/\n/g, ' | ')));
-  ok(n1.length > 0 && n1.every(x => x.split(' | ').length === 3), 'notes: text | 案件 | 時間 → ' + n1.slice(0, 3).join(' ;; '));
+  ok(n1.length > 0 && n1.every(x => /^.+ \| (剛剛|\d+ (分鐘|小時|天)前) \| 案件 \| \S+・\d+月\d+日/.test(x)), 'notes: 內容 | 時間 | 案件 | 地點・日期（第十八版：時間在第一行右邊，案件資訊前面標「案件」） → ' + n1.slice(0, 3).join(' ;; '));
   ok(errs.length === 0, 'no console errors ' + JSON.stringify(errs));
   console.log(fails ? fails + ' FAILED' : 'ALL PASSED');
   await b.close();

@@ -52,9 +52,9 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
 
     // 8. 通知：第二行是「地點・日期 開工至結束時間」，第一行粗體
     await go('#browse'); await act('openNotes'); await W(200);
-    const n = await js(() => Array.from(document.querySelectorAll('.note')).map(x => ({ t: x.querySelector('.note-time span').textContent, w: getComputedStyle(x.querySelector('.note-txt')).fontWeight })));
-    ok(n.length > 0 && n.every(x => /^\S+・\d+月\d+日（[日一二三四五六]）\d\d:\d\d 至 \d\d:\d\d$/.test(x.t) && x.w === '700'), w + 'px 8 通知第二行寫地點、日期、開工到結束時間，第一行粗體 → ' + (n[0] && n[0].t));
-    ok(await js(() => document.documentElement.scrollWidth <= innerWidth && Array.from(document.querySelectorAll('.note-time')).every(x => x.scrollWidth <= x.clientWidth + 1)), w + 'px 8 通知第二行放得下（放不下時「多久以前」換到下一行）');
+    const n = await js(() => Array.from(document.querySelectorAll('.note')).map(x => ({ t: x.querySelector('.note-case span:last-child').textContent, l: x.querySelector('.note-case-l').textContent, w: getComputedStyle(x.querySelector('.note-txt')).fontWeight })));  /* 第十八版：第二行前面標「案件」 */
+    ok(n.length > 0 && n.every(x => /^\S+・\d+月\d+日（[日一二三四五六]）\d\d:\d\d 至 \d\d:\d\d$/.test(x.t) && x.l === '案件' && x.w === '700'), w + 'px 8 通知第二行標「案件」，寫地點、日期、開工到結束時間，第一行粗體 → ' + (n[0] && n[0].t));
+    ok(await js(() => document.documentElement.scrollWidth <= innerWidth && Array.from(document.querySelectorAll('.note-case, .note-top')).every(x => x.scrollWidth <= x.clientWidth + 1)), w + 'px 8 通知每一行都放得下（時間在第一行右邊）');
     await act('close');
 
     ok(errs.length === 0, w + 'px no console errors ' + JSON.stringify(errs));

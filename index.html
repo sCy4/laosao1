@@ -1086,6 +1086,43 @@ nav.tabs .upd-dot.tab{position:absolute;top:12px;left:calc(50% - 26px);width:10p
 :root{--upd:var(--md-primary)}  /* 第十六版：黃點改成 Material 常見的主色藍點 */
 .seg button>.muted{margin-left:-8px}  /* 「我是替身（2）」：全形括號左邊本來就有空白，不再多空 */
 
+/* 第十八版 */
+/* 2. 你的下一步：灰底（M3 filled card），放在摘要卡上面 */
+.card.next,.card.next.act{background:var(--md-surface-container-high);border-color:transparent;box-shadow:none;--field-bg:var(--md-surface-container-high)}
+.card.next .chosen{background:var(--md-surface-container-lowest)}
+/* 3. 發案按鈕更明顯：主色實心 */
+.fab{background:var(--md-primary);color:var(--md-on-primary);font-size:16px;font-weight:700;height:60px;padding:0 24px 0 18px;border-radius:18px}
+.fab svg{width:26px;height:26px}
+.fab.mini{padding:0 17px}
+@media (hover:hover){.fab:hover{background-image:linear-gradient(rgba(255,255,255,.08),rgba(255,255,255,.08))}}
+/* 4. 付款進度：兩格的進度條 */
+.steps.pay{grid-template-columns:repeat(2,1fr);margin:4px 0 4px}
+/* 1. 學號・性別・系級盡量不換行：放不下才用「…」 */
+.idline,.idblock.big .idline{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.idline .dot{margin:0 6px}
+.card.mini>.row.between>.idblock{flex:1 0 auto;max-width:100%}  /* 標記過的人：標記太長就換到下一行，不擠學號 */
+.pickbox{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;row-gap:2px;align-items:start}
+.pickbox>.grow,.pickbox .idblock{display:contents}
+.pickbox .id-name{grid-column:1;grid-row:1;align-self:center}
+.pickbox>.price{grid-column:2;grid-row:1}
+.pickbox .idline{grid-column:1/-1;grid-row:2}
+.pickbox .tagline{grid-column:1/-1;grid-row:3}
+.offer-row{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;row-gap:2px;align-items:start}
+.offer-row>.grow,.offer-row .idblock,.offer-row>.offer-side{display:contents}
+.offer-row .id-name{grid-column:1;grid-row:1;align-self:center}
+.offer-row .offer-side>.price{grid-column:2;grid-row:1;margin-top:0}
+.offer-row .idline{grid-column:1/-1;grid-row:2}
+.offer-row .offer-tag,.offer-row .offer-full{grid-column:1;grid-row:3}
+.offer-row .offer-tag+.offer-full{grid-row:4}
+.offer-row .offer-side>.btn{grid-column:2;grid-row:3/span 2;align-self:start;margin-top:6px}
+/* 7. 通知：時間在第一行右邊，第二行是「案件」＋地點和日期時間 */
+.note-top{display:flex;align-items:baseline;gap:12px}
+.note-top .note-txt{flex:1;min-width:0}
+.note-ago{flex:none;font-size:12px;line-height:16px;color:var(--md-on-surface-variant);white-space:nowrap}
+.note-case{display:flex;align-items:baseline;gap:6px;margin-top:2px;font-size:14px;line-height:20px;color:var(--md-on-surface-variant)}
+.note-case-l{flex:none;padding:0 6px;border-radius:4px;background:var(--md-surface-container-highest);font-size:12px;line-height:18px;font-weight:500}
+main>.card.linkrow{margin-top:12px}
+
 /* 系統設定「減少動態效果」時：沒有水波紋和動畫，按下時改成整塊變深 */
 @media (prefers-reduced-motion:reduce){
   .k-ripple{display:none}
@@ -1628,7 +1665,9 @@ function mineView(){
     :'<p class="small muted">目前沒有需要你處理的事。</p>')+
   '<h2 class="grp-h">全部案件（'+S.tasks.filter(t=>G.work.some(g=>g[1](t))||G.own.some(g=>g[1](t))).length+'）'+dot(updK('work')||updK('own'))+'</h2>'+
   '<div class="seg" role="tablist">'+[['work','我是替身'],['own','我是本體']].map(([v,l])=>'<button role="tab" aria-selected="'+(k===v)+'" class="'+(k===v?'on':'')+'" data-act="seg" data-k="mineRole" data-v="'+v+'">'+l+'<span class="muted small">（'+cnt(v)+'）</span>'+dot(updK(v))+'</button>').join('')+'</div>'+
-  (groups||none);
+  (groups||none)+
+  /* 第十八版：我的案件最下面也能到過去的案件 */
+  '<button class="card linkrow" data-act="past"><span class="grow"><b>過去的案件</b><span class="small muted">已完成 <b class="cnt">'+historyList(id).length+'</b> 筆、已取消 <b class="cnt">'+cancelledList(id).length+'</b> 筆</span></span><span class="chev" aria-hidden="true">›</span></button>';
 }
 
 function pfdef(){const d=new Date(now()+D);return {date:toDate(d),start:'10:00',end:'11:00',building:'',meet:'',gender:'不限',budget:'',note:''};}
@@ -1799,7 +1838,8 @@ function notesSheet(){
   const list=myNotes(),fresh=ui.noteFresh||[];
   return '<div class="row between"><h2>通知</h2><button class="btn ghost sm" data-act="close">關閉</button></div>'+
     (list.length?'<div class="notes">'+list.map(n=>{const t=n.taskId?T(n.taskId):null;
-      return '<button class="note'+(fresh.indexOf(n.id)>=0?' new':'')+'" data-act="openNote" data-id="'+n.id+'"><span class="note-txt">'+esc(n.text)+'</span><span class="note-time"><span>'+(t?esc(label(t)):'')+'</span><span>'+ago(n.at)+'</span></span></button>';}).join('')+'</div>'
+      return '<button class="note'+(fresh.indexOf(n.id)>=0?' new':'')+'" data-act="openNote" data-id="'+n.id+'"><span class="note-top"><span class="note-txt">'+esc(n.text)+'</span><span class="note-ago">'+ago(n.at)+'</span></span>'+
+        (t?'<span class="note-case"><span class="note-case-l">案件</span><span>'+esc(label(t))+'</span></span>':'')+'</button>';  /* 第十八版：通知的時間放在第一行右邊；第二行前面標「案件」，看得出那是案件的日期時間 */}).join('')+'</div>'
       :'<p class="small muted">目前沒有通知。</p>');
 }
 function sweep(){
@@ -1900,7 +1940,7 @@ function commentSection(t,r){
   if(r==='viewer'||!t.assignee)return '';
   const can=CMT_OPEN.indexOf(t.status)>=0,list=t.comments||[];
   if(!can&&!list.length)return '';
-  return '<section class="card" id="cmt-sec"><div class="row between"><h2>留言板</h2><span class="small muted">只有你們兩人看得到</span></div>'+
+  return '<section class="card" id="cmt-sec"><h2>留言板</h2>'+
     (list.length?'<div class="cmts">'+list.map(c=>{const mine=c.user===S.me,x=u(c.user);
       return '<div class="cmt'+(mine?' mine':'')+'"><div class="cmt-meta">'+(mine?'你':esc(x.name))+'・'+fmtShort(c.at)+'</div>'+(c.text?'<div class="cmt-txt">'+esc(c.text)+'</div>':'')+
         (c.imgs&&c.imgs.length?'<div class="cmt-imgs">'+c.imgs.map((src,i)=>'<img src="'+src+'" alt="留言照片 '+(i+1)+'" data-act="viewImg">').join('')+'</div>':'')+
@@ -1980,10 +2020,9 @@ function summaryCard(t){
 }
 /* 付款進度：從看的人的角度寫（你／本體／替身） */
 function payBanner(t,r){
-  const paid=t.status==='paid',late=t.confirmedAt&&now()>payRemindAt(t);
-  const a=r==='poster'?(paid?'你已付款':'你付款'):(paid?'本體已付款':'本體付款');
-  const b=r==='poster'?'替身確認收款':'你確認收款';
-  return '<div class="chosen paysteps"><span class="'+(paid?'ok':'')+'">'+a+'</span><span>'+b+'</span>'+(late?'<span class="small late">已經超過 24 小時，請雙方盡快確認。</span>':'')+'</div>';
+  /* 第十八版：和頂端的進度條同一套樣子（點加連接線） */
+  const paid=t.status==='paid',a=r==='poster'?'你付款':'本體付款',b=r==='poster'?'替身確認收款':'你確認收款';
+  return '<ol class="steps pay" aria-label="付款進度"><li class="'+(paid?'past':'cur')+'"><span class="dot"></span><span>'+a+'</span></li><li class="'+(paid?'cur':'')+'"><span class="dot"></span><span>'+b+'</span></li></ol>';
 }
 /* 「你的下一步」：一張卡、一個主要按鈕。輪到你做事時，卡片外框會變成主色。 */
 function nextStep(t,r){
@@ -2045,7 +2084,7 @@ function nextStep(t,r){
     const b=w.bank,autoNote=t.autoConfirmed?'<p class="small muted">'+(r==='poster'?'你沒有在 3 天內驗收，已自動驗收完成。':'本體沒有在 3 天內驗收，已自動驗收完成。')+'</p>':'';
     if(r==='poster'){
       const lp=w.linepay,ways=[b?'bank':'',lp?'linepay':''].filter(Boolean),opts=ways,one=opts.length===1,WN={bank:'銀行轉帳',linepay:'LINE Pay'};
-      let body=autoNote+payBanner(t,r)+'<div class="row between pc-row"><span class="muted">金額</span><b class="price">'+ntd(t.price)+'</b></div>';
+      let body=autoNote+payBanner(t,r);
       /* 替身把收款方式全部移除了：不能按「我已付款」，等替身設定好（設定後會通知你） */
       if(!ways.length)return card('付款給替身',body+'<div class="banner warn">替身還沒設定收款方式，設定好之後你才能付款，到時會通知你。可以先在留言板提醒替身。</div>',false);
       body+=
@@ -2056,23 +2095,23 @@ function nextStep(t,r){
         if(k==='bank')body+=(b?'<div class="bank"><div><span class="small muted">銀行</span><b>'+b.code+' '+(BANKS[b.code]||'')+'</b></div><div><span class="small muted">帳號</span><b class="mono">'+esc(b.acct)+'</b></div><div><span class="small muted">戶名</span><b>'+esc(b.name)+'</b></div></div>'+
             '<button class="btn ghost sm" type="button" data-act="copy" data-v="'+esc(b.acct)+'">複製帳號</button>':'')+
           '<div class="field"><label for="l5">你的匯款帳號末五碼</label><input id="l5" name="last5" inputmode="numeric" maxlength="5"></div>';
-        else body+=lp?'<img class="qr" src="'+lp.qr+'" alt="'+esc(w.name)+'的 LINE Pay 收款碼" data-act="viewImg"><span class="small muted">用 LINE Pay 掃描收款碼付款。</span>':'';
+        else body+=lp?'<img class="qr" src="'+lp.qr+'" alt="'+esc(w.name)+'的 LINE Pay 收款碼" data-act="viewImg">':'';
         body+='</div></div>';
       });
-      body+='</div></div><p class="small muted">只付款到這裡顯示的收款方式。對方私下要求改用其他帳號或收款碼的話，請先確認清楚再付款。</p>'+
+      body+='</div></div>'+
         '<button class="btn block" type="submit">我已付款</button></form>';
       return card('付款給替身',body,true);
     }
     if(r==='worker'&&!hasPay(w))return card('設定收款方式',autoNote+'<p class="small">本體已驗收，要付款 NT$ '+money(t.price)+' 給你，但你還沒設定收款方式。設定好之後本體才能付款。</p>'+
       '<button class="btn block" data-act="setupPay" data-id="'+t.id+'">設定收款方式</button>',true);
-    if(r==='worker')return card('等本體付款',autoNote+payBanner(t,r)+'<p class="small">本體已驗收，會付款 NT$ '+money(t.price)+' 給你。</p>',false);
+    if(r==='worker')return card('等本體付款',autoNote+payBanner(t,r),false);
     return '';
   }
   if(t.status==='paid'){
     const how=t.payment.last5?'匯款，帳號末五碼 <b class="mono">'+esc(t.payment.last5)+'</b>':'用 '+esc(t.payment.method)+' 付款';
-    if(r==='worker')return card('確認收款',payBanner(t,r)+'<p>本體表示已'+how+'，金額 <b class="price">NT$ '+money(t.price)+'</b>。</p>'+
+    if(r==='worker')return card('確認收款',payBanner(t,r)+'<p>本體表示已'+how+'。</p>'+
       '<button class="btn block" data-act="received" data-id="'+t.id+'">我已收款</button><p class="small muted">還沒收到的話，先在留言板跟本體確認。</p>',true);
-    if(r==='poster')return card('等替身確認收款',payBanner(t,r)+'<p class="small">你已'+how+'，等替身確認收款。</p>',false);
+    if(r==='poster')return card('待替身確認收款',payBanner(t,r)+'<p class="small">你已'+how+'。</p>',false);
     return '';
   }
   if(t.status==='closed'){
@@ -2132,8 +2171,8 @@ function detailView(){
   const r=role(t,S.me),p=u(t.poster),w=t.assignee?u(t.assignee):null,out=[];
   const bid=S.me&&(t.status==='open'||t.status==='pending')&&!!offerOf(t,S.me);
   if(r!=='viewer'||bid)out.push(stepper(t));  /* 本體、替身，以及出過價的人（案件已經在他的「我的案件」裡）看得到進度條 */
+  out.push(nextStep(t,r));  /* 第十八版：你的下一步放在摘要卡上面（灰底），熟悉的人一打開就按得到 */
   out.push(summaryCard(t));
-  out.push(nextStep(t,r));
   if(r==='viewer'){const g=tagOf(t.poster);if(g)out.push('<div class="banner tagnote">這位本體'+tagChip(g)+'</div>');}
   out.push(commentSection(t,r));
   if(w&&r!=='viewer'&&t.status!=='pending')out.push(r==='poster'?personCard('替身',w,false):personCard('本體',p,false));

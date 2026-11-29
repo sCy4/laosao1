@@ -191,7 +191,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   await go('#me'); await p.click('[data-act="editProfile"]'); await W();
   ok(!(await main()).includes('出價時，本體會看到這些資料'), '編輯資料頁沒有「出價時，本體會看到這些資料。」');
   await fresh('u1'); await go('#task-t8');
-  ok(await js(() => { const s = Array.from(document.querySelectorAll('.paysteps > span')); return s.length >= 2 && getComputedStyle(s[0], '::before').height === '4px'; }), '付款進度用和頂端一樣的線段');
+  ok(await js(() => { const s = document.querySelectorAll('ol.steps.pay > li'); return s.length === 2 && !!s[0].querySelector('.dot'); }), '付款進度和頂端的進度條同一套（點加連接線，第十八版）');
   ok(errs.length === 0, 'no console errors ' + JSON.stringify(errs));
   console.log(fails ? fails + ' FAILED' : 'ALL PASSED');
   await b.close();

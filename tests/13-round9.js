@@ -49,7 +49,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
     await go('#browse');
     const f = await js(() => { const r = document.querySelector('.fab').getBoundingClientRect(), n = document.querySelector('nav.tabs').getBoundingClientRect(), c = getComputedStyle(document.querySelector('.fab'));
       return { right: Math.round(innerWidth - r.right), gap: Math.round(n.top - r.bottom), h: Math.round(r.height), radius: c.borderRadius, label: document.querySelector('.fab').textContent }; });
-    ok(f.right === 16 && f.gap === 16 && f.h === 56 && f.radius === '16px' && f.label === '發案', w + 'px 發案按鈕：右下角、離下方分頁 16px、高 56 ' + JSON.stringify(f));
+    ok(f.right === 16 && f.gap === 16 && f.h === 60 && f.radius === '18px' && f.label === '發案', w + 'px 發案按鈕：右下角、離下方分頁 16px、高 60（第十八版放大、改主色）' + JSON.stringify(f));
     await go('#browse'); await js(() => window.scrollTo(0, 1e6)); await W(300);
     ok(await js(() => { const cards = Array.from(document.querySelectorAll('main .card.task')), last = cards[cards.length - 1].getBoundingClientRect(), fr = document.querySelector('.fab').getBoundingClientRect(); return last.bottom <= fr.top; }), w + 'px 捲到底時，最後一張卡片在發案按鈕上面');
 
