@@ -28,7 +28,8 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
     for (const h of ['#task-t11', '#task-t3', '#task-t5', '#tags']) { await go(h); ok(await oneLine(), w + 'px 1 ' + h + ' 學號那一行不換行'); }
     await act('pick', { id: 'u1' }); await patch("s.tags.u1.u3={type:'custom',text:'" + LONG + "',at:1};"); await go('#task-t1');
     ok(await oneLine(), w + 'px 1 出價清單學號那一行不換行');
-    // 2. 你的下一步在摘要卡上面、灰底
+    // 2. 你的下一步在摘要卡上面、灰底（第十九版：召喚替身時例外，所以改用待付款的 t8 檢查）
+    await go('#task-t8');
     const n = await js(() => { const nx = document.querySelector('.card.next'), sm = document.querySelector('.card.sum'); return { above: nx.getBoundingClientRect().bottom <= sm.getBoundingClientRect().top, bg: getComputedStyle(nx).backgroundColor, sh: getComputedStyle(nx).boxShadow }; });
     ok(n.above && n.bg === 'rgb(230, 232, 238)' && n.sh === 'none', w + 'px 2 你的下一步在摘要卡上面、灰底 ' + JSON.stringify(n));
     // 3. 發案按鈕：主色實心

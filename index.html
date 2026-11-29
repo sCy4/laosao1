@@ -1123,6 +1123,15 @@ nav.tabs .upd-dot.tab{position:absolute;top:12px;left:calc(50% - 26px);width:10p
 .note-case-l{flex:none;padding:0 6px;border-radius:4px;background:var(--md-surface-container-highest);font-size:12px;line-height:18px;font-weight:500}
 main>.card.linkrow{margin-top:12px}
 
+/* 第十九版 */
+/* 召喚替身時的出價、收到的出價：照舊白底外框卡，放在摘要卡下面；輪到你時浮起 */
+.card.next.early{background:var(--md-surface-container-lowest);border-color:var(--md-outline-variant);--field-bg:var(--md-surface-container-lowest)}
+.card.next.early.act{border-color:transparent;box-shadow:var(--md-elev-2)}
+/* 我的：個人資料和收款方式黏在一起，過去的案件上面留大一點的間隔 */
+.card.me-card{border-radius:16px 16px 4px 4px}
+.card.me-card+.card.linkrow{margin-top:-10px;border-radius:4px 4px 16px 16px}
+.card.me-card+.card.linkrow+.card.linkrow{margin-top:8px;border-radius:16px 16px 4px 4px}
+
 /* 系統設定「減少動態效果」時：沒有水波紋和動畫，按下時改成整塊變深 */
 @media (prefers-reduced-motion:reduce){
   .k-ripple{display:none}
@@ -1796,9 +1805,10 @@ function meView(){
   const row=(act,title,sub)=>'<button class="card linkrow" data-act="'+act+'"><span class="grow"><b>'+title+'</b><span class="small muted">'+sub+'</span></span><span class="chev" aria-hidden="true">›</span></button>';
   return '<h1 class="vh">我的</h1>'+
   '<section class="card me-card" aria-label="個人資料">'+idBlock(m,true)+'<button class="me-edit" data-act="editProfile">編輯</button></section>'+
+  /* 第十九版的順序：個人資料、收款方式（兩張黏在一起）→ 過去的案件、收藏的案件、標記過的人 */
   row('bankPage','收款方式',esc(payList(m))||'還沒設定，出價前要先設定')+
-  row('favs','收藏的案件',cnt(fn)+' 筆')+
   row('past','過去的案件','已完成 '+cnt(hn)+' 筆、已取消 '+cnt(cn)+' 筆')+
+  row('favs','收藏的案件',cnt(fn)+' 筆')+
   row('tagsPage','標記過的人',cnt(Object.keys(S.tags[S.me]||{}).length)+' 人')+
   '<details class="card rules"><summary><h2>使用規則</h2></summary><ul class="small" style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px">'+
   '<li>本體：發案、請人打掃的人。替身：接案、去打掃的人。</li>'+
@@ -2171,8 +2181,11 @@ function detailView(){
   const r=role(t,S.me),p=u(t.poster),w=t.assignee?u(t.assignee):null,out=[];
   const bid=S.me&&(t.status==='open'||t.status==='pending')&&!!offerOf(t,S.me);
   if(r!=='viewer'||bid)out.push(stepper(t));  /* 本體、替身，以及出過價的人（案件已經在他的「我的案件」裡）看得到進度條 */
-  out.push(nextStep(t,r));  /* 第十八版：你的下一步放在摘要卡上面（灰底），熟悉的人一打開就按得到 */
-  out.push(summaryCard(t));
+  /* 第十八版：你的下一步放在摘要卡上面（灰底），熟悉的人一打開就按得到。
+     第十九版：出價、收到的出價（還在召喚替身，要先看案件資訊才能決定）照舊放在摘要卡下面、白底；從確認接案起才放上面 */
+  const early=t.status==='open'||(t.status==='pending'&&r==='viewer'),ns=nextStep(t,r);
+  if(early)out.push(summaryCard(t),ns.replace('class="card next','class="card next early'));
+  else out.push(ns,summaryCard(t));
   if(r==='viewer'){const g=tagOf(t.poster);if(g)out.push('<div class="banner tagnote">這位本體'+tagChip(g)+'</div>');}
   out.push(commentSection(t,r));
   if(w&&r!=='viewer'&&t.status!=='pending')out.push(r==='poster'?personCard('替身',w,false):personCard('本體',p,false));
