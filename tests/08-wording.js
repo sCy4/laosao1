@@ -55,7 +55,8 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   await act('close');
   // 確認已收款視窗 (u3 is 替身 on t8 confirmed; pay as u1 first)
   await js(() => { location.hash = '#task-t8'; }); await W(200);
-  await js(() => document.querySelector('form[data-form="pay"] button').click()); await W();
+  await js(() => document.querySelector('.card.next [data-act="confirmDone"]').click()); await W();  /* 第二十二版：付款在下方彈窗 */
+  await js(() => document.querySelector('.sheet form[data-form="pay"] button[type="submit"]').click()); await W();
   await act('pick', { id: 'u3' }); await W();
   await js(() => document.querySelector('[data-act="received"]').click()); await W();
   const rc = await js(() => document.querySelector('.sheet').innerText);
@@ -67,7 +68,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   ok((await js(() => document.querySelector('.steps').innerText.replace(/\n/g, '/'))) === '召喚替身/進行中/驗收與付款/完成', 'stepper = 召喚替身/進行中/驗收與付款/完成（第二十一版合併驗收和付款）');
   await act('openNotes');
   const n1 = await js(() => Array.from(document.querySelectorAll('.note')).map(n => n.innerText.replace(/\n/g, ' | ')));
-  ok(n1.length > 0 && n1.every(x => /^.+ \| (剛剛|\d+ (分鐘|小時|天)前) \| 案件 \| \S+・\d+月\d+日/.test(x)), 'notes: 內容 | 時間 | 案件 | 地點・日期（第十八版：時間在第一行右邊，案件資訊前面標「案件」） → ' + n1.slice(0, 3).join(' ;; '));
+  ok(n1.length > 0 && n1.every(x => /^.+ \| (剛剛|\d+ (分鐘|小時|天)前) \| \S+・\d+月\d+日/.test(x)), 'notes: 內容 | 時間 | 地點・日期（第二十二版拿掉「案件」小標籤）（第十八版：時間在第一行右邊，案件資訊前面標「案件」） → ' + n1.slice(0, 3).join(' ;; '));
   ok(errs.length === 0, 'no console errors ' + JSON.stringify(errs));
   console.log(fails ? fails + ' FAILED' : 'ALL PASSED');
   await b.close();

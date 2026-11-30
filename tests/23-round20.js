@@ -28,9 +28,11 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
     // 2. 驗收卡：確認打掃完成下面有低調的「打掃未完成」（t4：王小明是本體，待驗收）
     await act('pick', { id: 'u1' }); await go('#task-t4');
     const k = await js(() => { const c = document.querySelector('.card.next'), ok = c.querySelector('[data-act="confirmDone"]'), no = c.querySelector('[data-act="openNotDone"]');
-      return { no: no && no.textContent, quiet: no && no.classList.contains('quiet'), below: no && ok && no.getBoundingClientRect().top > ok.getBoundingClientRect().bottom, trouble: !!document.querySelector('details.trouble [data-act="openNotDone"]') }; });
-    ok(k.no === '打掃未完成' && k.quiet && k.below && !k.trouble, w + 'px 2 驗收卡：確認打掃完成下面有低調的「打掃未完成」，案件遇到問題裡沒有 ' + JSON.stringify(k));
+      return { no: no && no.textContent, out: no && no.classList.contains('ghost') && no.classList.contains('out'), below: no && ok && no.getBoundingClientRect().top > ok.getBoundingClientRect().bottom, trouble: !!document.querySelector('details.trouble [data-act="openNotDone"]') }; });
+    /* 第二十二版：改名「打掃未完成：拒絕付款」，是外框按鈕（和「確認打掃完成：去付款」並列的另一個選擇，不再是灰字） */
+    ok(k.no === '打掃未完成：拒絕付款' && k.out && k.below && !k.trouble, w + 'px 2 驗收卡：確認打掃完成下面有「打掃未完成：拒絕付款」，案件遇到問題裡沒有 ' + JSON.stringify(k));
     await p.screenshot({ path: path.resolve(__dirname, 'out', 'r20-check-' + w + '.png') });
+    await ff(23 * 60); await go('#mine'); await go('#task-t4');  /* 第二十二版：替身提早按了打掃完成，本體也要等結束 24 小時後才能按 */
     await p.click('.card.next [data-act="openNotDone"]'); await W();
     ok((await txt('.sheet h2')) === '打掃未完成', w + 'px 2 表單標題「打掃未完成」');
     await p.fill('#nd-text', '浴室沒有洗'); await p.setInputFiles('#nd-f', { name: 'a.png', mimeType: 'image/png', buffer: PNG }); await W(500);
@@ -38,7 +40,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
     const t4 = (await st()).tasks.find(t => t.id === 't4');
     ok(t4.status === 'cancelled' && t4.cancelKind === 'notdone' && t4.endNote.text === '浴室沒有洗', w + 'px 2 要寫原因、附照片，送出後案件取消');
     // 打掃中（還沒按打掃完成）：本體沒有「打掃未完成」（t6：陳怡君是本體，已開工）
-    await act('pick', { id: 'u2' }); await go('#task-t6');
+    await fresh('u2'); await go('#task-t6');  /* 重新開始（上面快轉了 23 小時，t6 已經自動算打掃完成） */
     ok(!(await js(() => !!document.querySelector('[data-act="openNotDone"]'))) && !(await js(() => !!document.querySelector('details.trouble'))), w + 'px 2 打掃中的本體沒有「打掃未完成」也沒有「案件遇到問題？」');
     ok(await js(() => document.documentElement.scrollWidth <= innerWidth), w + 'px 沒有左右捲動');
   }

@@ -78,13 +78,13 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
 
   // 3. 付款給替身：點開哪一種就是選哪一種（t4：陳怡君兩種都有）
   await fresh('u1'); await go('#task-t4');
-  await p.click('[data-act="confirmDone"]'); await W(); await okDlg();
-  ok((await js(() => document.querySelectorAll('.card.next .pway-b').length)) === 2 && (await js(() => Array.from(document.querySelectorAll('.card.next .pway-b')).every(e => getComputedStyle(e).display === 'none'))), '付款卡兩種付款方式都收合，一眼看得到兩種');
+  await p.click('.card.next [data-act="confirmDone"]'); await W();  /* 第二十二版：付款在下方彈窗 */
+  ok((await js(() => document.querySelectorAll('.sheet .pway-b').length)) === 2 && (await js(() => Array.from(document.querySelectorAll('.sheet .pway-b')).every(e => getComputedStyle(e).display === 'none'))), '付款視窗兩種付款方式都收合，一眼看得到兩種');
   await p.click('label[for="pm-bank"]'); await W();
   ok((await js(() => document.querySelector('#pm-bank').checked)) && (await js(() => getComputedStyle(document.querySelector('#l5')).display)) !== 'none', '點「銀行轉帳」= 選了銀行轉帳，展開帳號和末五碼');
   await p.click('label[for="pm-linepay"]'); await W();
-  ok((await js(() => document.querySelector('#pm-linepay').checked)) && (await js(() => getComputedStyle(document.querySelector('.card.next img.qr')).display)) !== 'none' && (await js(() => getComputedStyle(document.querySelector('#l5').closest('.pway-b')).display)) === 'none', '點「LINE Pay」= 改選 LINE Pay，銀行收起來');
-  const shot = await p.locator('.card.next').screenshot({ path: path.join(OUT, 'paycard.png') });
+  ok((await js(() => document.querySelector('#pm-linepay').checked)) && (await js(() => getComputedStyle(document.querySelector('.sheet img.qr')).display)) !== 'none' && (await js(() => getComputedStyle(document.querySelector('#l5').closest('.pway-b')).display)) === 'none', '點「LINE Pay」= 改選 LINE Pay，銀行收起來');
+  const shot = await p.locator('.sheet').screenshot({ path: path.join(OUT, 'paycard.png') });
 
   // D1. 替身退出後，舊留言清掉（t3：王小明是替身，開工前）
   await fresh('u1'); await go('#task-t3');
@@ -188,7 +188,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   ok(!(await js(() => document.querySelector('main').classList.contains('fx-in'))), '換頁沒有特效');
   await go('#me'); await p.click('[data-act="editProfile"]'); await W();
   ok(!(await main()).includes('出價時，本體會看到這些資料'), '編輯資料頁沒有「出價時，本體會看到這些資料。」');
-  await fresh('u1'); await go('#task-t8');
+  await fresh('u1'); await go('#task-t8'); await p.click('.card.next [data-act="confirmDone"]'); await W(); await p.click('.sheet form[data-form="pay"] button[type="submit"]'); await W();  /* 第二十二版：付款後才有付款進度 */
   ok(await js(() => { const s = document.querySelectorAll('ol.steps.pay > li'); return s.length === 2 && !!s[0].querySelector('.dot'); }), '付款進度和頂端的進度條同一套（點加連接線，第十八版）');
   ok(errs.length === 0, 'no console errors ' + JSON.stringify(errs));
   console.log(fails ? fails + ' FAILED' : 'ALL PASSED');

@@ -35,13 +35,14 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
     // 3. 發案按鈕：主色實心
     await go('#browse');
     ok(await js(() => { const f = getComputedStyle(document.querySelector('.fab')); return f.backgroundColor === 'rgb(0, 99, 156)' && f.color === 'rgb(255, 255, 255)'; }), w + 'px 3 發案按鈕是主色實心');
-    // 4. 付款進度（t8：王小明是本體，待付款）
+    // 4. 付款進度（t8：王小明是本體，待驗收與付款）。第二十二版：付款改在下方彈窗；彈窗蓋住摘要卡，所以彈窗裡寫金額
     await go('#task-t8');
-    const pc = await txt('.card.next');
-    ok(await js(() => Array.from(document.querySelectorAll('.card.next ol.steps.pay li')).map(l => l.textContent).join('/') === '你付款/替身確認收款'), w + 'px 4 付款進度條：你付款／替身確認收款');
-    ok(!/金額|只付款到這裡|用 LINE Pay 掃描|已經超過 24 小時/.test(pc), w + 'px 4 拿掉金額和多餘的句子');
-    await js(() => { const r = document.querySelector('input[name=method]'); if (r) r.checked = true; }); await p.click('form[data-form="pay"] button[type="submit"]'); await W();
+    await p.click('.card.next [data-act="confirmDone"]'); await W();
+    const pc = await txt('.sheet');
+    ok(!/只付款到這裡|用 LINE Pay 掃描|已經超過 24 小時/.test(pc), w + 'px 4 拿掉多餘的句子');
+    await js(() => { const r = document.querySelector('.sheet input[name=method]'); if (r) r.checked = true; }); await p.click('.sheet form[data-form="pay"] button[type="submit"]'); await W();
     ok((await txt('.card.next h2')) === '待替身確認收款', w + 'px 4 卡片標題「待替身確認收款」');
+    ok(await js(() => Array.from(document.querySelectorAll('.card.next ol.steps.pay li')).map(l => l.textContent).join('/') === '你付款/替身確認收款'), w + 'px 4 付款進度條：你付款／替身確認收款');
     ok(await js(() => { const l = document.querySelectorAll('.card.next ol.steps.pay li'); return l[0].classList.contains('past') && l[1].classList.contains('cur'); }), w + 'px 4 付款後第一格打勾、第二格是目前');
     // 5. 留言板
     ok(!(await txt('#cmt-sec')).includes('只有你們兩人看得到'), w + 'px 5 留言板不寫「只有你們兩人看得到」');
@@ -52,7 +53,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
     ok(await js(() => location.hash === '#past' && document.querySelector('h1').textContent === '過去的案件'), w + 'px 6 按了到過去的案件');
     // 7. 通知：時間在第一行右邊，第二行標「案件」
     await go('#browse'); await act('openNotes'); await W(200);
-    ok(await js(() => Array.from(document.querySelectorAll('.note')).every(n => { const top = n.querySelector('.note-top'), ago = top && top.querySelector('.note-ago'), c = n.querySelector('.note-case'); return ago && /前$|剛剛/.test(ago.textContent) && (!c || c.querySelector('.note-case-l').textContent === '案件'); })), w + 'px 7 通知：時間在第一行，第二行標「案件」');
+    ok(await js(() => Array.from(document.querySelectorAll('.note')).every(n => { const top = n.querySelector('.note-top'), ago = top && top.querySelector('.note-ago'), c = n.querySelector('.note-case'); return ago && /前$|剛剛/.test(ago.textContent) && (!c || !c.querySelector('.note-case-l')); })), w + 'px 7 通知：時間在第一行，第二行不再標「案件」（第二十二版使用者要求拿掉）');
     await p.screenshot({ path: path.resolve(__dirname, 'out', 'r18-notes-' + w + '.png') }); await act('close');
     ok(await js(() => document.documentElement.scrollWidth <= innerWidth), w + 'px 沒有左右捲動');
   }

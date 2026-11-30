@@ -564,7 +564,7 @@ main{padding-top:8px;gap:12px}
 .sec-head{margin-top:4px}
 .sec-head h1{font-size:24px;line-height:32px}
 .grp{gap:12px}
-.grp-h{margin:16px 0 0;font-size:22px;line-height:28px;font-weight:500;letter-spacing:0;color:var(--md-on-surface)}
+.grp-h{margin:16px 0 0;font-size:18px;line-height:24px;font-weight:500;letter-spacing:0;color:var(--md-on-surface)}
 section[aria-label="待你處理"]>.grp-h{margin-top:8px}
 .grp-h .badge{display:none}
 .grp-h.sub{margin:8px 0 -4px;font-size:14px;line-height:20px;font-weight:500;letter-spacing:.1px;color:var(--md-primary)}
@@ -661,7 +661,7 @@ main>h1.vh+p.small::before{--ic:var(--ic-checkCircle);color:var(--md-primary)}
 .pill.s-assigned,.pill.s-open{background:var(--md-surface-container-highest);color:var(--md-on-surface-variant)}
 
 /* ---------- 接案頁：搜尋列（search bar），排序、篩選是列裡的圖示按鈕 ---------- */
-.toolbar{height:56px;gap:4px;align-items:center;padding:0 8px 0 16px;border:0;border-radius:28px;background:var(--md-surface-container-high)}
+.toolbar{height:48px;gap:4px;align-items:center;padding:0 4px 0 16px;border:0;border-radius:24px;background:var(--md-surface-container-high)}
 .toolbar:focus-within{box-shadow:inset 0 0 0 2px var(--md-primary)}
 .toolbar .search{height:40px;padding:0;gap:12px;border:0;border-radius:0;background:transparent;color:var(--md-on-surface-variant)}
 .search input{height:40px;min-height:40px;padding:0;border:0;background:transparent;font-size:16px;color:var(--md-on-surface);-webkit-appearance:none;appearance:none}
@@ -797,7 +797,9 @@ form[data-form="post"] .two+p.small{margin-top:-12px}
 /* 你的下一步：輪到你時是浮起的白卡（全頁唯一有陰影的卡片），等別人時是一般的外框卡 */
 .card.next{gap:12px}
 .card.next.act{background:var(--md-surface-container-lowest);color:var(--md-on-surface);border-color:transparent;box-shadow:var(--md-elev-2)}
-.card.next .btn.ghost.block{border-color:transparent;padding:10px 12px}  /* 次要動作（婉拒、修改出價、重新選擇替身）是 text button，主要按鈕才是實心 */
+.card.next .btn.ghost.block{border-color:transparent;padding:10px 12px}
+.card.next .btn.ghost.block.out{border-color:var(--md-outline);padding:10px 24px}  /* 第二十二版：「打掃未完成：拒絕付款」是外框按鈕，看得出是和「確認打掃完成：去付款」並列的另一個選擇 */
+.card.next .btn.ghost.block.out:disabled{background:transparent;border-color:rgba(24,28,32,.12)}  /* 次要動作（婉拒、修改出價、重新選擇替身）是 text button，主要按鈕才是實心 */
 .offer .btn.sm{background:var(--md-secondary-container);color:var(--md-on-secondary-container);box-shadow:none}  /* 「選這位」是淺色底按鈕（tonal）：一屏只留一個實心按鈕 */
 .offer-row{align-items:flex-start}
 .offer-side .price{margin-top:-2px}
@@ -1122,6 +1124,8 @@ nav.tabs .upd-dot.tab{position:absolute;top:12px;left:calc(50% - 26px);width:10p
 .note-case{display:flex;align-items:baseline;gap:6px;margin-top:2px;font-size:14px;line-height:20px;color:var(--md-on-surface-variant)}
 .note-case-l{flex:none;padding:0 6px;border-radius:4px;background:var(--md-surface-container-highest);font-size:12px;line-height:18px;font-weight:500}
 main>.card.linkrow{margin-top:12px}
+hr.past-sep{height:0;margin:12px 0 0;border:0;border-top:1px solid var(--md-outline-variant)}
+main>hr.past-sep+.card.linkrow{margin-top:4px}
 
 /* 第十九版 */
 /* 召喚替身時的出價、收到的出價：照舊白底外框卡，放在摘要卡下面；輪到你時浮起 */
@@ -1134,7 +1138,10 @@ main>.card.linkrow{margin-top:12px}
 
 /* 第二十一版：所有人都看得到的「賴帳」標記（和自己做的書籤標記不同，深紅底白字，排在前面） */
 .debtchip{display:inline-flex;align-items:center;height:20px;margin-left:6px;padding:0 6px;border-radius:4px;background:var(--md-on-error-container);color:#fff;font-size:12px;line-height:16px;font-weight:700;letter-spacing:.4px;vertical-align:2px;white-space:nowrap}
-.tc-g .debtchip{margin-left:0}
+.tc-debt{display:flex;align-items:center;gap:8px;margin:12px -16px -12px;padding:8px 16px;border-top:1px solid var(--md-outline-variant);font-size:14px;line-height:20px;letter-spacing:.25px;color:var(--md-on-surface-variant)}
+.tc-debt .debtchip{flex:none;margin-left:0;vertical-align:0}
+.ph-time{font-size:12px;line-height:16px}  /* 照片上的時間也不小於 12px */
+.tc-debt+.tc-bar{margin-top:12px}
 .steps:not(.pay){grid-template-columns:repeat(4,1fr)}  /* 進度條剩四格 */
 .card.next>.btn.quiet{align-self:center}
 
@@ -1249,6 +1256,7 @@ function seed(){
   users.forEach(x=>{x.email=x.sid.toLowerCase()+MAIL_DOMAIN;});
   const base=(o)=>Object.assign({offers:[],assignee:null,price:null,budget:null,photos:[],comments:[],seen:{},gender:'不限',note:'',createdAt:t0-5*H},o);
   const soon=Math.ceil((t0+40*M)/M)*M, past=Math.floor((t0-3*H)/(30*M))*30*M;
+  const hr=Math.floor(t0/H)*H;  /* 這個小時的整點 */
   const tasks=[
     base({id:'t1',budget:400,poster:'u1',building:'第二宿舍',meet:'第二宿舍一樓大廳，我下樓接你',start:at(1,14),end:at(1,16),note:'四人房期末大掃除：地板、浴室、書桌、倒垃圾。浴室比較髒，清潔劑和拖把我們有。',status:'open',
       offers:[{id:'o1',user:'u2',price:420,at:t0-2*H},{id:'o2',user:'u3',price:380,at:t0-H}]}),
@@ -1256,14 +1264,14 @@ function seed(){
       offers:[{id:'o3',user:'u4',price:250,at:t0-3*H}]}),
     base({id:'t3',comments:[{id:'c1',user:'u2',text:'鑰匙放在一樓櫃檯，跟阿姨說 1-102 就可以拿。',at:t0-3*H}],budget:200,poster:'u2',building:'第一宿舍',meet:'第一宿舍櫃檯',start:soon,end:soon+H,note:'單人房地板掃拖、書桌整理。鑰匙放在櫃檯，報房號 1-102 領取。',status:'assigned',assignee:'u1',price:200,
       offers:[{id:'o4',user:'u1',price:200,at:t0-D}]}),
-    base({id:'t4',budget:300,poster:'u1',building:'第二宿舍',meet:'第二宿舍一樓大廳',start:at(-1,19),end:at(-1,20,30),note:'雙人房浴室加地板。',status:'done',assignee:'u2',price:300,requestedAt:t0-2*H,
-      photos:[{src:demoPhoto('打掃前',false),at:t0-4*H},{src:demoPhoto('打掃後',true),at:t0-2*H}],
+    base({id:'t4',budget:300,poster:'u1',building:'第二宿舍',meet:'第二宿舍一樓大廳',start:hr-3*H,end:hr-H,note:'雙人房浴室加地板。',status:'done',assignee:'u2',price:300,requestedAt:t0-2*H,  /* 替身在結束前就按了打掃完成：本體要等結束 24 小時後才能按「打掃未完成：拒絕付款」 */
+      photos:[{src:demoPhoto('打掃前',false),at:t0-3*H},{src:demoPhoto('打掃後',true),at:t0-2*H}],
       offers:[{id:'o5',user:'u2',price:300,at:t0-2*D}]}),
     base({id:'t5',budget:100,poster:'u2',building:'第一宿舍',meet:'第一宿舍一樓回收區',start:at(-3,10),end:at(-3,10,30),note:'幫忙倒垃圾和資源回收。',status:'closed',assignee:'u3',price:100,closedAt:t0-3*D,payment:{last5:'67890',method:'匯款',at:t0-3*D},
       offers:[{id:'o6',user:'u3',price:100,at:t0-4*D}]}),
     base({id:'t6',budget:350,poster:'u2',building:'第三宿舍',meet:'第三宿舍一樓大廳',start:past,end:past+H,note:'四人房冰箱清潔。',status:'assigned',assignee:'u4',price:330,
       offers:[{id:'o7',user:'u4',price:330,at:t0-D}]}),
-    base({id:'t8',budget:350,poster:'u1',building:'第二宿舍',meet:'第二宿舍一樓大廳',start:at(-2,15),end:at(-2,16),note:'四人房地板掃拖。',status:'confirmed',assignee:'u3',price:350,requestedAt:t0-D,confirmedAt:t0-3*H,
+    base({id:'t8',budget:350,poster:'u1',building:'第二宿舍',meet:'第二宿舍一樓大廳',start:at(-2,15),end:at(-2,16),note:'四人房地板掃拖。',status:'done',assignee:'u3',price:350,requestedAt:t0-D,
       photos:[{src:demoPhoto('打掃前',false),at:t0-2*D},{src:demoPhoto('打掃後',true),at:t0-2*D+H}],
       offers:[{id:'o8',user:'u3',price:350,at:t0-3*D}]}),
     base({id:'t9',budget:150,poster:'u4',building:'第三宿舍',meet:'第三宿舍一樓大廳',start:at(-5,13),end:at(-5,14),note:'單人房書桌和地板。',status:'closed',assignee:'u1',price:150,payment:{last5:'11223',method:'匯款',at:t0-5*D},
@@ -1271,18 +1279,18 @@ function seed(){
     base({id:'t10',poster:'u1',building:'第二宿舍',meet:'第二宿舍一樓大廳',start:at(-6,10),end:at(-6,11),note:'倒垃圾。',status:'cancelled',cancelKind:'poster',cancelAt:Date.now()-6*D-H,cancelReason:'本體取消了案件'}),
     base({id:'t11',budget:220,poster:'u2',building:'第一宿舍',meet:'第一宿舍一樓大廳',start:at(2,15),end:at(2,16),note:'單人房地板和浴室。',status:'pending',assignee:'u1',price:220,pendingAt:t0-2*H,
       offers:[{id:'o11',user:'u1',price:220,at:t0-5*H},{id:'o12',user:'u3',price:240,at:t0-4*H}]}),
-    base({id:'t12',budget:260,poster:'u4',building:'第三宿舍',meet:'第三宿舍一樓大廳',start:at(-10,14),end:at(-10,15),note:'單人房地板和書桌。',status:'confirmed',assignee:'u2',price:260,requestedAt:t0-9*D,confirmedAt:t0-8*D,defaulted:true,defaultedAt:t0-2*D,
+    base({id:'t12',budget:260,poster:'u4',building:'第三宿舍',meet:'第三宿舍一樓大廳',start:at(-10,14),end:at(-10,15),note:'單人房地板和書桌。',status:'done',assignee:'u2',price:260,requestedAt:t0-9*D,defaulted:true,defaultedAt:t0-2*D,
       offers:[{id:'o13',user:'u2',price:260,at:t0-12*D}]}),
     base({id:'t7',budget:180,poster:'u4',building:'第三宿舍',meet:'第三宿舍門口',gender:'限女生',start:at(3,16),end:at(3,17),note:'單人房窗戶和窗溝。',status:'open'})
   ];
   const tags={u1:{u3:{type:'custom',text:'打掃很仔細，但遲到 20 分鐘',at:t0-D}}};
-  return {v:18,users,tasks,tags,favs:{},notes:[{id:'n2',to:'u1',text:'有人出價 NT$ 380',taskId:'t1',at:t0-H,read:false},{id:'n1',to:'u1',text:'本體選了你，請在開工前確認接案',taskId:'t11',at:t0-2*H,read:false}],clockOffset:0,me:null,seq:100};
+  return {v:19,users,tasks,tags,favs:{},notes:[{id:'n2',to:'u1',text:'有人出價 NT$ 380',taskId:'t1',at:t0-H,read:false},{id:'n1',to:'u1',text:'本體選了你，請在開工前確認接案',taskId:'t11',at:t0-2*H,read:false}],clockOffset:0,me:null,seq:100};
 }
 
 /* ---------- 狀態 ---------- */
 let S=null;
 try{const raw=localStorage.getItem(KEY); if(raw) S=JSON.parse(raw);}catch(e){S=null;}
-if(!S||S.v!==18) S=seed();
+if(!S||S.v!==19) S=seed();
 if(!S.notes)S.notes=[];
 if(!S.favs)S.favs={};
 function freshUI(){const kept=loadFilter()||{f:fdef(),sort:'start',dir:'asc'};return {tab:'browse',view:'list',detailId:null,mineRole:null,meSub:'main',cdraft:{},cimg:{},endDraft:null,showBlack:false,expanded:{},tagMenu:null,tagCustom:false,pf:pfdef(),histSeg:'all',q:'',sort:kept.sort,dir:kept.dir,f:kept.f,modal:null,pending:null,top:false,routed:false};}
@@ -1341,7 +1349,7 @@ function ask(title,body,ok,fn,danger,cancel){ui.modal={type:'confirm',title,body
 function todo(t,id){
   const r=role(t,id),s=t.status;
   return (s==='open'&&r==='poster'&&t.offers.length>0)||(s==='pending'&&r==='worker')||(s==='assigned'&&r==='worker'&&now()>=t.start)||
-    (s==='done'&&r==='poster')||(s==='confirmed'&&r==='poster'&&hasPay(u(t.assignee)))||(s==='confirmed'&&r==='worker'&&!hasPay(u(t.assignee)))||(s==='paid'&&r==='worker');  /* 替身沒有收款方式時，本體不能付款，改成輪到替身設定 */
+    (payStage(t)&&r==='poster'&&hasPay(u(t.assignee)))||(payStage(t)&&r==='worker'&&!t.defaulted&&!hasPay(u(t.assignee)))||(s==='paid'&&r==='worker');  /* 替身沒有收款方式時，本體不能付款，改成輪到替身設定 */
 }
 /* 卡片底部橫條的文字：依看的人寫一句（本體看到／替身看到） */
 function barText(t,id){
@@ -1360,9 +1368,8 @@ function barText(t,id){
   if(s==='cancelled'){const k=endShort(t,r);return '已取消'+(k?'・'+k:'');}
   if(r!=='viewer'){
     if(payStage(t)&&t.defaulted)return r==='poster'?'請付款 NT$ '+money(t.price)+'（你已被標上賴帳）':'本體賴帳，還沒付款';
-    if(s==='done')return r==='poster'?'請驗收並付款（還剩 '+span(defaultAt(t)-now())+'）':'等本體驗收並付款';
-    if(s==='confirmed'&&!hasPay(u(t.assignee)))return r==='poster'?'等替身設定收款方式':'請設定收款方式，本體才能付款';
-    if(s==='confirmed')return r==='poster'?'請付款 NT$ '+money(t.price)+'（還剩 '+span(defaultAt(t)-now())+'）':'等本體付款';
+    if(payStage(t)&&!hasPay(u(t.assignee)))return r==='poster'?'等替身設定收款方式':'請設定收款方式，本體才能付款';
+    if(payStage(t))return r==='poster'?'請驗收並付款（還剩 '+span(defaultAt(t)-now())+'）':'等本體驗收並付款';
     if(s==='paid')return r==='poster'?'等替身確認收款':'本體已付款，請確認收款';
   }
   return stLabel(t);
@@ -1405,7 +1412,7 @@ function debtor(uid){return !!uid&&S.tasks.some(t=>t.poster===uid&&t.defaulted&&
 function debtChip(uid){return debtor(uid)?'<span class="debtchip" title="有案件超過 7 天沒有付款">賴帳</span>':'';}
 function payStage(t){return t.status==='done'||t.status==='confirmed';}  /* 驗收與付款（還沒按我已付款） */
 function endedAt(t){return t.status==='closed'?t.closedAt:t.status==='cancelled'?t.cancelAt:0;}  /* 完成或取消的時間（還沒結束是 0） */
-function canEndNotDone(t){return payStage(t)&&!t.defaulted;}  /* 本體在「驗收與付款」卡按「打掃未完成」：替身按了打掃完成（或自動算完成）之後、付款前；被標上賴帳後就不行了 */
+function canEndNotDone(t){return payStage(t)&&!t.defaulted&&now()>=autoDoneAt(t);}  /* 第二十二版：替身很早就按了打掃完成，本體也要等開工時間結束 24 小時後才能按「打掃未完成：拒絕付款」 */  /* 本體在「驗收與付款」卡按「打掃未完成」：替身按了打掃完成（或自動算完成）之後、付款前；被標上賴帳後就不行了 */
 function photosGoneAt(t){return endedAt(t)+PHOTO_KEEP;}      /* 照片自動刪除 */
 /* 待辦的截止時間，用來排序「待你處理」 */
 function dueAt(t){
@@ -1563,10 +1570,11 @@ function taskCard(t,opt){
     (unread(t)?'<span class="nbadge" aria-label="'+unread(t)+' 則新留言">'+unread(t)+'</span>':'')+
     '<div class="tc-body"><div class="tc-date"><span class="tc-d">'+cardDate(t)+'</span><span class="tc-time">'+cardTime(t)+'</span></div>'+
     '<div class="tc-row"><div class="tc-main">'+
-      '<div class="tc-place">'+esc(t.building)+'</div>'+(debtor(t.poster)?'<div class="tc-g">'+debtChip(t.poster)+'</div>':'')+(boss?'<div class="tc-who">本體 '+esc(boss.name)+'</div>':'')+
+      '<div class="tc-place">'+esc(t.building)+'</div>'+(boss?'<div class="tc-who">本體 '+esc(boss.name)+'</div>':'')+
       (t.gender==='不限'?'':'<div class="tc-g">'+genderText(t.gender)+'</div>')+
     '</div><div class="tc-side"><div class="tc-bottom">'+(opt.own&&isBlackPoster(t)?tagChip(tagOf(t.poster)):'')+
-      '<span class="price">'+(price?ntd(price):'<span class="muted">自由出價</span>')+'</span></div></div></div></div>'+bar+'</div>';
+      '<span class="price">'+(price?ntd(price):'<span class="muted">自由出價</span>')+'</span></div></div></div></div>'+
+    (!own&&debtor(t.poster)?'<div class="tc-debt">'+debtChip(t.poster)+'<span>這位本體有案件超過 7 天沒付款</span></div>':'')+bar+'</div>';  /* 第二十二版：賴帳是關於人的，放在卡片底部一條，不和地點、限男限女這些案件資訊排在一起 */
 }
 /* 備註超過兩行才顯示「展開」 */
 function fixNotes(){
@@ -1691,8 +1699,8 @@ function mineView(){
   '<h2 class="grp-h">全部案件（'+S.tasks.filter(t=>G.work.some(g=>g[1](t))||G.own.some(g=>g[1](t))).length+'）'+dot(updK('work')||updK('own'))+'</h2>'+
   '<div class="seg" role="tablist">'+[['work','我是替身'],['own','我是本體']].map(([v,l])=>'<button role="tab" aria-selected="'+(k===v)+'" class="'+(k===v?'on':'')+'" data-act="seg" data-k="mineRole" data-v="'+v+'">'+l+'<span class="muted small">（'+cnt(v)+'）</span>'+dot(updK(v))+'</button>').join('')+'</div>'+
   (groups||none)+
-  /* 第十八版：我的案件最下面也能到過去的案件 */
-  '<button class="card linkrow" data-act="past"><span class="grow"><b>過去的案件</b><span class="small muted">已完成 <b class="cnt">'+historyList(id).length+'</b> 筆、已取消 <b class="cnt">'+cancelledList(id).length+'</b> 筆</span></span><span class="chev" aria-hidden="true">›</span></button>';
+  /* 第十八版：我的案件最下面也能到過去的案件；第二十二版：上面加一條分隔線，看得出不是案件列表的一部分 */
+  '<hr class="past-sep"><button class="card linkrow" data-act="past"><span class="grow"><b>過去的案件</b><span class="small muted">已完成 <b class="cnt">'+historyList(id).length+'</b> 筆、已取消 <b class="cnt">'+cancelledList(id).length+'</b> 筆</span></span><span class="chev" aria-hidden="true">›</span></button>';
 }
 
 function pfdef(){const d=new Date(now()+D);return {date:toDate(d),start:'10:00',end:'11:00',building:'',meet:'',gender:'不限',budget:'',note:''};}
@@ -1752,7 +1760,7 @@ function profileForm(m){
 function hasPay(x){return !!(x&&(x.bank||x.linepay));}
 function payList(x){return [x.bank?'銀行轉帳 ****'+x.bank.acct.slice(-4):'',x.linepay?'LINE Pay':''].filter(Boolean).join('、');}
 /* 移除最後一種收款方式前的提醒：有等本體付款的案件時，多說一句本體會沒辦法付款 */
-function waitPay(uid){return S.tasks.filter(t=>t.assignee===uid&&t.status==='confirmed');}
+function waitPay(uid){return S.tasks.filter(t=>t.assignee===uid&&payStage(t));}
 function lastPayWarn(){return '移除後沒有任何收款方式，要重新設定才能出價'+(waitPay(S.me).length?'；等本體付款的案件，本體也沒辦法付款。':'。');}
 /* 替身從沒有收款方式變成有：通知等著付款的本體 */
 function payReady(had){if(had)return;S.tasks.filter(t=>t.assignee===S.me&&payStage(t)&&!t.defaulted).forEach(t=>{t.payReadyAt=now();});waitPay(S.me).forEach(t=>notify(t.poster,'替身設定好收款方式了，請付款 NT$ '+money(t.price),t.id));}
@@ -1830,7 +1838,7 @@ function meView(){
   '<details class="card rules"><summary><h2>使用規則</h2></summary><ul class="small" style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px">'+
   '<li>本體：發案、請人打掃的人。替身：接案、去打掃的人。</li>'+
   '<li>每個人同時進行的案件（待開工或打掃中）最多 '+MAX_JOBS+' 件，讓很多人各接一些。</li>'+
-  '<li>開工前，本體和替身都可以取消。</li><li>本體選了替身之後，替身要在開工前確認接案，開工時還沒確認，案件會自動取消。本體選擇 1 小時後，可以重新選擇替身。</li><li>開工時間結束 24 小時後，替身還沒按「打掃完成」，會自動算打掃完成。</li><li>替身打掃完成後，本體要在 7 天內付款或回報打掃未完成，不然會被標上「賴帳」，所有人都看得到；付款並由替身確認收款後就會拿掉。</li>'+
+  '<li>開工前，本體和替身都可以取消。</li><li>本體選了替身之後，替身要在開工前確認接案，開工時還沒確認，案件會自動取消。本體選擇 1 小時後，可以重新選擇替身。</li><li>開工時間結束 24 小時後，替身還沒按「打掃完成」，會自動算打掃完成。</li><li>替身打掃完成後，本體要在 7 天內付款或回報打掃未完成，不然會被標上「賴帳」，所有人都看得到；付款並由替身確認收款後就會拿掉。</li><li>本體認為打掃未完成時，要等開工時間結束 24 小時後，才能選「打掃未完成：拒絕付款」，並寫下原因、附上照片。</li>'+
   '<li>付款要雙方都確認：本體按「我已付款」，替身按「我已收款」。</li><li>打掃證明和留言板的照片只有雙方看得到，案件完成或取消 7 天後自動刪除。</li>'+
   '<li>平台不經手款項，本體驗收後直接付款給替身。</li>'+
   '<li>可以標記合作過的人（可信賴、黑名單或自訂內容），只有你自己看得到。案件大廳不會顯示你標記為黑名單的本體的案件。</li>'+
@@ -1866,7 +1874,7 @@ function notesSheet(){
   return '<div class="row between"><h2>通知</h2><button class="btn ghost sm" data-act="close">關閉</button></div>'+
     (list.length?'<div class="notes">'+list.map(n=>{const t=n.taskId?T(n.taskId):null;
       return '<button class="note'+(fresh.indexOf(n.id)>=0?' new':'')+'" data-act="openNote" data-id="'+n.id+'"><span class="note-top"><span class="note-txt">'+esc(n.text)+'</span><span class="note-ago">'+ago(n.at)+'</span></span>'+
-        (t?'<span class="note-case"><span class="note-case-l">案件</span><span>'+esc(label(t))+'</span></span>':'')+'</button>';  /* 第十八版：通知的時間放在第一行右邊；第二行前面標「案件」，看得出那是案件的日期時間 */}).join('')+'</div>'
+        (t?'<span class="note-case">'+esc(label(t))+'</span>':'')+'</button>';  /* 第十八版：通知的時間放在第一行右邊；第二行前面標「案件」，看得出那是案件的日期時間 */}).join('')+'</div>'
       :'<p class="small muted">目前沒有通知。</p>');
 }
 function sweep(){
@@ -2097,50 +2105,31 @@ function nextStep(t,r){
     return '';
   }
   if(payStage(t)){
-    /* 第二十一版：驗收和付款合併成一步「驗收與付款」。本體付款前都還可以回頭按「打掃未完成」；7 天內沒付款也沒回報，標上「賴帳」 */
-    const left=span(defaultAt(t)-now()),noBtn=t.defaulted?'':'<button class="btn quiet" data-act="openNotDone" data-id="'+t.id+'">打掃未完成</button>';
-    const dueNote=t.defaulted?'<div class="banner bad">你已被標上「賴帳」，所有人都看得到。付款並由替身確認收款後就會拿掉。</div>'
-      :'<p class="small muted">還剩 '+left+'，沒有付款或回報打掃未完成，你會被標上「賴帳」，所有人都看得到。</p>';
-    if(t.status==='done'){
-      if(r==='poster')return card('驗收與付款','<p class="np-lead">確認打掃完成？</p>'+photoBlock(t,false)+
-        '<button class="btn block" data-act="confirmDone" data-id="'+t.id+'">確認打掃完成</button>'+dueNote+noBtn,true);
-      if(r==='worker'&&!hasPay(w))return card('設定收款方式','<p class="small">你還沒設定收款方式，設定好之後本體才能付款。</p>'+
-        '<button class="btn block" data-act="setupPay" data-id="'+t.id+'">設定收款方式</button>'+photoBlock(t,false),true);
-      if(r==='worker')return card('等本體驗收與付款',(t.defaulted?'<div class="banner bad">本體 7 天內沒有付款，已被標上「賴帳」。本體之後付款會通知你。</div>'
-        :'<p class="small muted">'+(t.autoDone?'你沒有按打掃完成，已自動算打掃完成。':'已通知本體驗收。')+'本體 '+left+'內沒有付款或回報打掃未完成，會被標上「賴帳」。</p>')+photoBlock(t,false),false);
-      return '';
-    }
-    const b=w.bank;
+    /* 第二十二版：驗收與付款卡上兩個按鈕「確認打掃完成：去付款」「打掃未完成：拒絕付款」，按了從下面滑出付款或寫原因的視窗；卡片上的打掃證明一直看得到。
+       「打掃未完成：拒絕付款」要等開工時間結束 24 小時後才能按（替身很早就按打掃完成也一樣）。7 天內沒付款也沒回報，標上「賴帳」 */
+    const left=span(defaultAt(t)-now()),hasW=hasPay(w);
     if(r==='poster'){
-      const lp=w.linepay,ways=[b?'bank':'',lp?'linepay':''].filter(Boolean),opts=ways,one=opts.length===1,WN={bank:'銀行轉帳',linepay:'LINE Pay'};
-      let body=payBanner(t,r);
-      /* 替身把收款方式全部移除了：不能按「我已付款」，等替身設定好（設定後會通知你，賴帳的期限也從那時起算） */
-      if(!ways.length)return card('驗收與付款',body+'<div class="banner warn">替身還沒設定收款方式，設定好之後你才能付款，到時會通知你。可以先在留言板提醒替身。</div>'+noBtn,false);
-      body+=
-        '<form data-form="pay" data-id="'+t.id+'" class="stack" novalidate><div class="field"><span class="lbl" id="pw">'+(one?'付款方式':'選一種付款方式')+'</span><div class="pay-acc" role="radiogroup" aria-labelledby="pw">';
-      opts.forEach(k=>{
-        body+='<div class="pway"><input type="radio" class="vh" name="method" id="pm-'+k+'" value="'+k+'"'+(one?' checked':'')+'>'+
-          '<label for="pm-'+k+'" class="acc-h"><span class="radio-dot" aria-hidden="true"></span><span class="acc-t">'+WN[k]+'</span><span class="chev" aria-hidden="true">›</span></label><div class="acc-b pway-b">';
-        if(k==='bank')body+=(b?'<div class="bank"><div><span class="small muted">銀行</span><b>'+b.code+' '+(BANKS[b.code]||'')+'</b></div><div><span class="small muted">帳號</span><b class="mono">'+esc(b.acct)+'</b></div><div><span class="small muted">戶名</span><b>'+esc(b.name)+'</b></div></div>'+
-            '<button class="btn ghost sm" type="button" data-act="copy" data-v="'+esc(b.acct)+'">複製帳號</button>':'')+
-          '<div class="field"><label for="l5">你的匯款帳號末五碼</label><input id="l5" name="last5" inputmode="numeric" maxlength="5"></div>';
-        else body+=lp?'<img class="qr" src="'+lp.qr+'" alt="'+esc(w.name)+'的 LINE Pay 收款碼" data-act="viewImg">':'';
-        body+='</div></div>';
-      });
-      body+='</div></div>'+
-        '<button class="btn block" type="submit">我已付款</button></form>'+dueNote+noBtn;
-      return card('驗收與付款',body,true);
+      const noAt=autoDoneAt(t),early=now()<noAt;
+      const due=t.defaulted?'<div class="banner bad">你已被標上「賴帳」，所有人都看得到。付款並由替身確認收款後就會拿掉。</div>'
+        :'<p class="small muted">還剩 '+left+'，沒有付款或回報打掃未完成，你會被標上「賴帳」，所有人都看得到。</p>';
+      const noBtn=t.defaulted?'':'<button class="btn ghost block out" data-act="openNotDone" data-id="'+t.id+'"'+(early?' disabled':'')+'>打掃未完成：拒絕付款</button>'+
+        (early?'<p class="small muted">開工時間結束 24 小時後，也就是 '+fmtTime(noAt)+' 之後，才能按「打掃未完成：拒絕付款」。</p>':'');
+      /* 替身把收款方式全部移除了：不能付款，等替身設定好（設定後會通知你，賴帳的期限也從那時起算） */
+      const warn=hasW?'':'<div class="banner warn">替身還沒設定收款方式，設定好之後你才能付款，到時會通知你。可以先在留言板提醒替身。</div>';
+      return card('驗收與付款','<p class="np-lead">確認打掃完成？</p>'+photoBlock(t,false)+warn+
+        '<button class="btn block" data-act="confirmDone" data-id="'+t.id+'"'+(hasW?'':' disabled')+'>確認打掃完成：去付款</button>'+noBtn+due,hasW);
     }
-    if(r==='worker'&&!hasPay(w))return card('設定收款方式','<p class="small">本體已確認打掃完成，但你還沒設定收款方式。設定好之後本體才能付款。</p>'+
-      '<button class="btn block" data-act="setupPay" data-id="'+t.id+'">設定收款方式</button>',true);
-    if(r==='worker')return card('等本體付款',payBanner(t,r)+(t.defaulted?'<div class="banner bad">本體 7 天內沒有付款，已被標上「賴帳」。本體之後付款會通知你。</div>':''),false);
+    if(r==='worker'&&!hasW)return card('設定收款方式','<p class="small">你還沒設定收款方式，設定好之後本體才能付款。</p>'+
+      '<button class="btn block" data-act="setupPay" data-id="'+t.id+'">設定收款方式</button>'+photoBlock(t,false),true);
+    if(r==='worker')return card('等本體驗收與付款',(t.defaulted?'<div class="banner bad">本體 7 天內沒有付款，已被標上「賴帳」。本體之後付款會通知你。</div>'
+      :'<p class="small muted">'+(t.autoDone?'你沒有按打掃完成，已自動算打掃完成。':'已通知本體驗收。')+'本體 '+left+'內沒有付款或回報打掃未完成，會被標上「賴帳」。</p>')+photoBlock(t,false),false);
     return '';
   }
   if(t.status==='paid'){
     const how=t.payment.last5?'匯款，帳號末五碼 <b class="mono">'+esc(t.payment.last5)+'</b>':'用 '+esc(t.payment.method)+' 付款';
     if(r==='worker')return card('確認收款',payBanner(t,r)+'<p>本體表示已'+how+'。</p>'+
-      '<button class="btn block" data-act="received" data-id="'+t.id+'">我已收款</button><p class="small muted">還沒收到的話，先在留言板跟本體確認。</p>',true);
-    if(r==='poster')return card('待替身確認收款',payBanner(t,r)+'<p class="small">你已'+how+'。</p>',false);
+      '<button class="btn block" data-act="received" data-id="'+t.id+'">我已收款</button><p class="small muted">還沒收到的話，先在留言板跟本體確認。</p>'+photoBlock(t,false),true);
+    if(r==='poster')return card('待替身確認收款',payBanner(t,r)+'<p class="small">你已'+how+'。</p>'+photoBlock(t,false),false);
     return '';
   }
   if(t.status==='closed'){
@@ -2402,6 +2391,21 @@ function modalView(){
       '<div class="field"><span class="lbl" id="fl-g">替身性別</span><div class="checks" role="group" aria-labelledby="fl-g">'+GENDERS.map((x,i)=>'<label for="fg'+i+'"><input type="checkbox" id="fg'+i+'" name="g" value="'+x+'"'+(f.genders.indexOf(x)>=0?' checked':'')+'>'+gLabel(x)+'</label>').join('')+'</div></div>'+
       '<div class="two"><button type="button" class="btn ghost" data-act="resetFilter">清除</button><button class="btn" type="submit">套用</button></div></form>';
   }
+  if(md.type==='pay'){
+    /* 第二十二版：按「確認打掃完成：去付款」才滑出來。替身只有一種收款方式時直接展開；選銀行轉帳才要填末五碼 */
+    const t=T(md.id),w=u(t.assignee),b=w.bank,lp=w.linepay,ways=[b?'bank':'',lp?'linepay':''].filter(Boolean),one=ways.length===1,WN={bank:'銀行轉帳',linepay:'LINE Pay'};
+    const pd=ui.payDraft&&ui.payDraft.id===t.id?ui.payDraft:{},pick=one?ways[0]:pd.method;
+    inner='<h2>付款給替身</h2><div class="row between pc-row"><span class="muted">金額</span><span class="price">'+ntd(t.price)+'</span></div>'+
+      '<form data-form="pay" data-id="'+t.id+'" class="stack" novalidate><div class="field"><span class="lbl" id="pw">'+(one?'付款方式':'選一種付款方式')+'</span><div class="pay-acc" role="radiogroup" aria-labelledby="pw">'+
+      ways.map(k=>'<div class="pway"><input type="radio" class="vh" name="method" id="pm-'+k+'" value="'+k+'"'+(pick===k?' checked':'')+'>'+
+        '<label for="pm-'+k+'" class="acc-h"><span class="radio-dot" aria-hidden="true"></span><span class="acc-t">'+WN[k]+'</span><span class="chev" aria-hidden="true">›</span></label><div class="acc-b pway-b">'+
+        (k==='bank'?'<div class="bank"><div><span class="small muted">銀行</span><b>'+b.code+' '+(BANKS[b.code]||'')+'</b></div><div><span class="small muted">帳號</span><b class="mono">'+esc(b.acct)+'</b></div><div><span class="small muted">戶名</span><b>'+esc(b.name)+'</b></div></div>'+
+          '<button class="btn ghost sm" type="button" data-act="copy" data-v="'+esc(b.acct)+'">複製帳號</button>'+
+          '<div class="field"><label for="l5">你的匯款帳號末五碼</label><input id="l5" name="last5" inputmode="numeric" maxlength="5" value="'+esc(pd.last5||'')+'"></div>'
+        :'<img class="qr" src="'+lp.qr+'" alt="'+esc(w.name)+'的 LINE Pay 收款碼" data-act="viewImg">')+
+        '</div></div>').join('')+
+      '</div></div><button class="btn block" type="submit">我已付款</button></form>';
+  }
   if(md.type==='notdone'){
     const t=T(md.id),w=u(t.assignee),dr=ui.endDraft||{text:'',photos:[]};
     inner='<h2>打掃未完成</h2><p class="small">結束後案件會移到「已取消」，你不用付款。'+esc(w.name)+'會收到通知，看得到你寫的原因和照片，也可以把你加入黑名單。</p>'+
@@ -2419,6 +2423,9 @@ function modalView(){
 /* 空的輸入框：標上 k-empty，欄位名稱就顯示在框裡；打字或有內容時浮到外框上緣 */
 function kFields(){document.querySelectorAll('.field>input,.field>textarea,.field>.mail-in>input').forEach(i=>{const f=i.closest('.field');if(f)f.classList.toggle('k-empty',!i.value);});}
 document.addEventListener('input',e=>{const i=e.target;if(i.matches&&i.matches('.field>input,.field>textarea,.field>.mail-in>input'))i.closest('.field').classList.toggle('k-empty',!i.value);});
+/* 付款視窗：記住選了哪一種、填了什麼（放大收款碼再回來時還在） */
+['input','change'].forEach(ev=>document.addEventListener(ev,e=>{const f=e.target.closest&&e.target.closest('form[data-form="pay"]');if(!f)return;
+  const m=f.querySelector('input[name=method]:checked');ui.payDraft={id:f.dataset.id,method:m?m.value:'',last5:f.elements.last5?f.elements.last5.value:''};}));
 /* 上方應用程式列：往下捲時換底色（M3 的捲動狀態） */
 function topScrolled(){const h=document.querySelector('header.top');if(h)h.classList.toggle('scrolled',window.scrollY>0);}
 window.addEventListener('scroll',topScrolled,{passive:true});
@@ -2498,8 +2505,8 @@ const A={
     S.tasks.unshift(t);ui.pf=pfdef();clearDraft();ui.postDraft=null;ui.modal=null;save();ui.mineRole='own';go('#mine',true);go('#task-'+t.id);toast('已發布，同學可以開始出價');},
   payToggle(d){ui.payOpen=ui.payOpen===d.v?null:d.v;},
   openDemo(){ui.modal={type:'demo'};},
-  close(){ui.modal=null;ui.pending=null;ui.dlg=null;},
-  scrim(d,el,e){if(e.target!==el)return false;ui.modal=null;ui.pending=null;},
+  close(){ui.modal=ui.modal&&ui.modal.back||null;ui.pending=null;ui.dlg=null;},
+  scrim(d,el,e){if(e.target!==el)return false;ui.modal=ui.modal&&ui.modal.back||null;ui.pending=null;},
   ok(){const f=ui.pending;ui.modal=null;ui.pending=null;if(f)f();},
   ff(d){S.clockOffset+=Number(d.v)*M;save();toast('時間快轉到 '+fmtTime(now()));},
   nowReset(){S.clockOffset=0;save();},
@@ -2567,7 +2574,9 @@ const A={
   rmPhoto(d){T(d.id).photos.splice(Number(d.i),1);save();},
   viewPhoto(d){ui.modal={type:'photo',src:T(d.id).photos[Number(d.i)].src};},
   requestPay(d){const t=T(d.id);if(now()<t.start)return toast('開工時間到了才能按「打掃完成」');t.status='done';t.requestedAt=now();notify(t.poster,'替身打掃完成了，請驗收',t.id);save();toast('已通知本體驗收');},
-  confirmDone(d){const t=T(d.id);ask('確認打掃完成？','確認後會顯示替身的收款方式，請盡快付款 NT$ '+money(t.price)+'。','確認打掃完成',()=>{t.status='confirmed';t.confirmedAt=now();notify(t.assignee,'本體確認打掃完成了，接下來會付款 NT$ '+money(t.price),t.id);save();});},
+  /* 第二十二版：「確認打掃完成：去付款」直接滑出付款視窗（不再另外問一次）；按了「我已付款」才算確認打掃完成 */
+  confirmDone(d){const t=T(d.id);if(!payStage(t))return toast('現在不能付款');if(!hasPay(u(t.assignee)))return toast('替身還沒設定收款方式，現在不能付款');
+    ui.payDraft={id:t.id};ui.modal={type:'pay',id:t.id};},
   received(d){const t=T(d.id);ask('確認已收款？','確認後案件就完成了。','確認',()=>{t.status='closed';t.closedAt=now();
     notify(t.poster,'替身已確認收款，案件完成'+(t.defaulted&&!debtor(t.poster)?'，「賴帳」標記已經拿掉':''),t.id);save();toast('案件完成了');});},
   tagMenu(d){ui.tagMenu=ui.tagMenu===d.uid?null:d.uid;ui.tagCustom=false;ui.tagScroll=!!ui.tagMenu;},
@@ -2602,7 +2611,7 @@ const A={
     ask('案件失敗：打掃未完成？','案件會直接取消，本體不用付款。'+p.name+'會收到通知，也可以把你加入黑名單。','結束案件',()=>{
       t.status='cancelled';t.cancelKind='fail';t.cancelAt=now();t.cancelReason='替身表示打掃未完成，案件已取消';
       notify(t.poster,me().name+'表示打掃未完成，案件已取消',t.id);save();toast('已結束案件');},true);},
-  openNotDone(d){const t=T(d.id);if(!canEndNotDone(t))return toast('現在不能結束案件');
+  openNotDone(d){const t=T(d.id);if(!canEndNotDone(t))return toast(payStage(t)&&!t.defaulted?'開工時間結束 24 小時後才能按「打掃未完成：拒絕付款」':'現在不能結束案件');
     ui.endDraft={text:'',photos:[]};ui.modal={type:'notdone',id:t.id};},
   rmEndPh(d){if(ui.endDraft)ui.endDraft.photos.splice(Number(d.i),1);renderModal();return false;},
   unpaid(d){const t=T(d.id),p=u(t.poster);if(t.status!=='paid'||!t.paidAt||now()<unpaidAt(t))return toast('現在不能結束案件');
@@ -2613,7 +2622,7 @@ const A={
       if(!(g&&g.type==='black'))ask('要把'+p.name+'加入黑名單嗎？','只有你自己看得到。之後在案件大廳，會自動避開這位本體的案件。','加入黑名單',()=>{
         setTagOf(p.id,'black');save();toast('已把'+p.name+'加入黑名單');},false,'先不要');
       else toast('已結束案件');},true);},
-  viewImg(d,el){ui.modal={type:'photo',src:el.getAttribute('src')};},
+  viewImg(d,el){ui.modal={type:'photo',src:el.getAttribute('src'),back:ui.modal&&ui.modal.type==='pay'?ui.modal:null};},
   /* 下載照片：在 claude.ai 的 artifact 裡用它的下載功能（會先問使用者），其他地方用瀏覽器一般的下載。
      檔名用英文（photo-日期-時間），有些瀏覽器不接受中文檔名，會變成「download」 */
   dlImg(){const src=ui.modal&&ui.modal.src;if(!src)return false;
@@ -2656,12 +2665,14 @@ const F={
   pay(f,d){
     const t=T(d.id);
     const sel=f.querySelector('input[name=method]:checked'),w=u(t.assignee);
+    if(!payStage(t)){ui.modal=null;return toast('現在不能付款');}
     if(!hasPay(w))return toast('替身還沒設定收款方式，現在不能付款');
     if(!sel)return ferr(f.querySelector('.pay-acc'),'請選擇付款方式');
     if(!w[sel.value==='bank'?'bank':'linepay'])return ferr(f.querySelector('.pay-acc'),'替身已經移除這種收款方式，請重新選擇');
     if(sel.value==='bank'){const x=v(f,'last5');if(!/^\d{5}$/.test(x))return ferr(f.elements.last5,'請輸入 5 位數字');t.payment={last5:x,method:'銀行轉帳',at:now()};}
     else t.payment={last5:null,method:'LINE Pay',at:now()};
-    t.status='paid';t.paidAt=now();notify(t.assignee,'本體已付款 NT$ '+money(t.price)+'，收到後請按「我已收款」',t.id);save();toast('已通知替身確認收款');
+    t.status='paid';t.confirmedAt=now();t.paidAt=now();notify(t.assignee,'本體確認打掃完成並付款 NT$ '+money(t.price)+'，收到後請按「我已收款」',t.id);
+    ui.modal=null;ui.payDraft=null;save();toast('已通知替身確認收款');
   },
   /* 登入第 1 步：輸入學校信箱（只要打學號，也接受貼上整個信箱） */
   loginEmail(f){

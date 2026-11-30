@@ -20,6 +20,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   const fresh = async uid => { await p.goto('about:blank'); await p.goto(B + '#browse'); await js(() => (localStorage.clear(),localStorage.setItem('swaptime-intro-v1','1'))); await p.reload(); await W(300); if (uid) await act('pick', { id: uid }); };
   const ff = async min => { await act('openDemo'); await act('ff', { v: String(min) }); await act('close'); };
   const okDlg = async () => { await p.click('.sheet [data-act="ok"]'); await W(); };
+  const payNow = async () => { await p.click('.card.next [data-act="confirmDone"]'); await W(); await p.click('.sheet form[data-form="pay"] button[type="submit"]'); await W(); };  // 第二十二版：付款在下方彈窗
 
   // A. 學號・性別・系級 間距
   await fresh('u1'); await go('#me');
@@ -87,7 +88,8 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   ok(!(await js(() => !!document.querySelector('[data-act="openNotDone"]'))), '結束時間未滿 24 小時：「案件遇到問題？」只有說明，沒有結束按鈕');
   await ff(1440);
   t6 = await task('t6'); ok(t6.status === 'done' && t6.autoDone, '結束 24 小時後替身沒按完成 → 自動算打掃完成');
-  ok((await notes('u2')).some(x => x === '替身打掃完成了，請驗收') && !(await notes('u2')).some(x => x.includes('自動')), '本體收到的通知和替身自己按完成一樣，不提自動（第十七版）');
+  { const n6 = (await st()).notes.filter(n => n.to === 'u2' && n.taskId === 't6').map(n => n.text);  /* 只看 t6 的通知（快轉 24 小時後，別的案件可能剛好到開工時間自動取消，和這裡無關） */
+    ok(n6.includes('替身打掃完成了，請驗收') && !n6.some(x => x.includes('自動')), '本體收到的通知和替身自己按完成一樣，不提自動（第十七版）'); }
   await go('#mine'); await go('#task-t6');
   await p.click('.card.next [data-act="openNotDone"]'); await W();  /* 第二十版：「打掃未完成」在驗收卡裡 */
   await p.click('form[data-form="notdone"] button[type="submit"]'); await W(100);
@@ -118,7 +120,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   ok((await notes('u2')).some(x => x === '本體 7 天內沒有付款，已被標上「賴帳」，本體之後付款會通知你'), '替身收到通知');
 
   // H. 替身：結束案件：沒收到款項（第二十一版：本體按「我已付款」3 天後才可以；t8：林柏翰是替身，只有 LINE Pay）
-  await fresh('u1'); await go('#task-t8'); await p.click('form[data-form="pay"] button'); await W();
+  await fresh('u1'); await go('#task-t8'); await payNow();  /* 第二十二版：按「確認打掃完成：去付款」，在下方彈窗付款 */
   await act('pick', { id: 'u3' }); await go('#task-t8');
   await p.click('details.trouble summary'); await W();
   ok((await js(() => document.querySelector('details.trouble').innerText)).includes('本體付款 3 天後') && !(await js(() => !!document.querySelector('[data-act="unpaid"]'))), '本體付款未滿 3 天：「案件遇到問題？」只有說明，沒有結束按鈕');
@@ -147,7 +149,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   await p.setInputFiles('#cmt-f', { name: 'k.png', mimeType: 'image/png', buffer: PNG }); await W(400);
   await p.click('form[data-form="comment"] button[type="submit"]'); await W();
   await act('pick', { id: 'u1' }); await W();
-  await p.click('form[data-form="pay"] button'); await W();
+  await payNow();
   await act('pick', { id: 'u3' }); await W(); await p.click('[data-act="received"]'); await W(); await okDlg();
   ok((await task('t8')).status === 'closed', 't8 完成');
   await ff(10080); await ff(1440);

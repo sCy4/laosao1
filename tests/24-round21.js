@@ -43,7 +43,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   ok(/^請付款 NT\$ 260（你已被標上賴帳）$/.test((await cardOf('t12')).bar), '3 本體：留在我的案件，寫「請付款（你已被標上賴帳）」');
   ok(await js(() => !!document.querySelector('section[aria-label="待你處理"] [data-id="t12"]')), '3 本體：在待你處理');
   await go('#task-t12');
-  ok(await js(() => { const c = document.querySelector('.card.next'); return c.querySelector('h2').textContent === '驗收與付款' && c.innerText.includes('你已被標上「賴帳」') && !c.querySelector('[data-act="openNotDone"]') && !!c.querySelector('form[data-form="pay"]'); }), '3 本體：驗收與付款卡寫已被標上賴帳、還能付款、沒有「打掃未完成」');
+  ok(await js(() => { const c = document.querySelector('.card.next'); return c.querySelector('h2').textContent === '驗收與付款' && c.innerText.includes('你已被標上「賴帳」') && !c.querySelector('[data-act="openNotDone"]') && !c.querySelector('[data-act="confirmDone"]').disabled; }), '3 本體：驗收與付款卡寫已被標上賴帳、還能付款、沒有「打掃未完成」');
   await p.screenshot({ path: path.resolve(__dirname, 'out', 'r21-debtor-390.png') });
   await go('#me');
   ok((await txt('main')).includes('你目前被標上「賴帳」') && await js(() => !!document.querySelector('.me-card .debtchip')), '3 本體：我的頁面寫被標上賴帳，名字旁有「賴帳」');
@@ -52,10 +52,10 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   await act('pick', { id: 'u1' }); await go('#task-t1');
   ok(await js(() => { const r = Array.from(document.querySelectorAll('.offer')).find(o => o.innerText.includes('張書瑋')); return !!r && !!r.querySelector('.id-name .debtchip'); }), '4 出價清單：賴帳的人名字旁有「賴帳」');
   // 5. 付款後替身確認收款 → 標記拿掉
-  await act('pick', { id: 'u4' }); await go('#task-t12');
-  await js(() => { const r = document.querySelector('input[name=method][value=bank]') || document.querySelector('input[name=method]'); r.checked = true; });
+  await act('pick', { id: 'u4' }); await go('#task-t12'); await p.click('.card.next [data-act="confirmDone"]'); await W();  /* 第二十二版：付款在下方彈窗 */
+  await js(() => { const r = document.querySelector('.sheet input[name=method][value=bank]') || document.querySelector('.sheet input[name=method]'); r.checked = true; });
   if (await js(() => !!document.querySelector('#l5'))) await p.fill('#l5', '12345');
-  await p.click('form[data-form="pay"] button[type="submit"]'); await W();
+  await p.click('.sheet form[data-form="pay"] button[type="submit"]'); await W();
   ok((await st()).tasks.find(t => t.id === 't12').status === 'paid', '5 賴帳後仍可以付款');
   await act('pick', { id: 'u2' }); await go('#mine');
   ok(await js(() => !!document.querySelector('section[aria-label="待你處理"] [data-id="t12"]')), '5 本體付款後，案件回到替身的我的案件（待你處理）');
@@ -66,9 +66,10 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   await act('pick', { id: 'u1' }); await go('#browse');
   ok(!(await cardOf('t7')).chip, '5 標記拿掉了');
 
-  // 6. 按了確認打掃完成但沒付款，7 天後照樣標上賴帳（t8：王小明是本體，已確認打掃完成）
+  // 6. 按了確認打掃完成但沒付款，7 天後照樣標上賴帳（t8：王小明是本體；第二十二版：按「確認打掃完成：去付款」打開付款視窗，沒付款就關掉）
   await fresh('u1'); await go('#task-t8');
-  ok(await js(() => !!document.querySelector('.card.next [data-act="openNotDone"]')), '6 確認打掃完成後、付款前，仍可以回頭按「打掃未完成」');
+  await p.click('.card.next [data-act="confirmDone"]'); await W(); await act('close');
+  ok(await js(() => { const b = document.querySelector('.card.next [data-act="openNotDone"]'); return !!b && !b.disabled; }), '6 付款前，仍可以按「打掃未完成：拒絕付款」');
   await ff(7 * 1440); await go('#mine'); await go('#task-t8');
   ok((await st()).tasks.find(t => t.id === 't8').defaulted, '6 期限算到「我已付款」為止：確認了沒付款，7 天後照樣標上賴帳');
   ok(!(await js(() => !!document.querySelector('[data-act="openNotDone"]'))), '6 被標上賴帳後不能再按「打掃未完成」');

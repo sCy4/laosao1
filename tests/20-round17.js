@@ -21,16 +21,16 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
 
   // 7. 驗收卡（t4：王小明是本體、陳怡君是替身，待驗收）
   await fresh('u1'); await go('#task-t4');
-  const c = await js(() => { const c = document.querySelector('.card.next'), b = c.querySelector('[data-act="confirmDone"]'), tip = b.nextElementSibling; return { lead: c.querySelector('.np-lead').textContent, btn: b.textContent, tip: tip && tip.textContent, text: c.innerText,
+  const c = await js(() => { const c = document.querySelector('.card.next'), b = c.querySelector('[data-act="confirmDone"]'), tip = Array.from(c.querySelectorAll('p.small')).find(x => /^還剩/.test(x.textContent)); return { lead: c.querySelector('.np-lead').textContent, btn: b.textContent, tip: tip && tip.getBoundingClientRect().top > b.getBoundingClientRect().bottom && tip.textContent, text: c.innerText,
     leadTop: c.querySelector('.np-lead').getBoundingClientRect().top < c.querySelector('.photos').getBoundingClientRect().top }; });
   ok(c.lead === '確認打掃完成？' && c.leadTop, '7 驗收卡上面寫「確認打掃完成？」');
-  ok(c.btn === '確認打掃完成', '7 按鈕是「確認打掃完成」');
+  ok(c.btn === '確認打掃完成：去付款', '7 按鈕是「確認打掃完成：去付款」（第二十二版）');
   ok(/^還剩 \d+ (分鐘|小時|天)，沒有付款或回報打掃未完成，你會被標上「賴帳」，所有人都看得到。$/.test(c.tip || ''), '7 按鈕下面寫多久後會被標上賴帳（第二十一版取代自動確認）：' + c.tip);
   ok(!c.text.includes('驗收完成後會顯示替身的收款方式'), '7 拿掉舊的長句');
   // 6. 沒有「照片只有你們兩人看得到。」
   ok(!(await txt('main')).includes('照片只有你們兩人看得到'), '6 打掃證明下面不寫「照片只有你們兩人看得到。」');
   await p.click('[data-act="confirmDone"]'); await W();
-  ok((await txt('.sheet h2')) === '確認打掃完成？' && (await txt('.sheet [data-act="ok"]')) === '確認打掃完成', '7 確認視窗：確認打掃完成？');
+  ok((await txt('.sheet h2')) === '付款給替身' && (await txt('.sheet button[type="submit"]')) === '我已付款', '7 按了直接從下面滑出付款視窗（第二十二版，不再另外問「確認打掃完成？」）');
   await act('close');
 
   // 4、5. 替身按了打掃完成後也能「案件失敗：打掃未完成」（t4 的替身是陳怡君）
@@ -57,7 +57,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   ok((await txt('.card.next')).includes('你沒有按打掃完成，已自動算打掃完成。'), '3 替身的卡片有說明');
   // 本體選「案件失敗：打掃未完成」的按鈕名稱
   await act('pick', { id: 'u2' }); await go('#mine'); await go('#task-t6'); await js(() => { const d = document.querySelector('details.trouble'); if (d) d.open = true; });
-  ok((await txt('.card.next [data-act="openNotDone"]')) === '打掃未完成', '5 本體的「打掃未完成」在驗收卡裡（第二十版）');
+  ok((await txt('.card.next [data-act="openNotDone"]')) === '打掃未完成：拒絕付款', '5 本體的「打掃未完成：拒絕付款」在驗收卡裡（第二十版；第二十二版改名）');
   await p.click('.card.next [data-act="openNotDone"]'); await W();
   ok((await txt('.sheet h2')) === '打掃未完成', '5 本體的表單標題（第二十版）');
 

@@ -43,12 +43,12 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   await go('#mine');
   ok(await js(() => document.querySelector('section[aria-label="待你處理"]')?.innerText.includes('請設定收款方式，本體才能付款')), '2 替身的待你處理：請設定收款方式');
   await act('pick', { id: 'u1' }); await go('#task-t8');
-  ok(await js(() => { const c = document.querySelector('.card.next'); return c.innerText.includes('替身還沒設定收款方式，設定好之後你才能付款') && !c.querySelector('form[data-form="pay"]') && !Array.from(c.querySelectorAll('button')).some(b => b.textContent === '我已付款'); }), '2 本體沒有「我已付款」按鈕');
+  ok(await js(() => { const c = document.querySelector('.card.next'); return c.innerText.includes('替身還沒設定收款方式，設定好之後你才能付款') && !c.querySelector('form[data-form="pay"]') && !Array.from(c.querySelectorAll('button')).some(b => b.textContent === '我已付款') && c.querySelector('[data-act="confirmDone"]').disabled; }), '2 本體沒有「我已付款」按鈕，「確認打掃完成：去付款」按不了（第二十二版）');
   await go('#mine');
   ok(await js(() => { const s = document.querySelector('section[aria-label="待你處理"]'); return !s || !s.innerText.includes('第二宿舍') || !s.innerText.includes('請付款'); }), '2 本體的待你處理沒有「請付款」');
   // 直接送出付款表單也不行
   await js(() => { const f = document.createElement('form'); f.dataset.form = 'pay'; f.dataset.id = 't8'; f.innerHTML = '<input type="radio" name="method" value="linepay" checked>'; document.body.appendChild(f); f.requestSubmit(); f.remove(); }); await W();
-  ok((await st()).tasks.find(t => t.id === 't8').status === 'confirmed', '2 硬送付款表單也不會變成待確認收款');
+  ok((await st()).tasks.find(t => t.id === 't8').status === 'done', '2 硬送付款表單也不會變成待確認收款');
   // 替身設定好後，本體收到通知、可以付款
   await act('pick', { id: 'u3' }); await go('#task-t8'); await p.click('[data-act="setupPay"]'); await W(300);
   await act('payToggle', { v: 'bank' });
@@ -56,8 +56,9 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   ok(await js(() => location.hash === '#task-t8'), '2 設定好後回到案件');
   ok((await st()).notes.some(n => n.to === 'u1' && n.taskId === 't8' && n.text === '替身設定好收款方式了，請付款 NT$ 350'), '2 本體收到「替身設定好收款方式了」');
   await act('pick', { id: 'u1' }); await go('#task-t8');
-  ok(await js(() => !!document.querySelector('form[data-form="pay"]')), '2 本體現在可以付款');
-  await p.fill('#l5', '12345'); await p.click('form[data-form="pay"] button[type="submit"]'); await W();
+  await p.click('.card.next [data-act="confirmDone"]'); await W();  /* 第二十二版：付款在下方彈窗 */
+  ok(await js(() => !!document.querySelector('.sheet form[data-form="pay"]')), '2 本體現在可以付款');
+  await p.fill('#l5', '12345'); await p.click('.sheet form[data-form="pay"] button[type="submit"]'); await W();
   ok((await st()).tasks.find(t => t.id === 't8').status === 'paid', '2 付款成功');
 
   ok(errs.length === 0, 'no console errors ' + JSON.stringify(errs));
