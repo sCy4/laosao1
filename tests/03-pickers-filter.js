@@ -46,6 +46,8 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   await p.click('[data-act="openDate"][data-w="from"]'); await W();
   ok(await js(() => !!document.querySelector('.m-layer') && !!document.querySelector('.d-layer')), '日期視窗疊在篩選視窗上面');
   ok((await js(() => document.querySelector('.d-layer').innerText)).includes('不限'), '篩選的日期視窗有「不限」');
+  /* 月底時這個月可能只剩今天能選，先換到下個月（2026-11-30 發現的日期邊界問題，和功能無關） */
+  if (await js(() => document.querySelectorAll('.d-layer .dd:not([disabled])').length < 2)) { await p.click('.d-layer [data-act="dMonth"][data-v="1"]'); await W(); }
   await js(() => { const b = Array.from(document.querySelectorAll('.d-layer .dd:not([disabled])')); b[1].click(); }); await W();
   await p.click('[data-act="dOk"]'); await W();
   const fromLbl = await js(() => document.querySelector('[data-act="openDate"][data-w="from"]').innerText);

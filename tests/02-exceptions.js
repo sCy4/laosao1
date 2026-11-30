@@ -84,13 +84,12 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
 
   // F. 本體：結束案件：替身未完成（結束時間 24 小時後才出現；替身沒按完成會自動算完成）
   await fresh('u2'); await go('#task-t6');
-  await p.click('details.trouble summary'); await W();
-  ok((await js(() => document.querySelector('details.trouble').innerText)).includes('開工時間結束 24 小時後') && !(await js(() => !!document.querySelector('[data-act="openNotDone"]'))), '結束時間未滿 24 小時：「案件遇到問題？」只有說明，沒有結束按鈕');
+  ok(!(await js(() => !!document.querySelector('[data-act="openNotDone"]'))), '結束時間未滿 24 小時：「案件遇到問題？」只有說明，沒有結束按鈕');
   await ff(1440);
   t6 = await task('t6'); ok(t6.status === 'done' && t6.autoDone, '結束 24 小時後替身沒按完成 → 自動算打掃完成');
   ok((await notes('u2')).some(x => x === '替身打掃完成了，請驗收') && !(await notes('u2')).some(x => x.includes('自動')), '本體收到的通知和替身自己按完成一樣，不提自動（第十七版）');
   await go('#mine'); await go('#task-t6');
-  await p.click('details.trouble summary'); await W(); await p.click('[data-act="openNotDone"]'); await W();
+  await p.click('.card.next [data-act="openNotDone"]'); await W();  /* 第二十版：「打掃未完成」在驗收卡裡 */
   await p.click('form[data-form="notdone"] button[type="submit"]'); await W(100);
   ok((await js(() => document.querySelector('.sheet .ferr').textContent)) === '請寫下原因', '沒寫原因不能送出（錯誤顯示在欄位下）');
   await p.fill('#nd-text', '浴室沒有洗，地板也沒拖');

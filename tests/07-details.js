@@ -25,9 +25,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   ok(await js(() => !!document.querySelector('details.trouble [data-act="failTask"]')), '替身開工後：「案件遇到問題？」裡有「結束案件：無法完成」');
   // 本體開工後就看得到，但只有說明（t6：陳怡君）
   await fresh('u2'); await go('#task-t6');
-  await p.click('details.trouble summary'); await W();
-  const tr = await js(() => document.querySelector('details.trouble').innerText);
-  ok(tr.includes('有疑慮請先在留言板跟替身溝通') && /也就是 \d+月\d+日（.）\d\d:\d\d 之後/.test(tr) && !(await js(() => !!document.querySelector('[data-act="openNotDone"]'))), '本體開工後看得到「案件遇到問題？」，裡面寫什麼時候才能結束，沒有按鈕');
+  ok(!(await js(() => !!document.querySelector('details.trouble'))) && (await js(() => document.querySelector('.exit').innerText)).includes('已經開工，不能取消了') && !(await js(() => !!document.querySelector('[data-act="openNotDone"]'))), '本體開工後只寫「已經開工，不能取消了」，沒有「案件遇到問題？」（第二十版：打掃未完成移到驗收卡）');
   // 開工前沒有（t3：開工前）
   await fresh('u2'); await go('#task-t3');
   // 第八版：使用者要求把本體的「取消案件」也收進「案件遇到問題？」，所以開工前也有這一區，但裡面只有「取消案件」，沒有任何「結束案件」
@@ -126,7 +124,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   await p.setInputFiles('#cmt-f', files(14)); await W(1500);
   ok((await js(() => document.querySelectorAll('.cmt-pre img').length)) === 12 && (await toastTxt()).includes('留言照片每個案件最多 12 張'), '留言照片一次選太多會提醒');
   await fresh('u2'); await act('ff', { v: '1440' }); await go('#task-t6');
-  await p.click('details.trouble summary'); await W(); await p.click('[data-act="openNotDone"]'); await W();
+  await p.click('.card.next [data-act="openNotDone"]'); await W();  /* 第二十版：「打掃未完成」在驗收卡裡 */
   await p.setInputFiles('#nd-f', files(8)); await W(1200);
   ok((await js(() => document.querySelectorAll('.sheet .ph img').length)) === 6 && !(await js(() => !!document.querySelector('#nd-f'))), '結束案件照片最多 6 張，滿了沒有「加照片」');
   ok(!(await js(() => document.querySelector('#nd-text').placeholder)), '原因欄不放「例如」範例字');

@@ -57,9 +57,9 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   ok((await txt('.card.next')).includes('你沒有按打掃完成，已自動算打掃完成。'), '3 替身的卡片有說明');
   // 本體選「案件失敗：打掃未完成」的按鈕名稱
   await act('pick', { id: 'u2' }); await go('#mine'); await go('#task-t6'); await js(() => { const d = document.querySelector('details.trouble'); if (d) d.open = true; });
-  ok((await txt('[data-act="openNotDone"]')) === '案件失敗：打掃未完成', '5 本體的按鈕也叫「案件失敗：打掃未完成」');
-  await p.click('[data-act="openNotDone"]'); await W();
-  ok((await txt('.sheet h2')) === '案件失敗：打掃未完成', '5 本體的表單標題');
+  ok((await txt('.card.next [data-act="openNotDone"]')) === '打掃未完成', '5 本體的「打掃未完成」在驗收卡裡（第二十版）');
+  await p.click('.card.next [data-act="openNotDone"]'); await W();
+  ok((await txt('.sheet h2')) === '打掃未完成', '5 本體的表單標題（第二十版）');
 
   for (const w of [320, 390]) { await p.setViewportSize({ width: w, height: 844 }); await act('close'); await fresh('u1'); await go('#task-t4');
     await p.evaluate(() => document.querySelector('.card.next').scrollIntoView()); await p.screenshot({ path: path.resolve(__dirname, 'out', 'r17-check-' + w + '.png') });
