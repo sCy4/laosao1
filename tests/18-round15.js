@@ -46,7 +46,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   await act('close');
 
   // 4、7. 進度「進行中」、身分標籤沒有圖示
-  ok((await txt('.steps')).replace(/\n/g, '/') === '召喚替身/進行中/驗收/付款/完成', '4 進度第二格是「進行中」');
+  ok((await txt('.steps')).replace(/\n/g, '/') === '召喚替身/進行中/驗收與付款/完成', '4 進度第二格是「進行中」（第二十一版驗收和付款合併）');
   ok(await js(() => getComputedStyle(document.querySelector('.sum-role'), '::before').display === 'none'), '7 詳情頁的身分標籤沒有圖示');
 
   // 3、5. 件數括號；狀態有更新的黃點

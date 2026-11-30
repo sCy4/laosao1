@@ -106,22 +106,23 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   ok(await js(() => !!document.querySelector('[data-act="setTag"][data-uid="u2"]')), '替身可以一鍵把本體加入黑名單');
   await p.screenshot({ path: path.join(OUT, 'notdone-worker.png'), fullPage: true });
 
-  // G. 自動驗收（t4：王小明是本體，陳怡君是替身，替身 2 小時前按完成）
+  // G. 賴帳（第二十一版取代 3 天自動驗收；t4：王小明是本體，陳怡君是替身，替身 2 小時前按完成）
   await fresh('u1'); await go('#task-t4');
-  ok((await main()).includes('後將自動確認打掃完成'), '驗收卡片顯示多久後自動確認打掃完成（第十七版）');
+  ok((await main()).includes('沒有付款或回報打掃未完成，你會被標上「賴帳」'), '驗收與付款卡寫多久後會被標上賴帳');
   await ff(2880);
-  ok((await notes('u1')).some(x => x === '1 天後會自動驗收完成，請盡快驗收'), '自動驗收前 1 天提醒本體');
-  ok((await task('t4')).status === 'done', '還沒滿 3 天，仍是待驗收');
+  ok((await notes('u1')).some(x => x === '替身打掃完成 2 天了，請盡快驗收並付款'), '2 天後提醒本體');
+  await ff(4 * 1440);
+  ok((await notes('u1')).some(x => x === '1 天後還沒付款或回報打掃未完成，你會被標上「賴帳」，所有人都看得到') && !(await task('t4')).defaulted, '第 6 天再提醒一次，還沒標上');
   await ff(1440);
-  const t4 = await task('t4'); ok(t4.status === 'confirmed' && t4.autoConfirmed, '滿 3 天自動驗收完成');
-  ok((await notes('u2')).some(x => x.includes('本體 3 天內沒有驗收，已自動驗收完成')), '替身收到自動驗收通知');
+  const t4 = await task('t4'); ok(t4.status === 'done' && t4.defaulted, '滿 7 天沒付款也沒回報打掃未完成 → 標上賴帳');
+  ok((await notes('u2')).some(x => x === '本體 7 天內沒有付款，已被標上「賴帳」，本體之後付款會通知你'), '替身收到通知');
 
-  // H. 替身：結束案件：沒收到款項（t8：林柏翰是替身，3 小時前驗收）
-  await fresh('u3'); await go('#task-t8');
+  // H. 替身：結束案件：沒收到款項（第二十一版：本體按「我已付款」3 天後才可以；t8：林柏翰是替身，只有 LINE Pay）
+  await fresh('u1'); await go('#task-t8'); await p.click('form[data-form="pay"] button'); await W();
+  await act('pick', { id: 'u3' }); await go('#task-t8');
   await p.click('details.trouble summary'); await W();
-  ok((await js(() => document.querySelector('details.trouble').innerText)).includes('驗收 7 天後') && !(await js(() => !!document.querySelector('[data-act="unpaid"]'))), '驗收未滿 7 天：「案件遇到問題？」只有說明，沒有結束按鈕');
-  await ff(10080); await go('#mine'); await go('#task-t8');
-  ok((await notes('u3')).some(x => x.includes('驗收已超過 7 天還沒收到款項，建議先在留言板跟本體確認')), '7 天提醒只建議溝通');
+  ok((await js(() => document.querySelector('details.trouble').innerText)).includes('本體付款 3 天後') && !(await js(() => !!document.querySelector('[data-act="unpaid"]'))), '本體付款未滿 3 天：「案件遇到問題？」只有說明，沒有結束按鈕');
+  await ff(3 * 1440 + 10); await go('#mine'); await go('#task-t8');
   await p.click('details.trouble summary'); await W(); await p.click('[data-act="unpaid"]'); await W(); await okDlg();
   const dlg = await js(() => document.querySelector('.sheet').innerText);
   ok(dlg.includes('要把王小明加入黑名單嗎？') && dlg.includes('先不要'), '結束後提示加入黑名單');

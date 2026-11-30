@@ -64,7 +64,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   ok((await js(() => document.querySelector('main').innerText)).includes('案件已完成'), 'after received: 案件已完成');
   // stepper + notifications format
   await js(() => { location.hash = '#task-t3'; }); await act('pick', { id: 'u1' }); await W(200);
-  ok((await js(() => document.querySelector('.steps').innerText.replace(/\n/g, '/'))) === '召喚替身/進行中/驗收/付款/完成', 'stepper = 召喚替身/進行中/驗收/付款/完成（第十五版）');
+  ok((await js(() => document.querySelector('.steps').innerText.replace(/\n/g, '/'))) === '召喚替身/進行中/驗收與付款/完成', 'stepper = 召喚替身/進行中/驗收與付款/完成（第二十一版合併驗收和付款）');
   await act('openNotes');
   const n1 = await js(() => Array.from(document.querySelectorAll('.note')).map(n => n.innerText.replace(/\n/g, ' | ')));
   ok(n1.length > 0 && n1.every(x => /^.+ \| (剛剛|\d+ (分鐘|小時|天)前) \| 案件 \| \S+・\d+月\d+日/.test(x)), 'notes: 內容 | 時間 | 案件 | 地點・日期（第十八版：時間在第一行右邊，案件資訊前面標「案件」） → ' + n1.slice(0, 3).join(' ;; '));
