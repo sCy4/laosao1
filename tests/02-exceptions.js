@@ -114,7 +114,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   await ff(2880);
   ok((await notes('u1')).some(x => x === '替身打掃完成 2 天了，請盡快驗收並付款'), '2 天後提醒本體');
   await ff(4 * 1440);
-  ok((await notes('u1')).some(x => x === '1 天後還沒付款或回報打掃未完成，你會被標上「賴帳」，所有人都看得到') && !(await task('t4')).defaulted, '第 6 天再提醒一次，還沒標上');
+  ok((await notes('u1')).some(x => x === '1 天後還沒付款或回報打掃未完成，你會被標上「賴帳」，不能再發案'  /* 第二十三版：賴帳的人不能發案 */) && !(await task('t4')).defaulted, '第 6 天再提醒一次，還沒標上');
   await ff(1440);
   const t4 = await task('t4'); ok(t4.status === 'done' && t4.defaulted, '滿 7 天沒付款也沒回報打掃未完成 → 標上賴帳');
   ok((await notes('u2')).some(x => x === '本體 7 天內沒有付款，已被標上「賴帳」，本體之後付款會通知你'), '替身收到通知');

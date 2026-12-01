@@ -92,9 +92,9 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
     const dayOf = await js(() => { const s = JSON.parse(localStorage.getItem('swaptime-proto-v1')), t = s.tasks.find(x => x.id === 't1'); return new Date(t.start).getDay(); });
     await js(d => { document.querySelector('#fday' + d).click(); document.querySelector('form[data-form="filter"] button[type="submit"]').click(); }, dayOf); await W(250);
     ok(await js(d => { const s = JSON.parse(localStorage.getItem('swaptime-proto-v1')); const ids = Array.from(document.querySelectorAll('#blist [data-act="open"]')).map(e => e.dataset.id);
-      return ids.length > 0 && ids.every(id => new Date(s.tasks.find(t => t.id === id).start).getDay() === d) && document.querySelectorAll('.fchip').length === 1 && document.querySelector('.toolbar .tool .badge').textContent === '1'; }, dayOf), w + 'px 篩選星期：只剩那一天開工的案件，下面出現一個篩選小標籤');
+      return ids.length > 0 && ids.every(id => new Date(s.tasks.find(t => t.id === id).start).getDay() === d) && document.querySelectorAll('.fchip').length === 1 && document.querySelector('.toolbar .ftbtn .fcount').textContent === '1'; }, dayOf), w + 'px 篩選星期：只剩那一天開工的案件，下面出現一個篩選小標籤');
     await p.click('.fchip'); await W(250);
-    ok(await js(() => !document.querySelector('.fchip') && !document.querySelector('.toolbar .tool .badge')), w + 'px 按篩選小標籤的 ✕ 就移除那個篩選');
+    ok(await js(() => !document.querySelector('.fchip') && !document.querySelector('.toolbar .ftbtn .fcount')), w + 'px 按篩選小標籤的 ✕ 就移除那個篩選');
     ok(errs.length === 0, w + 'px no console errors ' + JSON.stringify(errs));
     await p.close();
   }

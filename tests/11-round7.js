@@ -85,7 +85,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   await fresh('u1'); await act('setTag', { uid: 'u3', type: 'black' }); await go('#browse'); await p.click('[data-act="toggleBlack"]'); await W();
   ok(await js(() => { const g = document.querySelector('[data-id="t2"]').closest('.card.task').querySelector('.tagchip.tg-black'); return !!g && !!g.querySelector('svg'); }), '6 接案頁卡片的黑名單也是書籤符號');
   await fresh('u4'); await act('setTag', { uid: 'u1', type: 'trust' }); await go('#task-t1');
-  ok(await js(() => { const n = document.querySelector('.banner.tagnote'); return !!n && n.innerText.includes('這位本體') && !!n.querySelector('.tagchip.tg-trust svg'); }), '6 瀏覽別人的案件時，提醒你標記過這位本體（書籤符號）');
+  ok(await js(() => { const n = document.querySelector('.tagnote'); return !!n && n.innerText.startsWith('該案本體是你標記過的人') && !!n.querySelector('.tagchip.tg-trust svg'); }), '6 瀏覽別人的案件時（第二十三版：「該案本體是你標記過的人」），提醒你標記過這位本體（書籤符號）');
   await go('#tags');
   ok(await js(() => Array.from(document.querySelectorAll('.tagbtn')).every(x => !!x.querySelector('svg'))), '6 標記過的人頁：每個標記都有書籤符號');
 

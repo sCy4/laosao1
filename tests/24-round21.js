@@ -50,7 +50,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   // 4. 賴帳的本體去當替身出價：本體看出價清單時，名字旁有「賴帳」
   await go('#task-t1'); await act('acceptPrice', { id: 't1' });
   await act('pick', { id: 'u1' }); await go('#task-t1');
-  ok(await js(() => { const r = Array.from(document.querySelectorAll('.offer')).find(o => o.innerText.includes('張書瑋')); return !!r && !!r.querySelector('.id-name .debtchip'); }), '4 出價清單：賴帳的人名字旁有「賴帳」');
+  ok(await js(() => { const r = Array.from(document.querySelectorAll('.offer')).find(o => o.innerText.includes('張書瑋')); return !!r && !r.querySelector('.debtchip'); }), '4 出價清單：接案時名字旁不顯示「賴帳」（第二十三版使用者要求，原本會顯示）');
   // 5. 付款後替身確認收款 → 標記拿掉
   await act('pick', { id: 'u4' }); await go('#task-t12'); await p.click('.card.next [data-act="confirmDone"]'); await W();  /* 第二十二版：付款在下方彈窗 */
   await js(() => { const r = document.querySelector('.sheet input[name=method][value=bank]') || document.querySelector('.sheet input[name=method]'); r.checked = true; });
@@ -62,7 +62,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   await act('pick', { id: 'u1' }); await go('#browse');
   ok((await cardOf('t7')).chip, '5 替身還沒確認收款：標記還在');
   await act('pick', { id: 'u2' }); await go('#task-t12'); await p.click('[data-act="received"]'); await W(); await p.click('.sheet [data-act="ok"]'); await W();
-  ok((await notes('u4')).includes('替身已確認收款，案件完成，「賴帳」標記已經拿掉'), '5 替身確認收款後，本體收到「賴帳標記已經拿掉」');
+  ok((await notes('u4')).includes('替身已確認收款，案件完成，「賴帳」標記已經拿掉，可以再發案了'), '5 替身確認收款後，本體收到「賴帳標記已經拿掉」');
   await act('pick', { id: 'u1' }); await go('#browse');
   ok(!(await cardOf('t7')).chip, '5 標記拿掉了');
 

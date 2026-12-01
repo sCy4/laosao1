@@ -26,7 +26,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   ok((await js(() => getComputedStyle(document.body).backgroundColor)) === 'rgb(255, 255, 255)', '手機是深色模式時，背景仍是淺色（白色）');
   // 日曆刪除
   // 使用者同意把排序從搜尋列移到下面那一行（搜尋框變寬、比較省空間），搜尋列只剩篩選
-  ok(!(await js(() => !!document.querySelector('[data-act="openBcal"]'))) && (await js(() => document.querySelectorAll('.toolbar .tool').length)) === 1 && (await js(() => !!document.querySelector('.toolbar [data-act="openFilter"]') && !!document.querySelector('#blist .sortbtn[data-act="openSort"]'))), '日曆按鈕已刪除；搜尋列有篩選，排序在下面那一行');
+  ok(!(await js(() => !!document.querySelector('[data-act="openBcal"]'))) && (await js(() => document.querySelectorAll('.toolbar .ftbtn').length)) === 1  /* 第二十三版：篩選改成有字的按鈕 */ && (await js(() => !!document.querySelector('.toolbar [data-act="openFilter"]') && !!document.querySelector('#blist .sortbtn[data-act="openSort"]'))), '日曆按鈕已刪除；搜尋列有篩選，排序在下面那一行');
   // 發案頁的 24 小時時鐘
   await go('#post'); await p.click('[data-act="openTime"][data-w="start"]'); await W();
   const dt = await js(() => document.querySelector('.d-layer').innerText);
@@ -61,13 +61,13 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   ok(await js(() => !document.querySelector('.d-layer') && !!document.querySelector('.m-layer')), '按 Esc 先關時間視窗');
   await p.click('form[data-form="filter"] button[type="submit"]'); await W();
   const f = await js(() => 0);
-  ok((await js(() => document.querySelector('[data-act="openFilter"] .badge').textContent)) === '3', '套用後篩選數字是 3（日期、時段、標價）');
+  ok((await js(() => document.querySelector('[data-act="openFilter"] .fcount').textContent)) === '3', '套用後篩選數字是 3（日期、時段、標價）');
   await p.click('[data-act="openFilter"]'); await W();
   ok((await js(() => document.querySelector('[data-act="openTime"][data-w="tmin"]').innerText)).includes('13:00') && (await js(() => document.querySelector('[data-act="openTime"][data-w="tmax"]').innerText)).includes('不限'), '再打開篩選，時段顯示 13:00 到 不限');
   await p.click('[data-act="resetFilter"]'); await W();
   ok((await js(() => !!document.querySelector('form[data-form="filter"]'))) && (await js(() => document.querySelector('[data-act="openTime"][data-w="tmin"]').innerText)).includes('不限'), '按「清除」只清空欄位，視窗還開著');
   await p.click('form[data-form="filter"] button[type="submit"]'); await W();
-  ok(!(await js(() => !!document.querySelector('[data-act="openFilter"] .badge'))), '清除後套用：沒有篩選條件');
+  ok(!(await js(() => !!document.querySelector('[data-act="openFilter"] .fcount'))), '清除後套用：沒有篩選條件');
   // 已取消案件的照片 7 天後刪除（t6：張書瑋上傳打掃證明和留言照片後無法完成）
   await fresh('u4'); await go('#task-t6');
   await p.setInputFiles('#f-ph', { name: 'a.png', mimeType: 'image/png', buffer: PNG }); await W(500);

@@ -79,7 +79,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
     ok(d.s === '賴帳 這位本體有案件超過 7 天沒付款' && d.chip && !d.inMain && d.below && d.line === 'solid' && d.fit && d.others === 1, w + 'px 3 案件大廳：賴帳在卡片底部一條（細線隔開、一行放得下），不在地點那一排 ' + JSON.stringify(d));
     await p.screenshot({ path: path.resolve(__dirname, 'out', 'r22-browse-' + w + '.png') });
     // 4. 搜尋列矮一點（56 → 48）
-    const tb = await js(() => { const t = document.querySelector('.toolbar'), r = t.getBoundingClientRect(), f = t.querySelector('.tool').getBoundingClientRect(); return { h: r.height, rad: getComputedStyle(t).borderTopLeftRadius, inside: f.top >= r.top && f.bottom <= r.bottom, card: document.querySelector('.card.task').getBoundingClientRect().top }; });
+    const tb = await js(() => { const t = document.querySelector('.toolbar'), r = t.getBoundingClientRect(), f = t.querySelector('[data-act="openFilter"]').getBoundingClientRect(); return { h: r.height, rad: getComputedStyle(t).borderTopLeftRadius, inside: f.top >= r.top && f.bottom <= r.bottom, card: document.querySelector('.card.task').getBoundingClientRect().top }; });
     ok(tb.h === 48 && tb.rad === '24px' && tb.inside, w + 'px 4 搜尋列高 48、全圓角，篩選圖示在裡面 ' + JSON.stringify(tb));
     ok(tb.card < 185, w + 'px 4 第一張卡片往上移（' + tb.card + 'px）');
     await act('pick', { id: 'u4' }); await go('#browse');
