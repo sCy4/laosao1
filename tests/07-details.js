@@ -98,7 +98,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   await p.fill('#p-b', '第五宿舍'); await p.fill('#p-meet', '五舍大廳'); await p.fill('#p-budget', '260'); await p.fill('#p-note', '只有地板');
   await p.reload(); await W(400); await go('#post');
   ok((await js(() => [document.querySelector('#p-b').value, document.querySelector('#p-meet').value, document.querySelector('#p-budget').value, document.querySelector('#p-note').value].join('|'))) === '第五宿舍|五舍大廳|260|只有地板', '重新整理後，發案草稿還在');
-  await act('pick', { id: 'u4' }); await go('#post');
+  await act('pick', { id: 'u2' }); await go('#post');  /* 第二十三版：張書瑋被標上賴帳不能發案，改用陳怡君 */
   ok((await js(() => document.querySelector('#p-b').value)) === '', '換別的帳號看不到前一個人的草稿');
   await act('pick', { id: 'u3' }); await go('#post');
   ok((await js(() => document.querySelector('#p-b').value)) === '第五宿舍', '換回來草稿還在');
