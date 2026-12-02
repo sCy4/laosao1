@@ -675,7 +675,11 @@ main>h1.vh+p.small::before{--ic:var(--ic-checkCircle);color:var(--md-primary)}
 .ftbtn{position:relative;overflow:hidden;flex:none;display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px 0 10px;border:0;border-radius:18px;background:var(--md-secondary-container);color:var(--md-on-secondary-container);font:inherit;font-size:14px;line-height:20px;font-weight:500;letter-spacing:.1px;cursor:pointer;white-space:nowrap}
 .ftbtn svg{width:20px;height:20px;flex:none}
 .ftbtn.active{background:var(--md-primary);color:var(--md-on-primary)}
-.ftbtn .fcount{min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--md-on-primary);color:var(--md-primary);font-size:12px;line-height:20px;text-align:center}
+.sheet.has-foot{padding-bottom:0}
+/* 篩選視窗最下面：符合件數＋重設、套用，浮起來、不跟著捲動（第二十四版） */
+.f-foot{position:sticky;bottom:0;z-index:2;display:flex;flex-direction:column;gap:8px;margin:4px -16px 0;padding:12px 16px 16px;background:var(--md-surface-container-low);box-shadow:0 -1px 3px rgba(0,0,0,.12),0 -4px 8px rgba(0,0,0,.06)}
+.f-foot p{margin:0;color:var(--md-on-surface)}
+#cmt-sec{position:relative}
 .ftbtn:focus-visible{outline:3px solid var(--md-secondary);outline-offset:2px}
 .tool .badge,.btn .badge{position:absolute;top:2px;right:0;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--md-primary);color:var(--md-on-primary);font-size:12px;line-height:16px}  /* 篩選條件數：主色，不是提醒 */
 #blist{gap:12px}
@@ -1145,10 +1149,7 @@ main>hr.past-sep+.card.linkrow{margin-top:4px;min-height:56px}
 
 /* 第二十一版：所有人都看得到的「賴帳」標記（和自己做的書籤標記不同，深紅底白字，排在前面） */
 .debtchip{display:inline-flex;align-items:center;height:20px;margin-left:6px;padding:0 6px;border-radius:4px;background:var(--md-on-error-container);color:#fff;font-size:12px;line-height:16px;font-weight:700;letter-spacing:.4px;vertical-align:2px;white-space:nowrap}
-.tc-debt{display:flex;align-items:center;gap:8px;margin:12px -16px -12px;padding:8px 16px;border-top:1px solid var(--md-outline-variant);font-size:14px;line-height:20px;letter-spacing:.25px;color:var(--md-on-surface-variant)}
-.tc-debt .debtchip{flex:none;margin-left:0;vertical-align:0}
 .ph-time{font-size:12px;line-height:16px}  /* 照片上的時間也不小於 12px */
-.tc-debt+.tc-bar{margin-top:12px}
 .steps:not(.pay){grid-template-columns:repeat(4,1fr)}  /* 進度條剩四格 */
 .card.next>.btn.quiet{align-self:center}
 
@@ -1178,7 +1179,7 @@ main>hr.past-sep+.card.linkrow{margin-top:4px;min-height:56px}
 document.documentElement.lang='zh-Hant';
 const KEY='swaptime-proto-v1';
 const MAIL_DOMAIN='@thu.edu.tw';  /* 學校信箱：學號@thu.edu.tw */
-const PH_MAX=12,END_MAX=6;      /* 照片張數上限 */
+const PH_MAX=12,END_MAX=6,PROOF_MAX=6;      /* 照片張數上限：留言照片 12 張、結束案件的照片證明 6 張、打掃證明 6 張（第二十四版從 12 張改成 6 張） */
 const DRAFT_KEY='swaptime-postdraft-v1';  /* 發案草稿，每個帳號一份 */
 const FILTER_KEY='swaptime-filter-v1';    /* 接案頁的篩選條件和排序，這台裝置一份 */
 const M=60e3, H=60*M, D=24*H;
@@ -1210,7 +1211,7 @@ const IC={
   search:'<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>',
   list:'<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M4 10.5c-.83 0-1.5.67-1.5 1.5s.67 1.5 1.5 1.5 1.5-.67 1.5-1.5-.67-1.5-1.5-1.5zm0-6c-.83 0-1.5.67-1.5 1.5S3.17 7.5 4 7.5 5.5 6.83 5.5 6 4.83 4.5 4 4.5zm0 12c-.83 0-1.5.68-1.5 1.5s.68 1.5 1.5 1.5 1.5-.68 1.5-1.5-.67-1.5-1.5-1.5zM7 19h14v-2H7v2zm0-6h14v-2H7v2zm0-8v2h14V5H7z"/></svg>',
   plus:'<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path class="i-o" d="M13 7h-2v4H7v2h4v4h2v-4h4v-2h-4V7zm-1-5C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/><path class="i-f" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm5 11h-4v4h-2v-4H7v-2h4V7h2v4h4v2z"/></svg>',
-  lobby:'<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path class="i-o" d="M14 6V4h-4v2h4zM4 8v11h16V8H4zm16-2c1.11 0 2 .89 2 2v11c0 1.11-.89 2-2 2H4c-1.11 0-2-.89-2-2l.01-11c0-1.11.88-2 1.99-2h4V4c0-1.11.89-2 2-2h4c1.11 0 2 .89 2 2v2h4z"/><path class="i-f" d="M20 6h-4V4c0-1.11-.89-2-2-2h-4c-1.11 0-2 .89-2 2v2H4c-1.11 0-1.99.89-1.99 2L2 19c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V8c0-1.11-.89-2-2-2zm-6 0h-4V4h4v2z"/></svg>',  /* 案件大廳：公事包（Material 的 work，2026-11 使用者選的） */
+  lobby:'<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path class="i-o" d="m12 5.69 5 4.5V18h-2v-6H9v6H7v-7.81l5-4.5M12 3 2 12h3v8h6v-6h2v6h6v-8h3L12 3z"/><path class="i-f" d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>',  /* 案件大廳：房子（Material 的 home，第二十四版使用者要求像社群平台的「主頁」） */
   add:'<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>',
   x:'<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>',
   user:'<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path class="i-o" d="M12 5.9a2.1 2.1 0 1 1 0 4.2 2.1 2.1 0 0 1 0-4.2m0 9c2.97 0 6.1 1.46 6.1 2.1v1.1H5.9V17c0-.64 3.13-2.1 6.1-2.1M12 4C9.79 4 8 5.79 8 8s1.79 4 4 4 4-1.79 4-4-1.79-4-4-4zm0 9c-2.67 0-8 1.34-8 4v3h16v-3c0-2.66-5.33-4-8-4z"/><path class="i-f" d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>',
@@ -1288,16 +1289,16 @@ function seed(){
       offers:[{id:'o11',user:'u1',price:220,at:t0-5*H},{id:'o12',user:'u3',price:240,at:t0-4*H}]}),
     base({id:'t12',budget:260,poster:'u4',building:'第三宿舍',meet:'第三宿舍一樓大廳',start:at(-10,14),end:at(-10,15),note:'單人房地板和書桌。',status:'done',assignee:'u2',price:260,requestedAt:t0-9*D,defaulted:true,defaultedAt:t0-2*D,
       offers:[{id:'o13',user:'u2',price:260,at:t0-12*D}]}),
-    base({id:'t7',budget:180,poster:'u4',building:'第三宿舍',meet:'第三宿舍門口',gender:'限女生',start:at(3,16),end:at(3,17),note:'單人房窗戶和窗溝。',status:'open',createdAt:t0-3*D})  /* 被標上賴帳（2 天前）之前發的 */
+    base({id:'t7',budget:180,poster:'u3',building:'第三宿舍',meet:'第三宿舍門口',gender:'限女生',start:at(3,16),end:at(3,17),note:'單人房窗戶和窗溝。',status:'open'})
   ];
   const tags={u1:{u3:{type:'custom',text:'打掃很仔細，但遲到 20 分鐘',at:t0-D}}};
-  return {v:20,users,tasks,tags,favs:{},notes:[{id:'n2',to:'u1',text:'有人出價 NT$ 380',taskId:'t1',at:t0-H,read:false},{id:'n1',to:'u1',text:'本體選了你，請在開工前確認接案',taskId:'t11',at:t0-2*H,read:false}],clockOffset:0,me:null,seq:100};
+  return {v:21,users,tasks,tags,favs:{},notes:[{id:'n2',to:'u1',text:'有人出價 NT$ 380',taskId:'t1',at:t0-H,read:false},{id:'n1',to:'u1',text:'本體選了你，請在開工前確認接案',taskId:'t11',at:t0-2*H,read:false}],clockOffset:0,me:null,seq:100};
 }
 
 /* ---------- 狀態 ---------- */
 let S=null;
 try{const raw=localStorage.getItem(KEY); if(raw) S=JSON.parse(raw);}catch(e){S=null;}
-if(!S||S.v!==20) S=seed();
+if(!S||S.v!==21) S=seed();
 if(!S.notes)S.notes=[];
 if(!S.favs)S.favs={};
 function freshUI(){const kept=loadFilter()||{f:fdef(),sort:'start',dir:'asc'};return {tab:'browse',view:'list',detailId:null,mineRole:null,meSub:'main',cdraft:{},cimg:{},endDraft:null,showBlack:false,expanded:{},tagMenu:null,tagCustom:false,pf:pfdef(),histSeg:'all',q:'',sort:kept.sort,dir:kept.dir,f:kept.f,modal:null,pending:null,top:false,routed:false};}
@@ -1391,6 +1392,7 @@ function endShort(t,r){
     case 'notdone':return r==='worker'?'本體表示打掃未完成':r==='poster'?'你表示打掃未完成':'';
     case 'unpaid':return r==='worker'?'沒收到款項':r==='poster'?'替身沒收到款項':'';
     case 'withdraw':return r==='worker'?'你退出了':'替身退出了';
+    case 'debt':return r==='poster'?'你被標上賴帳':'本體被標上賴帳';
   }
   return '';
 }
@@ -1404,6 +1406,7 @@ function endReason(t,r){
     case 'notdone':return r==='worker'?'本體表示打掃未完成，案件已取消。':r==='poster'?'你表示打掃未完成，案件已取消，你不用付款。':'案件已取消。';
     case 'unpaid':return r==='worker'?'你結束了案件：沒收到款項。':r==='poster'?'替身結束了案件，表示沒收到款項。':'案件已取消。';
     case 'withdraw':return (r==='worker'?'你在 ':'替身在 ')+at+'退出了案件，案件已取消。';
+    case 'debt':return r==='poster'?'你被標上「賴帳」，還沒開工的案件都已自動取消。':'本體被標上「賴帳」，案件已自動取消。';
   }
   return t.cancelReason||'已取消。';
 }
@@ -1463,6 +1466,7 @@ function inMine(t,id){const G=mineGroups(id);return G.work.some(g=>g[1](t))||G.o
 function changed(t,id){if(!id||todo(t,id))return false;const s=(t.stSeen||{})[id];return s!==undefined&&s<(t.stN||0)&&inMine(t,id);}
 function markSeen(t){
   if(!t||!S.me)return;
+  const n=unread(t);ui.cmtNew=n?{id:t.id,n}:(ui.cmtNew&&ui.cmtNew.id===t.id?ui.cmtNew:null);  /* 第二十四版：留言板卡片上也標新留言數 */
   t.seen=t.seen||{};t.seen[S.me]=now();
   (S.notes||[]).forEach(n=>{if(n.to===S.me&&n.taskId===t.id&&n.kind==='cmt')n.read=true;});
   save();
@@ -1476,7 +1480,7 @@ function applyRoute(){
     if(!ui.routed&&t&&S.me&&role(t,S.me)!=='viewer')ui.tab='mine';
     ui.view='detail';ui.detailId=r.id;markSeen(t);
   }else{
-    ui.view='list';ui.tab=r.tab;
+    ui.view='list';ui.tab=r.tab;ui.cmtNew=null;
     if(r.tab==='me'){ui.meSub=r.sub;ui.payOpen=null;if(r.kind)ui.pastKind=r.kind;if(r.sub==='tags')ui.tagMenu=null;}
   }
   ui.routed=true;
@@ -1532,7 +1536,7 @@ function tabsView(){
   const tabs=[['browse','案件大廳',IC.lobby],['mine','我的案件',IC.clip],['me','我的',IC.user]];
   const badge=m?{mine:S.tasks.filter(t=>todo(t,m.id)).length}:{},upd=m?{mine:S.tasks.filter(t=>changed(t,m.id)).length}:{};
   const al=k=>{const a=[];if(badge[k])a.push(badge[k]+' 件需要你處理');if(upd[k])a.push(upd[k]+' 件狀態有更新');return a.length?' aria-label="'+tabs.find(x=>x[0]===k)[1]+'，'+a.join('，')+'"':'';};
-  return '<nav class="tabs n3">'+tabs.map(([k,l,ic])=>'<button class="'+(ui.tab===k?'on':'')+'" data-act="tab" data-v="'+k+'"'+(ui.tab===k&&ui.view==='list'?' aria-current="page"':'')+al(k)+'>'+ic+'<span>'+l+'</span>'+(badge[k]?'<span class="badge">'+badge[k]+'</span>':'')+(upd[k]?'<span class="upd-dot tab" aria-hidden="true"></span>':'')+'</button>').join('')+'</nav>';
+  return '<nav class="tabs n3">'+tabs.map(([k,l,ic])=>'<button class="'+(ui.tab===k?'on':'')+'" data-act="tab" data-v="'+k+'"'+(ui.tab===k&&ui.view==='list'?' aria-current="page"':'')+al(k)+'>'+ic+'<span>'+l+'</span>'+(badge[k]?'<span class="badge">'+badge[k]+'</span>':'')+(upd[k]&&!badge[k]?'<span class="upd-dot tab" aria-hidden="true"></span>':'')+'</button>').join('')+'</nav>';
 }
 /* 發案畫面打開、關掉時的滑動（M3 full-screen dialog）：把目前的畫面複製一份固定在原地，
    打開時新畫面從下面滑上來蓋住它；關掉時複本（發案畫面）往下滑走，露出底下的頁面。0.3 秒後拿掉複本。手機設定「減少動態效果」時不滑 */
@@ -1583,7 +1587,7 @@ function taskCard(t,opt){
       (t.gender==='不限'?'':'<div class="tc-g">'+genderText(t.gender)+'</div>')+
     '</div><div class="tc-side"><div class="tc-bottom">'+(opt.own&&isBlackPoster(t)?tagChip(tagOf(t.poster)):'')+
       '<span class="price">'+(price?ntd(price):'<span class="muted">自由出價</span>')+'</span></div></div></div></div>'+
-    (!own&&debtor(t.poster)?'<div class="tc-debt">'+debtChip(t.poster)+'<span>這位本體有案件超過 7 天沒付款</span></div>':'')+bar+'</div>';  /* 第二十二版：賴帳是關於人的，放在卡片底部一條，不和地點、限男限女這些案件資訊排在一起 */
+    bar+'</div>';  /* 第二十四版：拿掉卡片底部的賴帳（被標上時還沒開工的案件都取消了，也不能再發案） */
 }
 /* 備註超過兩行才顯示「展開」 */
 function fixNotes(){
@@ -1608,8 +1612,8 @@ function saveFilter(){const v=JSON.stringify({f:ui.f,sort:ui.sort,dir:ui.dir});i
   try{if(v===JSON.stringify({f:fdef(),sort:'start',dir:'asc'}))localStorage.removeItem(FILTER_KEY);else localStorage.setItem(FILTER_KEY,v);}catch(e){}}  /* 沒有任何條件時就不存 */
 function sortText(){const o=SORTS.find(x=>x[0]===ui.sort&&x[1]===ui.dir);return o?o[2]:'';}
 function filterCount(){const f=ui.f;return (f.from||f.to?1:0)+(f.days&&f.days.length?1:0)+(f.tmin!==''||f.tmax!==''?1:0)+(f.pmin!==''||f.pmax!==''?1:0)+(f.genders.length<GENDERS.length?1:0);}
-function matchBrowse(t){
-  const f=ui.f;
+function matchBrowse(t,f){
+  f=f||ui.f;
   if(f.from&&t.start<new Date(f.from+'T00:00').getTime())return false;
   if(f.to&&t.start>=new Date(f.to+'T00:00').getTime()+D)return false;
   if((f.pmin!==''||f.pmax!=='')&&t.budget){  /* 自由出價的案件沒有標價，不管標價區間怎麼設都照樣顯示 */
@@ -1627,6 +1631,7 @@ function matchBrowse(t){
 /* 你標記為黑名單的本體：接案頁預設不顯示這些本體的案件 */
 function isBlackPoster(t){if(!S.me||t.poster===S.me)return false;const g=tagOf(t.poster);return !!g&&g.type==='black';}
 function browseVisible(t){return ui.showBlack||!isBlackPoster(t);}
+function fdHits(){const f=ui.fd||ui.f;return S.tasks.filter(t=>t.status==='open'&&matchBrowse(t,f)&&browseVisible(t)).length;}  /* 篩選視窗底下的「x 個符合的案件」（還沒按套用也算） */
 function browseList(){
   const match=S.tasks.filter(t=>t.status==='open'&&matchBrowse(t)),hid=match.filter(isBlackPoster).length;
   const list=match.filter(browseVisible);
@@ -1660,8 +1665,8 @@ function filterChips(){
 function browseView(){
   const m=me(),n=filterCount();
   return '<h1 class="vh">案件大廳</h1>'+
-  '<div class="toolbar"><div class="search">'+IC.search+'<input id="q" type="search" enterkeyhint="search" placeholder="搜尋地點、備註" aria-label="搜尋案件（地點、集合位置、備註）" value="'+esc(ui.q)+'"></div>'+
-  '<button class="ftbtn'+(n?' active':'')+'" data-act="openFilter" aria-haspopup="dialog" aria-label="篩選'+(n?'，已套用 '+n+' 個條件':'')+'">'+IC.filter+'<span aria-hidden="true">篩選</span>'+(n?'<span class="fcount" aria-hidden="true">'+n+'</span>':'')+'</button>'+
+  '<div class="toolbar"><div class="search">'+IC.search+'<input id="q" type="search" enterkeyhint="search" placeholder="搜尋案件" aria-label="搜尋案件（地點、集合位置、備註）" value="'+esc(ui.q)+'"></div>'+
+  '<button class="ftbtn'+(n?' active':'')+'" data-act="openFilter" aria-haspopup="dialog" aria-label="篩選'+(n?'，已套用 '+n+' 個條件':'')+'">'+IC.filter+'<span aria-hidden="true">篩選</span></button>'+
   '</div>'+
   '<div id="blist" class="stack">'+browseList()+'</div>';
 }
@@ -1817,7 +1822,7 @@ function pastView(){
   const id=S.me,kind=ui.pastKind==='cancelled'?'cancelled':'history',done=historyList(id),cc=cancelledList(id),all=kind==='cancelled'?cc:done,sg=ui.histSeg||'all';
   const list=all.filter(t=>sg==='all'||(sg==='work'?t.assignee===id:t.poster===id)).sort((a,b)=>b.start-a.start);
   return '<div class="sec-head"><h1>過去的案件</h1></div>'+
-  '<div class="seg" role="tablist">'+[['history','已完成'],['cancelled','已取消']].map(([k,l])=>'<button role="tab" aria-selected="'+(kind===k)+'" class="'+(kind===k?'on':'')+'" data-act="seg" data-k="pastKind" data-v="'+k+'">'+l+'</button>').join('')+'</div>'+
+  '<div class="seg" role="tablist">'+[['history','已完成',done.length],['cancelled','已取消',cc.length]].map(([k,l,n])=>'<button role="tab" aria-selected="'+(kind===k)+'" class="'+(kind===k?'on':'')+'" data-act="seg" data-k="pastKind" data-v="'+k+'">'+l+'<span class="muted small">（'+n+'）</span></button>').join('')+'</div>'+
   '<div class="chips" role="group" aria-label="依身分篩選">'+[['all','全部'],['work','我是替身'],['post','我是本體']].map(([k,l])=>'<button class="chip'+(sg===k?' on':'')+'" aria-pressed="'+(sg===k)+'" data-act="seg" data-k="histSeg" data-v="'+k+'">'+l+'</button>').join('')+'</div>'+
   (list.length?list.map(t=>taskCard(t,{bar:true})).join(''):empty('還沒有紀錄',kind==='cancelled'?'取消的案件會出現在這裡。':'完成的案件會出現在這裡。'));
 }
@@ -1848,7 +1853,7 @@ function meView(){
   '<details class="card rules"><summary><h2>使用規則</h2></summary><ul class="small" style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px">'+
   '<li>本體：發案、請人打掃的人。替身：接案、去打掃的人。</li>'+
   '<li>每個人同時進行的案件（待開工或打掃中）最多 '+MAX_JOBS+' 件，讓很多人各接一些。</li>'+
-  '<li>開工前，本體和替身都可以取消。</li><li>本體選了替身之後，替身要在開工前確認接案，開工時還沒確認，案件會自動取消。本體選擇 1 小時後，可以重新選擇替身。</li><li>開工時間結束 24 小時後，替身還沒按「打掃完成」，會自動算打掃完成。</li><li>替身打掃完成後，本體要在 7 天內付款或回報打掃未完成，不然會被標上「賴帳」：發的案件上所有人都看得到，而且不能再發案（接案不受影響）；付款並由替身確認收款後就會拿掉。</li><li>本體認為打掃未完成時，要等開工時間結束 24 小時後，才能選「打掃未完成：拒絕付款」，並寫下原因、附上照片。</li>'+
+  '<li>開工前，本體和替身都可以取消。</li><li>本體選了替身之後，替身要在開工前確認接案，開工時還沒確認，案件會自動取消。本體選擇 1 小時後，可以重新選擇替身。</li><li>開工時間結束 24 小時後，替身還沒按「打掃完成」，會自動算打掃完成。</li><li>替身打掃完成後，本體要在 7 天內付款或回報打掃未完成，不然會被標上「賴帳」：還沒開工的案件都會自動取消，而且不能再發案（接案不受影響）；付款並由替身確認收款後就會拿掉。</li><li>本體認為打掃未完成時，要等開工時間結束 24 小時後，才能選「打掃未完成：拒絕付款」，並寫下原因、附上照片。</li>'+
   '<li>付款要雙方都確認：本體按「我已付款」，替身按「我已收款」。</li><li>打掃證明和留言板的照片只有雙方看得到，案件完成或取消 7 天後自動刪除。</li>'+
   '<li>平台不經手款項，本體驗收後直接付款給替身。</li>'+
   '<li>可以標記合作過的人（可信賴、黑名單或自訂內容），只有你自己看得到。案件大廳不會顯示你標記為黑名單的本體的案件。</li>'+
@@ -1915,10 +1920,18 @@ function sweep(){
     /* 第二十一版：拿掉 3 天自動驗收。替身打掃完成 2 天後提醒本體；7 天內沒付款也沒回報打掃未完成 → 標上「賴帳」（替身沒有收款方式時不算） */
     if(payStage(t)&&!t.defaulted&&t.requestedAt){
       if(!t.checkWarned&&now()>=t.requestedAt+CHECK_REMIND_AFTER&&now()<defaultAt(t)-DEFAULT_WARN){ch=true;t.checkWarned=true;notify(t.poster,'替身打掃完成 2 天了，請盡快驗收並付款',t.id);}
-      if(!t.defaultWarned&&now()>=defaultAt(t)-DEFAULT_WARN&&now()<defaultAt(t)){ch=true;t.defaultWarned=true;notify(t.poster,'1 天後還沒付款或回報打掃未完成，你會被標上「賴帳」，不能再發案',t.id);}
+      if(!t.defaultWarned&&now()>=defaultAt(t)-DEFAULT_WARN&&now()<defaultAt(t)){ch=true;t.defaultWarned=true;notify(t.poster,'1 天後還沒付款或回報打掃未完成，你會被標上「賴帳」：還沒開工的案件都會取消，也不能再發案',t.id);}
       if(now()>=defaultAt(t)&&hasPay(u(t.assignee))){
         ch=true;t.defaulted=true;t.defaultedAt=defaultAt(t);
-        notify(t.poster,'7 天內沒有付款或回報打掃未完成，你已被標上「賴帳」，不能發案，付款並由替身確認收款後就會拿掉',t.id);
+        /* 快轉時間時，同一位本體可能有好幾件同時到期：用最早的那個時間點判斷哪些案件還沒開工 */
+        const T0=Math.min(...S.tasks.filter(x=>x.poster===t.poster&&payStage(x)&&hasPay(u(x.assignee))&&now()>=defaultAt(x)).map(defaultAt));
+        /* 第二十四版：這位本體還沒開工的案件全部自動取消（召喚替身、待替身確認、待開工），保護替身不做白工；已經開工的照常進行 */
+        S.tasks.filter(x=>x.poster===t.poster&&(x.status==='open'||x.status==='pending'||(x.status==='assigned'&&x.start>T0))).forEach(x=>{
+          const who=new Set(x.offers.map(o=>o.user));if(x.assignee)who.add(x.assignee);
+          x.status='cancelled';x.cancelKind='debt';x.cancelAt=T0;x.cancelReason='本體被標上「賴帳」，案件已自動取消';
+          who.forEach(id=>notify(id,'本體被標上「賴帳」，案件已自動取消',x.id));
+        });
+        notify(t.poster,'7 天內沒有付款或回報打掃未完成，你已被標上「賴帳」：還沒開工的案件都已取消，也不能發案，付款並由替身確認收款後就會拿掉',t.id);
         notify(t.assignee,'本體 7 天內沒有付款，已被標上「賴帳」，本體之後付款會通知你',t.id);
       }
     }
@@ -1981,7 +1994,8 @@ function commentSection(t,r){
   if(r==='viewer'||!t.assignee)return '';
   const can=CMT_OPEN.indexOf(t.status)>=0,list=t.comments||[];
   if(!can&&!list.length)return '';
-  return '<section class="card" id="cmt-sec"><h2>留言板</h2>'+
+  const nn=ui.cmtNew&&ui.cmtNew.id===t.id?ui.cmtNew.n:0;
+  return '<section class="card" id="cmt-sec">'+(nn?'<span class="nbadge" aria-label="'+nn+' 則新留言">'+nn+'</span>':'')+'<h2>留言板</h2>'+
     (list.length?'<div class="cmts">'+list.map(c=>{const mine=c.user===S.me,x=u(c.user);
       return '<div class="cmt'+(mine?' mine':'')+'"><div class="cmt-meta">'+(mine?'你':esc(x.name))+'・'+fmtShort(c.at)+'</div>'+(c.text?'<div class="cmt-txt">'+esc(c.text)+'</div>':'')+
         (c.imgs&&c.imgs.length?'<div class="cmt-imgs">'+c.imgs.map((src,i)=>'<img src="'+src+'" alt="留言照片 '+(i+1)+'" data-act="viewImg">').join('')+'</div>':'')+
@@ -1989,14 +2003,14 @@ function commentSection(t,r){
       :'<p class="small muted">還沒有留言。</p>')+
     (can?(()=>{const pre=ui.cimg[t.id]||[];
       return (pre.length?'<div class="cmt-pre">'+pre.map((src,i)=>'<div class="ph"><img src="'+src+'" alt="要傳的照片 '+(i+1)+'"><button class="ph-x" data-act="rmCimg" data-id="'+t.id+'" data-i="'+i+'" aria-label="移除這張">×</button></div>').join('')+'</div>':'')+
-      '<form data-form="comment" data-id="'+t.id+'" class="cmt-form" data-errafter novalidate><label class="cmt-ph icon-btn" for="cmt-f" aria-label="加照片">'+IC.image+'<input class="vh" id="cmt-f" type="file" accept="image/*" multiple data-upload="cimg" data-id="'+t.id+'"></label>'+
+      '<form data-form="comment" data-id="'+t.id+'" class="cmt-form" data-errafter novalidate><label class="cmt-ph icon-btn" for="cmt-f" aria-label="新增相片">'+IC.image+'<input class="vh" id="cmt-f" type="file" accept="image/*" multiple data-upload="cimg" data-id="'+t.id+'"></label>'+
       '<textarea id="cmt-in" name="text" rows="2" maxlength="300" placeholder="輸入留言" aria-label="輸入留言">'+esc(ui.cdraft[t.id]||'')+'</textarea><button class="btn" type="submit">送出</button></form>';})()
       :'<p class="small muted">案件已經'+(t.status==='closed'?'完成':'取消')+'，留言板只能查看。</p>')+
   '</section>';
 }
-function personCard(title,x,self){
+function personCard(title,x,self,debt){
   return '<section class="card mini"><div class="row between"><span class="mini-role">'+title+'</span>'+(self?'<span class="small muted">你</span>':'')+'</div>'+
-  idBlock(x,false,title==='本體')+(self?'':tagLine(x.id,title))+'</section>';
+  idBlock(x,false,!!debt)+(self?'':tagLine(x.id,title))+'</section>';
 }
 function offerRow(t,o,i,canChoose){
   const x=u(o.user),full=jobsFull(x.id),g=tagOf(x.id);
@@ -2010,10 +2024,11 @@ function photoBlock(t,editable){
   const ph=t.photos||[];
   if(!editable&&!ph.length)return t.photosGone?'<p class="small muted">打掃證明已在案件'+endWord(t)+' 7 天後自動刪除。</p>':'';
   const del=endedAt(t)?'照片會在 '+fmtTime(photosGoneAt(t))+' 自動刪除，需要的話請點開照片下載。':'';
-  return '<div class="stack-s"><div class="row between"><b class="small">打掃證明</b><span class="small muted">'+(editable?'選填・'+ph.length+'／'+PH_MAX+' 張':ph.length+' 張')+'</span></div><div class="photos">'+
+  return '<div class="stack-s"><div class="row between"><b class="small">'+(editable?'附上證明':'打掃證明')+'</b><span class="small muted">'+(editable?'選填':ph.length+' 張')+'</span></div><div class="photos">'+
   ph.map((p,i)=>'<div class="ph"><img src="'+p.src+'" alt="打掃證明 '+(i+1)+'" data-act="viewPhoto" data-id="'+t.id+'" data-i="'+i+'"><span class="ph-time">'+fmtShort(p.at)+'</span>'+
     (editable?'<button class="ph-x" data-act="rmPhoto" data-id="'+t.id+'" data-i="'+i+'" aria-label="刪除這張">×</button>':'')+'</div>').join('')+
-  (editable&&ph.length<PH_MAX?'<label class="ph add" for="f-ph">＋ 加照片<input class="vh" id="f-ph" type="file" accept="image/*" multiple data-upload="photos" data-id="'+t.id+'"></label>':'')+'</div>'+
+  (editable&&ph.length<PROOF_MAX?'<label class="ph add" for="f-ph">＋ 新增相片<input class="vh" id="f-ph" type="file" accept="image/*" multiple data-upload="photos" data-id="'+t.id+'"></label>':'')+'</div>'+
+  (editable&&ph.length>=PROOF_MAX?'<p class="small muted">已達六張上限</p>':'')+
   (del?'<p class="small muted">'+del+'</p>':'')+'</div>';
 }
 /* 你當替身、而且同一段時間已經確定（或等你確認）的其他案件：出價和確認接案時提醒一句 */
@@ -2108,9 +2123,9 @@ function nextStep(t,r){
   }
   if(t.status==='assigned'){
     const begun=now()>=t.start,over=now()>=t.end,autoAt=fmtTime(autoDoneAt(t));
-    if(r==='worker')return card('打掃完成後',photoBlock(t,true)+
+    if(r==='worker')return card('打掃完成？',photoBlock(t,true)+
       '<button class="btn block" data-act="requestPay" data-id="'+t.id+'"'+(begun?'':' disabled')+'>打掃完成</button>'+
-      '<p class="small muted">'+(!begun?'開工時間 '+fmtTime(t.start)+' 到了才能按（'+when(t)+'）。':over?'已過結束時間。沒有按的話，'+autoAt+' 會自動算打掃完成。':'按下後會通知本體驗收。提早完成也可以直接按。')+'</p>',begun);
+      '<p class="small muted">'+(!begun?'開工時間 '+fmtTime(t.start)+' 到了才能按（'+when(t)+'）。':over?'將在 '+span(autoDoneAt(t)-now())+'後默認為打掃完成。':'按下後會通知本體驗收。提早完成也可以直接按。')+'</p>',begun);
     if(r==='poster')return card(begun?'打掃中':'待開工','<p class="small muted">'+(over?'已過結束時間，替身還沒按「打掃完成」。':'替身完成後會通知你驗收。')+'</p>',false);
     return '';
   }
@@ -2121,7 +2136,7 @@ function nextStep(t,r){
     if(r==='poster'){
       const noAt=autoDoneAt(t),early=now()<noAt;
       const due=t.defaulted?'<div class="banner bad">你已被標上「賴帳」，不能發案。付款並由替身確認收款後就會拿掉。</div>'
-        :'<p class="small muted">還剩 '+left+'，沒有付款或回報打掃未完成，你會被標上「賴帳」，不能再發案。</p>';
+        :'<p class="small muted">還剩 '+left+'，沒有付款或回報打掃未完成，你會被標上「賴帳」：還沒開工的案件都會取消，也不能再發案。</p>';
       const noBtn=t.defaulted?'':'<button class="btn ghost block out" data-act="openNotDone" data-id="'+t.id+'"'+(early?' disabled':'')+'>打掃未完成：拒絕付款</button>'+
         (early?'<p class="small muted">開工時間結束 24 小時後，也就是 '+fmtTime(noAt)+' 之後，才能按「打掃未完成：拒絕付款」。</p>':'');
       /* 替身把收款方式全部移除了：不能付款，等替身設定好（設定後會通知你，賴帳的期限也從那時起算） */
@@ -2200,12 +2215,12 @@ function detailView(){
      第十九版：出價、收到的出價（還在召喚替身，要先看案件資訊才能決定）照舊放在摘要卡下面、白底；從確認接案起才放上面 */
   const early=t.status==='open'||(t.status==='pending'&&r==='viewer'),ns=nextStep(t,r);
   /* 公開的賴帳標記，比自己的標記優先；緊接在摘要卡下面，出價前就看得到 */
-  const debt=debtor(t.poster)?'<div class="banner bad debtnote">'+(t.poster===S.me?NOPOST:'這位本體目前被標上「賴帳」：有案件超過 7 天沒有付款。')+'</div>':'';
+  const debt=debtor(t.poster)&&t.poster===S.me?'<div class="banner bad debtnote">'+NOPOST+'</div>':'';  /* 第二十四版：只有本體自己看得到（還沒開工的案件都已取消；已經開工的不讓替身知道，給本體改過的機會） */
   if(early)out.push(summaryCard(t),debt,ns.replace('class="card next','class="card next early'));
   else out.push(ns,summaryCard(t),debt);
   if(r==='viewer'){const g=tagOf(t.poster);if(g)out.push('<div class="tagnote"><span>該案本體是你標記過的人</span>'+tagChip(g)+'</div>');  /* 第二十三版：白底外框（灰底留給「你的下一步」），標記換到下一行 */}
   out.push(commentSection(t,r));
-  if(w&&r!=='viewer'&&t.status!=='pending')out.push(r==='poster'?personCard('替身',w,false):personCard('本體',p,false));
+  if(w&&r!=='viewer'&&t.status!=='pending')out.push(r==='poster'?personCard('替身',w,false):personCard('本體',p,false,!!t.defaulted));  /* 本體資訊卡的「賴帳」只在讓本體被標上的那件案件 */
   out.push(exitArea(t,r));
   return out.join('');
 }
@@ -2394,12 +2409,12 @@ function modalView(){
     const f=ui.fd||ui.f,db=(k)=>'<button type="button" class="dt-btn" data-act="openDate" data-w="'+k+'">'+IC.cal+'<span>'+(f[k]?mdw(new Date(f[k]+'T00:00')):'不限')+'</span></button>',
       tb=(k)=>'<button type="button" class="dt-btn" data-act="openTime" data-w="'+k+'">'+IC.clock+'<span>'+(f[k]!==''?fromMin(Number(f[k])):'不限')+'</span></button>';
     inner='<h2>篩選案件</h2><form data-form="filter" class="stack" novalidate>'+
-      '<div class="field"><span class="lbl">日期區間</span><div class="range">'+db('from')+'<span>到</span>'+db('to')+'</div></div>'+
       '<div class="field"><span class="lbl" id="fl-d">星期</span><div class="checks days" role="group" aria-labelledby="fl-d">'+[1,2,3,4,5,6,0].map(d=>'<label for="fday'+d+'"><input type="checkbox" id="fday'+d+'" name="d" value="'+d+'"'+((f.days||[]).indexOf(d)>=0?' checked':'')+'><span class="vh">星期</span>'+'日一二三四五六'[d]+'</label>').join('')+'</div>'+'</div>'+
+      '<div class="field"><span class="lbl">日期</span><div class="range">'+db('from')+'<span>到</span>'+db('to')+'</div></div>'+
       '<div class="field"><span class="lbl">時段</span><div class="range">'+tb('tmin')+'<span>到</span>'+tb('tmax')+'</div>'+'</div>'+
-      '<div class="field"><span class="lbl">標價區間（NT$）</span><div class="range"><input type="number" name="pmin" inputmode="numeric" min="'+PRICE_MIN+'" max="'+PRICE_MAX+'" step="1" placeholder="最低" aria-label="最低標價" value="'+esc(f.pmin)+'"><span>到</span><input type="number" name="pmax" inputmode="numeric" min="'+PRICE_MIN+'" max="'+PRICE_MAX+'" step="1" placeholder="最高" aria-label="最高標價" value="'+esc(f.pmax)+'"></div>'+'</div>'+
+      '<div class="field"><span class="lbl">本體標價（NT$）</span><div class="range"><input type="number" name="pmin" inputmode="numeric" min="'+PRICE_MIN+'" max="'+PRICE_MAX+'" step="1" placeholder="最低" aria-label="最低本體標價" value="'+esc(f.pmin)+'"><span>到</span><input type="number" name="pmax" inputmode="numeric" min="'+PRICE_MIN+'" max="'+PRICE_MAX+'" step="1" placeholder="最高" aria-label="最高本體標價" value="'+esc(f.pmax)+'"></div>'+'</div>'+
       '<div class="field"><span class="lbl" id="fl-g">替身性別</span><div class="checks" role="group" aria-labelledby="fl-g">'+GENDERS.map((x,i)=>'<label for="fg'+i+'"><input type="checkbox" id="fg'+i+'" name="g" value="'+x+'"'+(f.genders.indexOf(x)>=0?' checked':'')+'>'+gLabel(x)+'</label>').join('')+'</div></div>'+
-      '<div class="two"><button type="button" class="btn ghost" data-act="resetFilter">清除</button><button class="btn" type="submit">套用</button></div></form>';
+      '<div class="f-foot"><p class="small center" id="f-hits" aria-live="polite">'+fdHits()+' 個符合的案件</p><div class="two"><button type="button" class="btn ghost" data-act="resetFilter">重設</button><button class="btn" type="submit">套用</button></div></div></form>';
   }
   if(md.type==='pay'){
     /* 第二十二版：按「確認打掃完成：去付款」才滑出來。替身只有一種收款方式時直接展開；選銀行轉帳才要填末五碼 */
@@ -2421,12 +2436,12 @@ function modalView(){
     inner='<h2>打掃未完成</h2><p class="small">結束後案件會移到「已取消」，你不用付款。'+esc(w.name)+'會收到通知，看得到你寫的原因和照片，也可以把你加入黑名單。</p>'+
       '<form data-form="notdone" data-id="'+t.id+'" class="stack" novalidate><div class="field"><label for="nd-text">原因</label><textarea id="nd-text" name="text" rows="3" maxlength="200">'+esc(dr.text)+'</textarea></div>'+
       '<div class="field"><span class="lbl">照片證明（至少 1 張）</span><div class="photos">'+dr.photos.map((src,i)=>'<div class="ph"><img src="'+src+'" alt="照片證明 '+(i+1)+'"><button type="button" class="ph-x" data-act="rmEndPh" data-i="'+i+'" aria-label="移除這張">×</button></div>').join('')+
-      (dr.photos.length>=END_MAX?'':'<label class="ph add" for="nd-f">＋ 加照片<input class="vh" id="nd-f" type="file" accept="image/*" multiple data-upload="endnote" data-id="'+t.id+'"></label>')+'</div></div>'+
+      (dr.photos.length>=END_MAX?'':'<label class="ph add" for="nd-f">＋ 新增相片<input class="vh" id="nd-f" type="file" accept="image/*" multiple data-upload="endnote" data-id="'+t.id+'"></label>')+'</div></div>'+
       '<div class="row end"><button type="button" class="btn ghost" data-act="close">返回</button><button class="btn danger-solid" type="submit">結束案件</button></div></form>';
   }
   if(md.type==='share')inner='<h2>分享案件</h2><p class="small muted">複製下面的文字，貼給朋友。</p><textarea id="share-text" rows="4" readonly data-autofocus onfocus="this.select()">'+esc(md.text)+'</textarea><div class="row end"><button class="btn" data-act="close">關閉</button></div>';
   if(md.type==='photo')inner='<img src="'+md.src+'" alt="放大的照片" class="big-photo"><div class="row end"><button class="btn ghost dl" data-act="dlImg">'+IC.download+'<span>下載</span></button><button class="btn ghost" data-act="close">關閉</button></div>';
-  return '<div class="scrim m-layer" data-act="scrim"><div class="sheet" role="dialog" aria-modal="true">'+inner+'</div></div>';
+  return '<div class="scrim m-layer" data-act="scrim"><div class="sheet'+(md.type==='filter'?' has-foot':'')+'" role="dialog" aria-modal="true">'+inner+'</div></div>';
 }
 
 /* ---------- 方案 K（Material Design 3）的互動 ---------- */
@@ -2737,7 +2752,7 @@ const F={
     if(tmin!==''&&tmax!==''&&Number(tmax)<=Number(tmin))return ferr(f.querySelector('[data-w="tmax"]'),'最晚結束時間要晚於最早開工時間');
     if(from&&to&&to<from)return ferr(f.querySelector('[data-w="to"]'),'最晚日期不能早於最早日期');
     /* 標價區間：NT$ 1～5,000 的整數，或不填 */
-    for(const k of ['pmin','pmax']){const x=k==='pmin'?pmin:pmax;if(x!==''&&!priceOk(Number(x)))return ferr(f.elements[k],'標價區間請填 NT$ 1 到 5,000 的整數，或不填');}
+    for(const k of ['pmin','pmax']){const x=k==='pmin'?pmin:pmax;if(x!==''&&!priceOk(Number(x)))return ferr(f.elements[k],'本體標價請填 NT$ 1 到 5,000 的整數，或不填');}
     if(pmin!==''&&pmax!==''&&Number(pmax)<Number(pmin))return ferr(f.elements.pmax,'最高標價不能低於最低標價');
     const genders=Array.from(f.querySelectorAll('input[name=g]:checked')).map(x=>x.value);
     if(!genders.length)return ferr(f.elements.g,'至少勾選一種替身性別');
@@ -2750,7 +2765,7 @@ const F={
     if(CMT_OPEN.indexOf(t.status)<0)return toast('這個案件的留言板已經關閉');
     t.comments=t.comments||[];t.comments.push({id:nid('c'),user:S.me,text,imgs,at:now()});
     notifyCmt(S.me===t.poster?t.assignee:t.poster,t,me(),text,imgs.length);
-    t.seen=t.seen||{};t.seen[S.me]=now();ui.cdraft[t.id]='';ui.cimg[t.id]=[];save();
+    t.seen=t.seen||{};t.seen[S.me]=now();ui.cdraft[t.id]='';ui.cimg[t.id]=[];ui.cmtNew=null;save();
   },
   /* 本體選「案件失敗：打掃未完成」（必須寫原因、附至少 1 張照片） */
   notdone(f,d){
@@ -2808,7 +2823,7 @@ document.addEventListener('input',e=>{
   if(el.id==='cmt-in'&&el.form){ui.cdraft[el.form.dataset.id]=el.value;return;}
   if(el.id==='nd-text'&&ui.endDraft){ui.endDraft.text=el.value;return;}
   if(el.id==='lg-code'&&el.form&&el.value.replace(/\D/g,'').length===6){if(el.form.requestSubmit)el.form.requestSubmit();else el.form.dispatchEvent(new Event('submit',{cancelable:true,bubbles:true}));return;}
-  if(el.form&&el.form.dataset.form==='filter'&&ui.fd){if(el.name==='pmin'||el.name==='pmax')ui.fd[el.name]=el.value;if(el.name==='g')ui.fd.genders=Array.from(el.form.querySelectorAll('input[name=g]:checked')).map(x=>x.value);if(el.name==='d')ui.fd.days=Array.from(el.form.querySelectorAll('input[name=d]:checked')).map(x=>Number(x.value));return;}
+  if(el.form&&el.form.dataset.form==='filter'&&ui.fd){if(el.name==='pmin'||el.name==='pmax')ui.fd[el.name]=el.value;if(el.name==='g')ui.fd.genders=Array.from(el.form.querySelectorAll('input[name=g]:checked')).map(x=>x.value);if(el.name==='d')ui.fd.days=Array.from(el.form.querySelectorAll('input[name=d]:checked')).map(x=>Number(x.value));const h=document.getElementById('f-hits');if(h)h.textContent=fdHits()+' 個符合的案件';return;}
   if(pf&&['building','meet','budget','note','gender'].indexOf(el.name)>=0){ui.pf[el.name]=el.value;saveDraft();return;}
   if(el.id!=='q')return;
   ui.q=el.value;const box=document.getElementById('blist');if(box){box.innerHTML=browseList();fixNotes();}
@@ -2825,11 +2840,11 @@ document.addEventListener('change',async e=>{
   if(kind==='linepay'){if(!out.length)return toast('讀不到這張圖片');const had=hasPay(me());me().linepay={qr:out[0],at:now()};payReady(had);ui.payOpen=null;save();
     if(ui.payReturn){const rid=ui.payReturn;ui.payReturn=null;toast('收款方式已儲存，現在可以出價了');goBack('#task-'+rid);render();return;}
     render();toast('已儲存 LINE Pay 收款碼');return;}
-  /* 照片張數上限：打掃證明、留言照片每個案件各 12 張，結束案件的照片證明 6 張 */
+  /* 照片張數上限：打掃證明 6 張、留言照片每個案件 12 張，結束案件的照片證明 6 張 */
   let cut=false;
   if(kind==='cimg'){const t=T(id),used=(t.comments||[]).reduce((a,c)=>a+((c.imgs||[]).length),0)+(ui.cimg[id]||[]).length,room=Math.max(0,PH_MAX-used);cut=out.length>room;ui.cimg[id]=(ui.cimg[id]||[]).concat(out.slice(0,room));render();if(cut)toast('留言照片每個案件最多 '+PH_MAX+' 張');}
   else if(kind==='endnote'){if(ui.endDraft){const room=Math.max(0,END_MAX-ui.endDraft.photos.length);cut=out.length>room;ui.endDraft.photos=ui.endDraft.photos.concat(out.slice(0,room));}renderModal();if(cut)toast('照片證明最多 '+END_MAX+' 張');}
-  else{const t=T(id),room=Math.max(0,PH_MAX-t.photos.length);cut=out.length>room;out.slice(0,room).forEach(src=>t.photos.push({src,at:now()}));save();render();if(cut)toast('打掃證明最多 '+PH_MAX+' 張');else if(!bad)toast('已上傳 '+Math.min(out.length,room)+' 張');}
+  else{const t=T(id),room=Math.max(0,PROOF_MAX-t.photos.length);cut=out.length>room;out.slice(0,room).forEach(src=>t.photos.push({src,at:now()}));save();render();if(cut)toast('最多 '+PROOF_MAX+' 張，多的沒有加入');else if(!bad)toast('已上傳 '+Math.min(out.length,room)+' 張');}
   if(bad)toast('有 '+bad+' 張讀不到');
 });
 document.addEventListener('pointerdown',e=>{const d=e.target.closest&&e.target.closest('.dial');if(!d)return;ui.drag=true;e.preventDefault();try{d.setPointerCapture(e.pointerId);}catch(x){}dialSet(e);});

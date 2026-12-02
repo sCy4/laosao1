@@ -61,7 +61,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   // D. 接案頁避開黑名單本體
   await fresh('u1'); await act('setTag', { uid: 'u3', type: 'black' }); await go('#browse');
   let ids = await js(() => Array.from(document.querySelectorAll('#blist [data-act="open"]')).map(e => e.dataset.id));
-  ok(!ids.includes('t2') && (await main()).includes('已隱藏 1 個黑名單本體的案件'), '黑名單本體的案件預設隱藏 ' + ids);
+  ok(!ids.includes('t2') && !ids.includes('t7') && (await main()).includes('已隱藏 2 個黑名單本體的案件'), '黑名單本體的案件預設隱藏 ' + ids);  /* 第二十四版：t7 也改成林柏翰的案件 */
   await p.click('[data-act="toggleBlack"]'); await W();
   ids = await js(() => Array.from(document.querySelectorAll('#blist [data-act="open"]')).map(e => e.dataset.id));
   // 第七版：使用者要求標記全站都用書籤符號＋標記內容（和資訊卡的標記同一種樣子），所以卡片上寫「黑名單」（前面是書籤符號，螢幕閱讀器唸「你的標記：黑名單」）
@@ -114,7 +114,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   await ff(2880);
   ok((await notes('u1')).some(x => x === '替身打掃完成 2 天了，請盡快驗收並付款'), '2 天後提醒本體');
   await ff(4 * 1440);
-  ok((await notes('u1')).some(x => x === '1 天後還沒付款或回報打掃未完成，你會被標上「賴帳」，不能再發案'  /* 第二十三版：賴帳的人不能發案 */) && !(await task('t4')).defaulted, '第 6 天再提醒一次，還沒標上');
+  ok((await notes('u1')).some(x => x === '1 天後還沒付款或回報打掃未完成，你會被標上「賴帳」：還沒開工的案件都會取消，也不能再發案'  /* 第二十四版：還沒開工的案件會取消 */) && !(await task('t4')).defaulted, '第 6 天再提醒一次，還沒標上');
   await ff(1440);
   const t4 = await task('t4'); ok(t4.status === 'done' && t4.defaulted, '滿 7 天沒付款也沒回報打掃未完成 → 標上賴帳');
   ok((await notes('u2')).some(x => x === '本體 7 天內沒有付款，已被標上「賴帳」，本體之後付款會通知你'), '替身收到通知');

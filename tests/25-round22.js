@@ -71,20 +71,15 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
     await go('#mine');
     ok(await js(() => { const c = document.querySelector('[data-act="open"][data-id="t8"]').closest('.card.task').querySelector('.tc-bar .grow').cloneNode(true); c.querySelectorAll('.vh').forEach(v => v.remove()); return /^請驗收並付款（還剩 \d+ (小時|天)）$/.test(c.textContent.trim()); }), w + 'px 2 待辦橫條是「請驗收並付款（還剩…）」');
 
-    // 3. 賴帳：放在卡片底部一條，寫明是這位本體，不和地點、限男限女排在一起
+    // 3. 賴帳（第二十二版放在卡片底部一條；第二十四版：被標上時還沒開工的案件都自動取消，也不能再發案，案件大廳不會再有賴帳的卡片，底部那一條拿掉了）
     await go('#browse');
-    const d = await js(() => { const c = document.querySelector('[data-act="open"][data-id="t7"]').closest('.card.task'), s = c.querySelector('.tc-debt'), row = c.querySelector('.tc-row');
-      return { s: s && s.innerText.replace(/\s+/g, ' '), chip: !!(s && s.querySelector('.debtchip')), inMain: !!c.querySelector('.tc-main .debtchip'), below: !!s && s.getBoundingClientRect().top >= row.getBoundingClientRect().bottom,
-        line: s && getComputedStyle(s).borderTopStyle, fit: !!s && s.scrollWidth <= s.clientWidth + 1, others: Array.from(document.querySelectorAll('.card.task')).filter(x => x.querySelector('.tc-debt')).length }; });
-    ok(d.s === '賴帳 這位本體有案件超過 7 天沒付款' && d.chip && !d.inMain && d.below && d.line === 'solid' && d.fit && d.others === 1, w + 'px 3 案件大廳：賴帳在卡片底部一條（細線隔開、一行放得下），不在地點那一排 ' + JSON.stringify(d));
+    ok(!(await js(() => !!document.querySelector('.tc-debt, #blist .debtchip'))), w + 'px 3 案件大廳沒有賴帳的卡片（第二十四版）');
     await p.screenshot({ path: path.resolve(__dirname, 'out', 'r22-browse-' + w + '.png') });
     // 4. 搜尋列矮一點（56 → 48）
     const tb = await js(() => { const t = document.querySelector('.toolbar'), r = t.getBoundingClientRect(), f = t.querySelector('[data-act="openFilter"]').getBoundingClientRect(); return { h: r.height, rad: getComputedStyle(t).borderTopLeftRadius, inside: f.top >= r.top && f.bottom <= r.bottom, card: document.querySelector('.card.task').getBoundingClientRect().top }; });
     ok(tb.h === 48 && tb.rad === '24px' && tb.inside, w + 'px 4 搜尋列高 48、全圓角，篩選圖示在裡面 ' + JSON.stringify(tb));
     ok(tb.card < 185, w + 'px 4 第一張卡片往上移（' + tb.card + 'px）');
-    await act('pick', { id: 'u4' }); await go('#browse');
-    ok(!(await js(() => !!document.querySelector('[data-act="open"][data-id="t7"]').closest('.card.task').querySelector('.tc-debt'))), w + 'px 3 本體自己的卡片不顯示（詳情頁和「我的」有提示）');
-    await go('#task-t7');
+    await act('pick', { id: 'u4' }); await go('#task-t12');
     ok((await txt('.debtnote')).includes('你目前被標上「賴帳」'), w + 'px 3 本體自己的詳情頁仍有提示');
 
     // 5. 通知第二行不再有「案件」小標籤

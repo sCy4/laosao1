@@ -27,10 +27,10 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
       const c = document.createElement('canvas').getContext('2d'); c.font = ic.fontSize + ' ' + ic.fontFamily;
       return { label: b.innerText.trim(), svg: !!b.querySelector('svg'), h: q.height, inside: q.top >= r.top && q.bottom <= r.bottom && q.right <= r.right, bg: cs.backgroundColor, ph: i.placeholder, fits: c.measureText(i.placeholder).width <= i.clientWidth }; });
     ok(f.label === '篩選' && f.svg && f.h === 36 && f.inside && f.bg === 'rgb(217, 226, 255)', w + 'px 1 篩選是搜尋列裡有字的淺藍按鈕（圖示＋「篩選」） ' + JSON.stringify(f));
-    ok(f.ph === '搜尋地點、備註' && f.fits, w + 'px 1 搜尋框的提示字放得下（不從字中間切掉）');
+    ok(f.ph === '搜尋案件' && f.fits, w + 'px 1 搜尋框的提示字放得下（第二十四版改成「搜尋案件」）');
     await act('openFilter'); await js(() => { document.querySelector('#fg1').click(); document.querySelector('form[data-form="filter"] button[type="submit"]').click(); }); await W(250);
     const fa = await js(() => { const b = document.querySelector('[data-act="openFilter"]'); return { bg: getComputedStyle(b).backgroundColor, n: (b.querySelector('.fcount') || {}).textContent, al: b.getAttribute('aria-label') }; });
-    ok(fa.bg === 'rgb(0, 99, 156)' && fa.n === '1' && fa.al === '篩選，已套用 1 個條件', w + 'px 1 套用條件後按鈕是主色、寫條件數 ' + JSON.stringify(fa));
+    ok(fa.bg === 'rgb(0, 99, 156)' && fa.n === undefined && fa.al === '篩選，已套用 1 個條件', w + 'px 1 套用條件後按鈕是主色（第二十四版不寫條件數） ' + JSON.stringify(fa));
     await p.screenshot({ path: path.resolve(__dirname, 'out', 'r23-browse-' + w + '.png'), clip: { x: 0, y: 0, width: w, height: 260 } });
     ok(await js(() => document.documentElement.scrollWidth <= innerWidth), w + 'px 1 沒有左右捲動');
 
@@ -48,7 +48,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
     await go('#me');
     ok(await js(() => { const r = document.querySelector('.card.linkrow[data-act="past"]'); return !!r && r.querySelector('.grow').textContent.trim() === '過去的案件' && !r.querySelector('.small'); }), w + 'px 5 我的：「過去的案件」不寫件數');
     await go('#past');
-    ok(await js(() => Array.from(document.querySelectorAll('.seg button')).every(b => !/\d/.test(b.textContent)) && document.querySelectorAll('.seg button').length === 2), w + 'px 5 過去的案件頁：「已完成／已取消」也不寫件數');
+    ok(await js(() => Array.from(document.querySelectorAll('.seg button')).every(b => /（\d+）$/.test(b.textContent)) && document.querySelectorAll('.seg button').length === 2), w + 'px 5 過去的案件頁裡面：「已完成／已取消」寫件數（第二十四版使用者要求，外面的列不寫）');
   }
   await p.setViewportSize({ width: 390, height: 844 });
 
@@ -76,7 +76,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   ok((await txt('main')).includes('目前不能發案') && !(await js(() => !!document.querySelector('form[data-form="post"]'))), '4 直接打開發案網址：沒有發案表單');
   await go('#me');
   ok((await txt('main')).includes(NOPOST) && await js(() => !!document.querySelector('.me-card .debtchip')), '4 我的：寫不能發案，名字旁有「賴帳」');
-  await go('#task-t7');
+  await go('#task-t12');  /* 第二十四版：t7 改成林柏翰的案件，改看張書瑋自己的 t12 */
   ok((await txt('.debtnote')) === NOPOST, '4 自己的案件詳情也寫不能發案');
   // 未登入按發案，登入的是賴帳的人
   await fresh(); await act('newPost'); await act('pick', { id: 'u4' }); await W(300);
@@ -92,9 +92,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   ok((await txt('main')).includes('張書瑋') && !(await js(() => !!document.querySelector('main .debtchip'))), '4 替身資訊卡：不顯示「賴帳」');
   await act('setTag', { uid: 'u4', type: 'trust' }); await go('#tags');
   ok((await txt('main')).includes('張書瑋') && !(await js(() => !!document.querySelector('main .debtchip'))), '4 標記過的人：不顯示「賴帳」');
-  // 當本體的地方照樣顯示：案件大廳張書瑋之前發的案件、替身看到的本體資訊卡
-  await go('#browse');
-  ok(await js(() => !!document.querySelector('[data-act="open"][data-id="t7"]').closest('.card.task').querySelector('.tc-debt')), '4 案件大廳：被標上賴帳之前發的案件照樣顯示賴帳');
+  // 讓本體被標上的那件案件：替身看到的本體資訊卡有「賴帳」（第二十四版：案件大廳不會再有賴帳本體的案件，見 27）
   await fresh('u2'); await go('#task-t12');
   ok(await js(() => Array.from(document.querySelectorAll('.card.mini')).some(c => c.innerText.startsWith('本體') && !!c.querySelector('.id-name .debtchip'))), '4 替身看到的本體資訊卡：名字旁有「賴帳」');
   // 付款、替身確認收款後就可以再發案
@@ -108,7 +106,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   ok((await js(() => location.hash)) === '#post' && (await js(() => !!document.querySelector('form[data-form="post"]'))), '4 標記拿掉後可以發案');
   // 新被標上賴帳：通知寫不能發案（t4：王小明是本體）
   await fresh('u1'); await ff(7 * 1440 + 60); await go('#browse');
-  ok((await notes('u1')).includes('7 天內沒有付款或回報打掃未完成，你已被標上「賴帳」，不能發案，付款並由替身確認收款後就會拿掉'), '4 標上賴帳的通知寫不能發案');
+  ok((await notes('u1')).includes('7 天內沒有付款或回報打掃未完成，你已被標上「賴帳」：還沒開工的案件都已取消，也不能發案，付款並由替身確認收款後就會拿掉'), '4 標上賴帳的通知寫不能發案');
   await p.click('.fab'); await W();
   ok((await txt('.sheet')).includes('目前不能發案'), '4 新被標上賴帳的人也不能發案');
   await act('close'); await go('#me');

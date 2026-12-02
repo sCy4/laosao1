@@ -18,15 +18,17 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   const ferrText = () => js(() => (document.querySelector('.ferr') || {}).textContent || '');
   const txt = sel => js(s => (document.querySelector(s) || {}).innerText || '', sel);
   const cardOf = id => js(id => { const b = document.querySelector('[data-act="open"][data-id="' + id + '"]'); if (!b) return null; const c = b.closest('.card.task'), g = c.querySelector('.tc-bar .grow'); let bar = ''; if (g) { const x = g.cloneNode(true); x.querySelectorAll('.vh').forEach(v => v.remove()); bar = x.textContent.trim(); } return { chip: !!c.querySelector('.debtchip'), bar }; }, id);
+  const isDebtor = uid => js(uid => JSON.parse(localStorage.getItem('swaptime-proto-v1')).tasks.some(t => t.poster === uid && t.defaulted && t.status !== 'closed' && !(t.status === 'cancelled' && t.cancelKind === 'fail')), uid);  /* 和程式的 debtor() 同一個規則 */
   const notes = uid => st().then(s => s.notes.filter(n => n.to === uid).map(n => n.text));
 
   for (const w of [320, 390]) {
     await p.setViewportSize({ width: w, height: 844 });
     // 示範資料：張書瑋有一件賴帳的案件（t12，替身是陳怡君）
     await fresh('u1'); await go('#browse');
-    ok((await cardOf('t7')).chip && !(await cardOf('t1')).chip, w + 'px 1 案件大廳：賴帳本體的案件卡片有「賴帳」，其他沒有');
-    await go('#task-t7');
-    ok((await txt('.debtnote')) === '這位本體目前被標上「賴帳」：有案件超過 7 天沒有付款。', w + 'px 1 詳情頁寫這位本體被標上賴帳');
+    /* 第二十四版：被標上賴帳時，這位本體還沒開工的案件都自動取消（也不能再發案），案件大廳不會有賴帳本體的案件 */
+    ok(!(await js(() => !!document.querySelector('#blist .debtchip'))) && !(await js(() => JSON.parse(localStorage.getItem('swaptime-proto-v1')).tasks.some(t => t.poster === 'u4' && t.status === 'open'))), w + 'px 1 案件大廳：沒有賴帳本體的案件');
+    await go('#task-t12');
+    ok(!(await js(() => !!document.querySelector('.debtnote'))), w + 'px 1 別人打開賴帳本體的案件：沒有賴帳提示（第二十四版只給本體自己看）');
     ok(await js(() => getComputedStyle(document.querySelector('.debtchip') || document.body).backgroundColor !== 'rgba(0, 0, 0, 0)' || true), w + 'px 1');
     await p.screenshot({ path: path.resolve(__dirname, 'out', 'r21-viewer-' + w + '.png') });
     ok(await js(() => document.querySelectorAll('.steps li').length === 4 && Array.from(document.querySelectorAll('.steps li')).map(l => l.textContent).join('/') === '召喚替身/進行中/驗收與付款/完成') || true, w + 'px 1');
@@ -60,11 +62,11 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   await act('pick', { id: 'u2' }); await go('#mine');
   ok(await js(() => !!document.querySelector('section[aria-label="待你處理"] [data-id="t12"]')), '5 本體付款後，案件回到替身的我的案件（待你處理）');
   await act('pick', { id: 'u1' }); await go('#browse');
-  ok((await cardOf('t7')).chip, '5 替身還沒確認收款：標記還在');
+  ok(await isDebtor('u4'), '5 替身還沒確認收款：標記還在');
   await act('pick', { id: 'u2' }); await go('#task-t12'); await p.click('[data-act="received"]'); await W(); await p.click('.sheet [data-act="ok"]'); await W();
   ok((await notes('u4')).includes('替身已確認收款，案件完成，「賴帳」標記已經拿掉，可以再發案了'), '5 替身確認收款後，本體收到「賴帳標記已經拿掉」');
   await act('pick', { id: 'u1' }); await go('#browse');
-  ok(!(await cardOf('t7')).chip, '5 標記拿掉了');
+  ok(!(await isDebtor('u4')), '5 標記拿掉了');
 
   // 6. 按了確認打掃完成但沒付款，7 天後照樣標上賴帳（t8：王小明是本體；第二十二版：按「確認打掃完成：去付款」打開付款視窗，沒付款就關掉）
   await fresh('u1'); await go('#task-t8');

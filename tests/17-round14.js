@@ -33,7 +33,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
     await act('openFilter'); await W(200);
     await p.fill('input[name=pmin]', v); await p.click('form[data-form="filter"] button[type="submit"]'); await W();
     const open = await js(() => !!document.querySelector('form[data-form="filter"]'));
-    ok(good ? !open : (open && (await ferrText()) === '標價區間請填 NT$ 1 到 5,000 的整數，或不填'), '3 標價區間 ' + v + (good ? ' 可以' : ' 不行'));
+    ok(good ? !open : (open && (await ferrText()) === '本體標價請填 NT$ 1 到 5,000 的整數，或不填')  /* 第二十四版：篩選的「標價區間」改名「本體標價」 */, '3 標價區間 ' + v + (good ? ' 可以' : ' 不行'));
     if (open) await act('close');
   }
   await act('clearF', { k: 'price' });

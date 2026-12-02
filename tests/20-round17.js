@@ -25,7 +25,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
     leadTop: c.querySelector('.np-lead').getBoundingClientRect().top < c.querySelector('.photos').getBoundingClientRect().top }; });
   ok(c.lead === '確認打掃完成？' && c.leadTop, '7 驗收卡上面寫「確認打掃完成？」');
   ok(c.btn === '確認打掃完成：去付款', '7 按鈕是「確認打掃完成：去付款」（第二十二版）');
-  ok(/^還剩 \d+ (分鐘|小時|天)，沒有付款或回報打掃未完成，你會被標上「賴帳」，不能再發案。$/.test(c.tip || ''), '7 按鈕下面寫多久後會被標上賴帳（第二十三版：不能再發案；第二十一版取代自動確認）：' + c.tip);
+  ok(/^還剩 \d+ (分鐘|小時|天)，沒有付款或回報打掃未完成，你會被標上「賴帳」：還沒開工的案件都會取消，也不能再發案。$/.test(c.tip || ''), '7 按鈕下面寫多久後會被標上賴帳（第二十四版：還沒開工的案件會取消；第二十三版：不能再發案；第二十一版取代自動確認）：' + c.tip);
   ok(!c.text.includes('驗收完成後會顯示替身的收款方式'), '7 拿掉舊的長句');
   // 6. 沒有「照片只有你們兩人看得到。」
   ok(!(await txt('main')).includes('照片只有你們兩人看得到'), '6 打掃證明下面不寫「照片只有你們兩人看得到。」');

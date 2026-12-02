@@ -119,8 +119,8 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   // D4. 照片張數上限（t6：張書瑋，打掃中）
   await fresh('u4'); await go('#task-t6');
   await p.setInputFiles('#f-ph', files(13)); await W(1500);
-  ok((await st()).tasks.find(t => t.id === 't6').photos.length === 12 && (await toastTxt()).includes('最多 12 張'), '打掃證明最多 12 張，多的會提醒');
-  ok(!(await js(() => !!document.querySelector('#f-ph'))) && (await main()).includes('選填・12／12 張'), '滿了就沒有「加照片」，顯示 12／12 張');
+  ok((await st()).tasks.find(t => t.id === 't6').photos.length === 6 && (await toastTxt()).includes('最多 6 張'), '打掃證明最多 6 張（第二十四版從 12 張改成 6 張），多的會提醒');
+  ok(!(await js(() => !!document.querySelector('#f-ph'))) && (await main()).includes('已達六張上限'), '滿了就沒有「新增相片」，顯示「已達六張上限」（第二十四版）');
   await p.setInputFiles('#cmt-f', files(14)); await W(1500);
   ok((await js(() => document.querySelectorAll('.cmt-pre img').length)) === 12 && (await toastTxt()).includes('留言照片每個案件最多 12 張'), '留言照片一次選太多會提醒');
   await fresh('u2'); await act('ff', { v: '1440' }); await go('#task-t6');

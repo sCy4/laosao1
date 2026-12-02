@@ -23,7 +23,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
     // 1. 收到的出價（t1：王小明的案件，2 人出價）
     await fresh('u1'); await go('#task-t1');
     ok(await js(() => { const c = document.querySelector('.card.next'), h = c.querySelector('h2'), l = c.querySelector('.np-lead'); return l && l.textContent === '請選擇你的替身' && h.nextElementSibling === l; }), w + 'px 1 收到的出價標題下面寫「請選擇你的替身」');
-    await act('pick', { id: 'u4' }); await go('#task-t7');  /* 張書瑋的案件，還沒有人出價 */
+    await act('pick', { id: 'u3' }); await go('#task-t7');  /* 林柏翰的案件，還沒有人出價（第二十四版 t7 從張書瑋改成林柏翰） */
     ok(!(await txt('.card.next')).includes('請選擇你的替身') && (await txt('.card.next')).includes('還沒有人出價'), w + 'px 1 沒人出價時不寫「請選擇你的替身」');
     // 2. 驗收卡：確認打掃完成下面有低調的「打掃未完成」（t4：王小明是本體，待驗收）
     await act('pick', { id: 'u1' }); await go('#task-t4');
