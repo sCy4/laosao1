@@ -26,7 +26,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
     ok(await js(() => Array.from(document.querySelectorAll('.card.task')).every(c => getComputedStyle(c.querySelector('.tc-d')).fontWeight === '700' && getComputedStyle(c.querySelector('.tc-time')).fontWeight === '400')), w + 'px 4 卡片的日期粗體、時間一般字體（第十四版）');
 
     // 5. 不是待你處理的橫條：黑字（和日期同色），不是灰字
-    await go('#mine');
+    await go('#task-t3'); await go('#mine');  /* 第二十五版：有未讀留言的 t3 也算待你處理，先打開讀過，才有一般的橫條可以比 */
     ok(await js(() => { const n = document.querySelector('.tc-bar:not(.todo)'), t = document.querySelector('.tc-bar.todo'), d = document.querySelector('.tc-date'); return getComputedStyle(n).color === getComputedStyle(d).color && getComputedStyle(n).color !== getComputedStyle(t).color; }), w + 'px 5 一般的橫條是黑字，輪到你仍是紅字');
 
     // 6. 詳情頁：日期和時間一樣大、都粗體，而且不會撞到右上角的身分標籤

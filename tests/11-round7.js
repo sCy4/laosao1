@@ -63,7 +63,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   ok(await js(() => document.querySelector('[data-act="acceptPrice"]').textContent === '接受本體標價'), '4 還沒出價時仍是「接受本體標價」');
 
   // 5. 待你處理的紅字橫條也有一條分隔線
-  await fresh('u1'); await go('#mine');
+  await fresh('u1'); await go('#task-t3'); await go('#mine');  /* 第二十五版：有未讀留言的 t3 也算待你處理，先打開讀過，才有一般的橫條可以比 */
   ok(await js(() => { const t = document.querySelector('.tc-bar.todo'), n = document.querySelector('.tc-bar:not(.todo)'), a = getComputedStyle(t), c = getComputedStyle(n);
     return a.borderTopWidth === '1px' && a.borderTopColor === c.borderTopColor && a.borderTopColor !== 'rgba(0, 0, 0, 0)'; }), '5 待你處理的紅字橫條上面有和其他卡片一樣的分隔線');
 

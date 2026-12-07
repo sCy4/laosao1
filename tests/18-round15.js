@@ -67,6 +67,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   await act('pick', { id: 'u1' }); await go('#mine');
   ok(await js(() => /^待你處理（\d+）$/.test(document.querySelector('h2.grp-h').textContent)), '3 待你處理（N）');
   // 結束的案件：先留在我的案件，打開後才移走
+  await act('pick', { id: 'u1' }); await go('#task-t3');  /* 第二十五版：先讀過 t3 的留言（有未讀留言的案件算待你處理，不加藍點） */
   await go('#browse'); await act('pick', { id: 'u2' }); await go('#task-t3');
   await js(() => document.querySelector('details.trouble').open = true); await p.click('[data-act="cancelTask"]'); await W(); await p.click('.sheet [data-act="ok"]'); await W();
   await go('#browse'); await act('pick', { id: 'u1' }); await go('#mine'); await act('seg', { k: 'mineRole', v: 'work' });

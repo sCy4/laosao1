@@ -34,7 +34,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
       });
       ok(f.bg === 'rgb(255, 255, 255)' && f.sw <= w && f.small.length === 0, w + 'px ' + h + '：淺色底、沒有左右捲動、字不小於 12px ' + (f.small.length ? JSON.stringify(f.small) : ''));
     }
-    await go('#mine');
+    await go('#task-t3'); await go('#mine');  /* 第二十五版：有未讀留言的 t3 也算待你處理，先打開讀過，才有一般的橫條可以比 */
     if (w === 390) await p.screenshot({ path: OUT + '/k-mine-390.png', fullPage: true });
 
     // 元件的樣子

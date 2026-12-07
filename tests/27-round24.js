@@ -64,10 +64,10 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
 
     // 8. 留言板卡片的新留言數（t3：陳怡君留了言，王小明還沒看）
     await go('#mine');
-    const cardN = await js(() => { const c = document.querySelector('[data-act="open"][data-id="t3"]').closest('.card.task').querySelector('.nbadge'); return c && c.textContent; });
+    const cardN = await js(() => { const c = document.querySelector('[data-act="open"][data-id="t3"]').closest('.card.task'), g = c.querySelector('.tc-bar .grow').cloneNode(true); g.querySelectorAll('.vh').forEach(v => v.remove()); return g.textContent.trim().replace(' 則未讀留言', ''); });  /* 第二十五版：案件卡片改在橫條寫「1 則未讀留言」 */
     await go('#task-t3');
     const cb = await js(() => { const s = document.getElementById('cmt-sec'), b = s && s.querySelector('.nbadge'); if (!b) return null; const r = b.getBoundingClientRect(), sr = s.getBoundingClientRect(); return { n: b.textContent, al: b.getAttribute('aria-label'), corner: r.right > sr.right - 12 && r.top < sr.top + 12, bg: getComputedStyle(b).backgroundColor }; });
-    ok(!!cb && cb.n === cardN && cb.n === '1' && cb.al === '1 則新留言' && cb.corner && cb.bg === 'rgb(186, 26, 26)', w + 'px 8 留言板卡片右上角有紅色新留言數（和案件卡片一樣）' + JSON.stringify(cb));
+    ok(!!cb && cb.n === cardN && cb.n === '1' && cb.al === '1 則新留言' && cb.corner && cb.bg === 'rgb(186, 26, 26)', w + 'px 8 留言板卡片右上角有紅色新留言數（和案件卡片橫條的未讀數一樣）' + JSON.stringify(cb));
     await js(() => document.getElementById('cmt-sec').scrollIntoView()); await W(100);
     await p.screenshot({ path: path.resolve(__dirname, 'out', 'r24-cmt-' + w + '.png') });
     await go('#mine'); await go('#task-t3');
