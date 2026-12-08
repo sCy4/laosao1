@@ -680,6 +680,7 @@ main>h1.vh+p.small::before{--ic:var(--ic-checkCircle);color:var(--md-primary)}
 .f-foot{position:sticky;bottom:0;z-index:2;display:flex;flex-direction:column;gap:8px;margin:4px -16px 0;padding:12px 16px 16px;background:var(--md-surface-container-low);box-shadow:0 -1px 3px rgba(0,0,0,.12),0 -4px 8px rgba(0,0,0,.06)}
 .f-foot p{margin:0;color:var(--md-on-surface)}
 #cmt-sec{position:relative}
+.card-hint{margin:-4px 4px 0;color:var(--md-on-surface-variant)}  /* 卡片下方的提示字 */
 .ftbtn:focus-visible{outline:3px solid var(--md-secondary);outline-offset:2px}
 .tool .badge,.btn .badge{position:absolute;top:2px;right:0;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--md-primary);color:var(--md-on-primary);font-size:12px;line-height:16px}  /* 篩選條件數：主色，不是提醒 */
 #blist{gap:12px}
@@ -1989,7 +1990,7 @@ function tagMenuHTML(uid,g,note){
 const CMT_OPEN=['assigned','done','confirmed','paid'];
 function unread(t,id){
   id=id||S.me;
-  if(!id||!t.comments||!t.comments.length)return 0;
+  if(!id||!t.comments||!t.comments.length||(id!==t.poster&&id!==t.assignee))return 0;  /* 第二十六版：只有本體和替身有未讀留言 */
   const seen=(t.seen||{})[id]||0;
   return t.comments.filter(c=>c.user!==id&&c.at>seen).length;
 }
@@ -2086,13 +2087,13 @@ function payBanner(t,r){
 /* 「你的下一步」：一張卡、一個主要按鈕。輪到你做事時，卡片外框會變成主色。 */
 function nextStep(t,r){
   const m=me(),w=t.assignee?u(t.assignee):null;
-  const card=(title,body,act)=>'<section class="card next'+(act?' act':'')+'">'+(title?'<h2>'+title+'</h2>':'')+body+'</section>';
+  const card=(title,body,act,hint)=>'<section class="card next'+(act?' act':'')+'">'+(title?'<h2>'+title+'</h2>':'')+body+'</section>'+(hint?'<p class="small muted card-hint">'+hint+'</p>':'');  /* hint：卡片下方的提示字（第二十六版，讓第一次用的人不看規則也知道流程） */
   if(t.status==='open'){
     if(r==='poster')return card('收到的出價（'+t.offers.length+'）',(t.offers.length?'<p class="np-lead">請選擇你的替身</p>':'')+(t.matchNote?'<div class="banner warn">'+esc(t.matchNote)+'</div>':'')+
       (t.offers.length?'<div>'+t.offers.slice().sort((a,b)=>a.price-b.price).map((o,i)=>offerRow(t,o,i,true)).join('')+'</div>':'<p class="small muted">還沒有人出價。</p>'),t.offers.length>0);
-    if(!m)return card('出價','<button class="btn block" data-act="login" data-why="登入後才能出價或接受本體標價。">登入後出價</button>',true);
+    if(!m)return card('接案','<button class="btn block" data-act="login" data-why="登入後才能出價或接受本體標價。">登入後出價</button>',true,'本體將從所有出價者中選擇替身。');
     const mine=offerOf(t,m.id),took=mine&&t.budget&&mine.price===t.budget,full=jobsFull(m.id),ok=genderOk(t,m)&&hasPay(m)&&!full;
-    let b=mine?'<div class="banner info center">你目前的出價 <b class="price">NT$ '+money(mine.price)+'</b><br><span class="small">等本體選人，選中後會通知你確認接案。</span></div>':'';
+    let b=mine?'<div class="banner info center">你目前的出價 <b class="price">NT$ '+money(mine.price)+'</b></div>':'';
     if(!genderOk(t,m))b+='<div class="banner warn">這個案件'+gLabel(t.gender)+'，'+(m.gender?'你沒辦法出價。':'你的個人資料沒有填性別，所以沒辦法出價。')+'</div>';
     else if(full)b+='<div class="banner warn">'+fullNote('再出價')+'</div>'+(mine?'<button class="btn ghost block" data-act="openBid" data-id="'+t.id+'">修改出價</button>':'');  /* 已經出過價的，仍可以修改或撤回 */
     else if(!hasPay(m))b+='<p class="small muted">出價前要先設定收款方式。</p><button class="btn block" data-act="setupPay" data-id="'+t.id+'">設定收款方式</button>';
@@ -2101,16 +2102,14 @@ function nextStep(t,r){
       if(t.budget)b+='<button class="btn block" data-act="acceptPrice" data-id="'+t.id+'"'+(took?' disabled':'')+'>'+(took?'已接受本體標價':mine?'改接受本體標價':'接受本體標價')+'</button>';
       b+='<button class="btn block'+(t.budget?' ghost':'')+'" data-act="openBid" data-id="'+t.id+'">'+(mine?'修改出價':'自行出價')+'</button>';
     }
-    return card('出價',b,ok&&!mine);
+    return card('接案',b,ok&&!mine,'本體將從所有出價者中選擇替身。');
   }
   if(t.status==='pending'){
     const left=span(t.start-now()),unAt=reselectAt(t),wFull=jobsFull(t.assignee),canUn=now()>=unAt||wFull;  /* 選中的替身已接滿：本體不用等 1 小時 */
     if(r==='worker'){
       const re=canUn?'本體現在可以重新選擇替身了。':'本體 1 小時後可以重新選擇替身（還剩 '+span(unAt-now())+'）。';
-      return card('確認接案','<p class="np-lead">本體選了你！</p>'+
-        '<dl class="facts np"><dt>你的出價</dt><dd><b class="price">NT$ '+money(t.price)+'</b></dd><dt>確認期限</dt><dd><b>開工前</b><span class="nw">（還剩 '+left+'）</span></dd></dl>'+
-        '<p class="small muted">開工時還沒確認，案件會自動取消。'+re+'</p>'+clashNote(t)+(jobsFull(S.me)?'<div class="banner warn">'+fullNote('確認接案')+'</div>':'')+
-        '<button class="btn block" data-act="acceptMatch" data-id="'+t.id+'"'+(jobsFull(S.me)?' disabled':'')+'>確認接案</button><button class="btn ghost block" data-act="declineMatch" data-id="'+t.id+'">婉拒</button>',true);
+      return card('確認接案？','<dl class="facts np"><dt>你的出價</dt><dd><b class="price">NT$ '+money(t.price)+'</b></dd></dl>'+clashNote(t)+(jobsFull(S.me)?'<div class="banner warn">'+fullNote('確認接案')+'</div>':'')+
+        '<button class="btn block" data-act="acceptMatch" data-id="'+t.id+'"'+(jobsFull(S.me)?' disabled':'')+'>確認接案</button><button class="btn ghost block" data-act="declineMatch" data-id="'+t.id+'">婉拒</button>',true,'如果太久沒有確認，本體可能會重新選擇替身。');
     }
     if(r==='poster'){
       const re=canUn?'你現在可以重新選擇替身。':'你在 1 小時後可以重新選擇替身（還剩 '+span(unAt-now())+'）。';
@@ -2126,9 +2125,10 @@ function nextStep(t,r){
   }
   if(t.status==='assigned'){
     const begun=now()>=t.start,over=now()>=t.end,autoAt=fmtTime(autoDoneAt(t));
-    if(r==='worker')return card('打掃完成？',photoBlock(t,true)+
-      '<button class="btn block" data-act="requestPay" data-id="'+t.id+'"'+(begun?'':' disabled')+'>打掃完成</button>'+
-      '<p class="small muted">'+(!begun?'開工時間 '+fmtTime(t.start)+' 到了才能按（'+when(t)+'）。':over?'將在 '+span(autoDoneAt(t)-now())+'後默認為打掃完成。':'按下後會通知本體驗收。提早完成也可以直接按。')+'</p>',begun);
+    if(r==='worker'&&!begun)return card('等待開工','<p class="small muted">開工時間 '+fmtTime(t.start)+'（'+when(t)+'）</p>',false);  /* 第二十六版：開工前只說還要等多久 */
+    if(r==='worker')return card('收工','<p class="np-lead">打掃完成了嗎？</p>'+photoBlock(t,true)+
+      '<button class="btn block" data-act="requestPay" data-id="'+t.id+'">打掃完成</button>'+
+      (over?'<p class="small muted">將在 '+span(autoDoneAt(t)-now())+'後默認為打掃完成。</p>':''),true);
     if(r==='poster')return card(begun?'打掃中':'待開工','<p class="small muted">'+(over?'已過結束時間，替身還沒按「打掃完成」。':'替身完成後會通知你驗收。')+'</p>',false);
     return '';
   }
@@ -2149,8 +2149,8 @@ function nextStep(t,r){
     }
     if(r==='worker'&&!hasW)return card('設定收款方式','<p class="small">你還沒設定收款方式，設定好之後本體才能付款。</p>'+
       '<button class="btn block" data-act="setupPay" data-id="'+t.id+'">設定收款方式</button>'+photoBlock(t,false),true);
-    if(r==='worker')return card('等本體驗收與付款',(t.defaulted?'<div class="banner bad">本體 7 天內沒有付款，已被標上「賴帳」。本體之後付款會通知你。</div>'
-      :'<p class="small muted">'+(t.autoDone?'你沒有按打掃完成，已自動算打掃完成。':'已通知本體驗收。')+'本體 '+left+'內沒有付款或回報打掃未完成，會被標上「賴帳」。</p>')+photoBlock(t,false),false);
+    if(r==='worker')return card('等待本體驗收',(t.defaulted?'<div class="banner bad">本體 7 天內沒有付款，已被標上「賴帳」。本體之後付款會通知你。</div>'
+      :'<p class="small muted">'+(t.autoDone?'你沒有按打掃完成，已自動算打掃完成。':'')+'本體應在 7 天內完成驗收並付款。</p>')+photoBlock(t,false),false);
     return '';
   }
   if(t.status==='paid'){

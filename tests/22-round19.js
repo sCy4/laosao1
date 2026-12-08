@@ -28,7 +28,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
     ok(!k.top && k.bg === 'rgb(255, 255, 255)', w + 'px 1 出價卡在摘要下面、白底');
     // 確認接案起放上面、灰底（t11：陳怡君選了王小明）
     await go('#task-t11'); k = await place();
-    ok(k.top && k.bg === 'rgb(230, 232, 238)' && (await js(() => document.querySelector('.card.next h2').textContent)) === '確認接案', w + 'px 1 確認接案在摘要上面、灰底');
+    ok(k.top && k.bg === 'rgb(230, 232, 238)' && (await js(() => document.querySelector('.card.next h2').textContent)) === '確認接案？', w + 'px 1 確認接案在摘要上面、灰底（第二十六版標題加問號）');
     ok(await js(() => { const b = document.querySelector('[data-act="acceptMatch"]').getBoundingClientRect(); return b.bottom <= innerHeight; }), w + 'px 1 確認接案按鈕在第一屏');
     await act('pick', { id: 'u2' }); await go('#task-t11'); k = await place();
     ok(k.top && k.bg === 'rgb(230, 232, 238)', w + 'px 1 待替身確認接案在摘要上面、灰底');
