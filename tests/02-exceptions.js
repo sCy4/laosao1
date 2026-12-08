@@ -70,14 +70,15 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
 
   // E. 替身：結束案件：無法完成（t6：張書瑋是替身、已開工）
   await fresh('u4'); await go('#task-t6');
-  ok(await js(() => !!document.querySelector('details.trouble') && !document.querySelector('details.trouble').open), '「遇到問題？」預設收合');
-  ok(!(await p.isVisible('[data-act="failTask"]')), '收合時看不到「結束案件」按鈕');
-  await p.click('details.trouble summary'); await W();
-  await p.click('[data-act="failTask"]'); await W();
-  ok((await js(() => document.querySelector('.sheet').innerText)).includes('也可以把你加入黑名單'), '確認視窗說明後果');
-  await okDlg();
+  /* 第二十七版：「案件失敗：打掃未完成」從「案件遇到問題？」移到收工卡，按了要寫原因 */
+  ok(await js(() => !!document.querySelector('.card.next [data-act="failTask"]') && !document.querySelector('details.trouble [data-act="failTask"]')), '「案件失敗：打掃未完成」在收工卡，不在「案件遇到問題？」');
+  await p.click('.card.next [data-act="failTask"]'); await W();
+  ok((await js(() => document.querySelector('.sheet').innerText)).includes('也可以把你加入黑名單'), '視窗說明後果');
+  await p.click('form[data-form="fail"] button[type="submit"]'); await W();
+  ok((await js(() => (document.querySelector('.sheet .ferr') || {}).textContent)) === '請寫下原因', '沒寫原因不能結束');
+  await p.fill('#nd-text', '冰箱太多東西，來不及清完'); await p.click('form[data-form="fail"] button[type="submit"]'); await W();
   let t6 = await task('t6'); ok(t6.status === 'cancelled' && t6.cancelKind === 'fail', '案件取消（無法完成）');
-  ok((await notes('u2')).some(x => x === '張書瑋表示打掃未完成，案件已取消'), '本體收到通知（第十七版改名「案件失敗：打掃未完成」）');
+  ok((await notes('u2')).some(x => x === '張書瑋表示打掃未完成，案件已取消，請到案件裡查看原因'), '本體收到通知（第二十七版：要寫原因，通知請本體查看）');
   await act('pick', { id: 'u2' }); await W();
   ok((await main()).includes('替身表示打掃未完成，案件已取消，你不用付款。'), '本體看到原因');
   await p.click('[data-act="setTag"][data-uid="u4"]'); await W();

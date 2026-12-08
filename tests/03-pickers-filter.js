@@ -73,9 +73,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   await p.setInputFiles('#f-ph', { name: 'a.png', mimeType: 'image/png', buffer: PNG }); await W(500);
   await p.setInputFiles('#cmt-f', { name: 'b.png', mimeType: 'image/png', buffer: PNG }); await W(500);
   await p.click('form[data-form="comment"] button[type="submit"]'); await W();
-  await p.click('details.trouble summary'); await W();
-  ok((await js(() => document.querySelector('details.trouble summary').textContent)) === '案件遇到問題？', '收合區塊的文字是「案件遇到問題？」');
-  await p.click('[data-act="failTask"]'); await W(); await p.click('.sheet [data-act="ok"]'); await W();
+  await p.click('.card.next [data-act="failTask"]'); await W(); await p.fill('#nd-text', '來不及清完'); await p.click('form[data-form="fail"] button[type="submit"]'); await W();  /* 第二十七版：從收工卡按、寫原因 */
   await act('pick', { id: 'u2' }); await W();
   ok((await js(() => document.querySelectorAll('main .photos img').length)) === 1, '已取消的案件裡，本體看得到替身的打掃證明');
   await ff(10080); await ff(1440);
@@ -83,6 +81,8 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   ok(t6.photos.length === 0 && t6.comments.every(c => !(c.imgs && c.imgs.length)), '取消 7 天後打掃證明和留言照片都刪除');
   const m = await js(() => document.querySelector('main').innerText);
   ok(m.includes('打掃證明已在案件取消 7 天後自動刪除。') && m.includes('照片已在案件取消 7 天後自動刪除'), '畫面說明照片已刪除');
+  await fresh('u1'); await go('#task-t3');  /* 「案件遇到問題？」的文字改用王小明的 t3（開工前，替身可以退出）檢查 */
+  ok((await js(() => document.querySelector('details.trouble summary').textContent)) === '案件遇到問題？', '收合區塊的文字是「案件遇到問題？」');
   ok(errs.length === 0, 'no console errors ' + JSON.stringify(errs));
   console.log(fails ? fails + ' FAILED' : 'ALL PASSED');
   await b.close();

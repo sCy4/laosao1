@@ -16,7 +16,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   const patch = async (src) => { await js(src => { const s = JSON.parse(localStorage.getItem('swaptime-proto-v1')); (new Function('s', src))(s); localStorage.setItem('swaptime-proto-v1', JSON.stringify(s)); }, src); await p.reload(); await W(300); };
   const ff = async min => { await act('openDemo'); await act('ff', { v: String(min) }); await act('close'); };
   const txt = sel => js(s => (document.querySelector(s) || {}).innerText || '', sel);
-  const card = () => js(() => { const c = document.querySelector('.card.next'), h = c.nextElementSibling; return { h: c.querySelector('h2').textContent, t: c.innerText, hint: h && h.classList.contains('card-hint') ? h.textContent : null }; });
+  const card = () => js(() => { const c = document.querySelector('.card.next'), h = c.querySelector('.card-hint'), x = c.cloneNode(true); x.querySelectorAll('.card-hint').forEach(e => e.remove()); return { h: c.querySelector('h2').textContent, t: x.innerText.trim(), hint: h ? h.textContent : null };  /* 第二十七版：提示字在卡片裡最下面 */ });
   const say = async (uid, id, text) => { await act('pick', { id: uid }); await go('#task-' + id); await p.fill('#cmt-in', text); await p.click('form[data-form="comment"] button[type="submit"]'); await W(); await go('#browse'); };
   const HB = '本體將從所有出價者中選擇替身。';
 
@@ -40,17 +40,17 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
     await act('pick', { id: 'u2' }); await go('#task-t1');  /* 陳怡君出過價 */
     c = await card();
     ok(c.h === '接案' && /你目前的出價\s*NT\$ \d+/.test(c.t) && !c.t.includes('等本體選人') && !c.t.includes('選中後會通知你') && c.hint === HB, w + 'px 2 出價後只寫「你目前的出價 NT$ …」，提示照樣在下方');
-    ok(await js(() => { const h = document.querySelector('.card-hint'), r = h.getBoundingClientRect(), c = document.querySelector('.card.next').getBoundingClientRect(); return r.top >= c.bottom && getComputedStyle(h).fontSize === '14px'; }), w + 'px 2 提示字在卡片下方、14px');
+    ok(await js(() => { const h = document.querySelector('.card-hint'), r = h.getBoundingClientRect(), c = document.querySelector('.card.next').getBoundingClientRect(); return r.top >= c.top && r.bottom <= c.bottom && !h.nextElementSibling && getComputedStyle(h).fontSize === '14px'; }), w + 'px 2 提示字在卡片裡最下面、14px（第二十七版）');
     await p.screenshot({ path: path.resolve(__dirname, 'out', 'r26-bid-' + w + '.png'), fullPage: true });
 
     // 4. 確認接案？（t11：王小明被選中）
     await act('pick', { id: 'u1' }); await go('#task-t11');
     c = await card();
-    ok(c.h === '確認接案？' && /^確認接案？\s*你的出價\s*NT\$ 220\s*確認接案\s*婉拒$/.test(c.t) && c.hint === '如果太久沒有確認，本體可能會重新選擇替身。', w + 'px 4 確認接案？只留你的出價，卡片下方提示 ' + JSON.stringify(c));
+    ok(c.h === '本體選了你！' && /^本體選了你！\s*確認接案？\s*你的出價\s*NT\$ 220\s*確認接案\s*婉拒$/.test(c.t) && c.hint === '如果太久沒有確認，本體可能會重新選擇替身。', w + 'px 4 確認接案？只留你的出價，卡片下方提示 ' + JSON.stringify(c));
 
     // 5. 等待開工（t3：王小明是替身，還沒開工）
     await go('#task-t3'); c = await card();
-    ok(c.h === '等待開工' && /^等待開工\s*開工時間 \d+月\d+日（[日一二三四五六]）\d\d:\d\d（距開工 \d+ (分鐘|小時|天)）$/.test(c.t) && !(await js(() => !!document.querySelector('.card.next [data-act="requestPay"], .card.next #f-ph'))), w + 'px 5 開工前是「等待開工」，沒有打掃完成和照片 ' + c.t.replace(/\n/g, ' | '));
+    ok(c.h === '等待開工' && c.t === '等待開工'  /* 第二十七版不寫開工時間 */ && !(await js(() => !!document.querySelector('.card.next [data-act="requestPay"], .card.next #f-ph'))), w + 'px 5 開工前是「等待開工」，沒有打掃完成和照片 ' + c.t.replace(/\n/g, ' | '));
     // 6. 收工（快轉到開工後）
     await ff(60); await go('#mine'); await go('#task-t3'); c = await card();
     ok(c.h === '收工' && c.t.includes('打掃完成了嗎？') && c.t.includes('附上證明') && !c.t.includes('按下後會通知本體驗收') && !c.t.includes('提早完成也可以直接按') && !(await js(() => document.querySelector('.card.next [data-act="requestPay"]').disabled)), w + 'px 6 開工後是「收工」：打掃完成了嗎？、附上證明、打掃完成，沒有原本的說明句 ' + c.t.replace(/\n/g, ' | '));

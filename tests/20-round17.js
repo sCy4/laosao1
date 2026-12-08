@@ -35,13 +35,12 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
 
   // 4、5. 替身按了打掃完成後也能「案件失敗：打掃未完成」（t4 的替身是陳怡君）
   await act('pick', { id: 'u2' }); await go('#task-t4');
-  await js(() => { const d = document.querySelector('details.trouble'); if (d) d.open = true; });
-  ok((await txt('[data-act="failTask"]')) === '案件失敗：打掃未完成', '4、5 待驗收時替身仍有「案件失敗：打掃未完成」');
-  await p.click('[data-act="failTask"]'); await W();
-  ok((await txt('.sheet h2')) === '案件失敗：打掃未完成？', '5 確認視窗標題');
-  await p.click('.sheet [data-act="ok"]'); await W();
+  ok((await txt('.card.next [data-act="failTask"]')) === '案件失敗：打掃未完成', '4、5 待驗收時替身仍有「案件失敗：打掃未完成」（第二十七版在等待本體驗收卡）');
+  await p.click('.card.next [data-act="failTask"]'); await W();
+  ok((await txt('.sheet h2')) === '案件失敗：打掃未完成', '5 視窗標題（第二十七版改成寫原因的視窗）');
+  await p.fill('#nd-text', '浴室來不及洗'); await p.click('form[data-form="fail"] button[type="submit"]'); await W();
   ok((await st()).tasks.find(t => t.id === 't4').cancelKind === 'fail', '4 待驗收時也能結束案件');
-  ok((await notes('u1')).includes('陳怡君表示打掃未完成，案件已取消'), '5 本體收到「表示打掃未完成」');
+  ok((await notes('u1')).includes('陳怡君表示打掃未完成，案件已取消，請到案件裡查看原因'), '5 本體收到「表示打掃未完成」');
   ok(await js(() => document.querySelector('.banner').textContent === '你表示打掃未完成，案件已取消。'), '5 替身看到的原因');
 
   // 3. 自動算打掃完成（t6：陳怡君是本體、張書瑋是替身，已開工）

@@ -77,7 +77,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   // 重新整理後黃點還在
   /* 第二十二版：本體付款後替身要確認收款（是待你處理、紅點，不加藍點），改用「替身選案件失敗」測（本體這邊是已取消，不是待辦） */
   await go('#browse'); await act('pick', { id: 'u2' }); await go('#task-t6'); await act('pick', { id: 'u4' });
-  await go('#task-t6'); await act('failTask', { id: 't6' }); await p.click('.sheet [data-act="ok"]'); await W(); await go('#browse');
+  await go('#task-t6'); await p.click('.card.next [data-act="failTask"]'); await W(); await p.fill('#nd-text', '來不及清完'); await p.click('form[data-form="fail"] button[type="submit"]'); await W(); await go('#browse');  /* 第二十七版：從收工卡按、寫原因 */
   await act('pick', { id: 'u2' }); await p.reload(); await W(400);
   ok(await js(() => !!document.querySelector('nav.tabs .upd-dot')), '5 重新整理後黃點還在');
 
