@@ -46,7 +46,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
     // 4. 確認接案？（t11：王小明被選中）
     await act('pick', { id: 'u1' }); await go('#task-t11');
     c = await card();
-    ok(c.h === '本體選了你！' && /^本體選了你！\s*確認接案？\s*你的出價\s*NT\$ 220\s*確認接案\s*婉拒$/.test(c.t) && c.hint === '如果太久沒有確認，本體可能會重新選擇替身。', w + 'px 4 確認接案？只留你的出價，卡片下方提示 ' + JSON.stringify(c));
+    ok(c.h === '本體選了你！' && /^本體選了你！\s*確認接案？\s*確認接案\s*拒絕$/.test(c.t) && c.hint === '如果太久沒有確認，本體可能會重新選擇替身。', w + 'px 4 確認接案？只留你的出價，卡片下方提示 ' + JSON.stringify(c));
 
     // 5. 等待開工（t3：王小明是替身，還沒開工）
     await go('#task-t3'); c = await card();

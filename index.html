@@ -809,9 +809,8 @@ form[data-form="post"] .two+p.small{margin-top:-12px}
 /* 你的下一步：輪到你時是浮起的白卡（全頁唯一有陰影的卡片），等別人時是一般的外框卡 */
 .card.next{gap:12px}
 .card.next.act{background:var(--md-surface-container-lowest);color:var(--md-on-surface);border-color:transparent;box-shadow:var(--md-elev-2)}
-.card.next .btn.ghost.block{border-color:transparent;padding:10px 12px}
-.card.next .btn.ghost.block.out{border-color:var(--md-outline);padding:10px 24px}  /* 第二十二版：「打掃未完成：拒絕付款」是外框按鈕，看得出是和「確認打掃完成：去付款」並列的另一個選擇 */
-.card.next .btn.ghost.block.out:disabled{background:transparent;border-color:rgba(24,28,32,.12)}  /* 次要動作（婉拒、修改出價、重新選擇替身）是 text button，主要按鈕才是實心 */
+.card.next .btn.ghost.block{border-color:var(--md-outline);padding:10px 24px}  /* 第二十八版：卡片裡的次要按鈕（拒絕、自行出價、修改出價、重新選擇替身、打掃未完成：拒絕付款）一律是透明底加外框，主要按鈕是藍色實心 */
+.card.next .btn.ghost.block:disabled{background:transparent;border-color:rgba(24,28,32,.12)}
 .offer .btn.sm{background:var(--md-secondary-container);color:var(--md-on-secondary-container);box-shadow:none}  /* 「選這位」是淺色底按鈕（tonal）：一屏只留一個實心按鈕 */
 .offer-row{align-items:flex-start}
 .offer-side .price{margin-top:-2px}
@@ -1082,11 +1081,6 @@ main>.btn[data-act="logout"]{display:flex;align-items:center;justify-content:fle
 .sum-date{font-weight:700}
 /* 限男、限女：透明底加外框 */
 .gtxt,.gtxt.male,.gtxt.female{background:transparent;box-shadow:inset 0 0 0 1px var(--md-outline);color:var(--md-on-surface-variant)}
-/* 待替身確認接案：選中的替身和出價清單同一種排法（沒有灰底，出價在右上角） */
-.pickbox{display:flex;align-items:flex-start;gap:12px}
-.pickbox .price{flex:none;font-size:22px;line-height:28px}
-.pickbox .tagline{margin-top:8px}
-.pickbox .tagline .tagmenu{max-width:none}
 
 /* 第十五版 */
 .tc-tab::before,.sum-role::before{display:none}  /* 身分標籤不放房子和掃具圖示 */
@@ -1115,20 +1109,14 @@ nav.tabs .upd-dot.tab{position:absolute;top:12px;left:calc(50% - 26px);width:10p
 .idline,.idblock.big .idline{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .idline .dot{margin:0 6px}
 .card.mini>.row.between>.idblock{flex:1 0 auto;max-width:100%}  /* 標記過的人：標記太長就換到下一行，不擠學號 */
-.pickbox{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;row-gap:2px;align-items:start}
-.pickbox>.grow,.pickbox .idblock{display:contents}
-.pickbox .id-name{grid-column:1;grid-row:1;align-self:center}
-.pickbox>.price{grid-column:2;grid-row:1}
-.pickbox .idline{grid-column:1/-1;grid-row:2}
-.pickbox .tagline{grid-column:1/-1;grid-row:3}
 .offer-row{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;row-gap:2px;align-items:start}
-.offer-row>.grow,.offer-row .idblock,.offer-row>.offer-side{display:contents}
+.offer-row>.grow,.offer-row .idblock{display:contents}
 .offer-row .id-name{grid-column:1;grid-row:1;align-self:center}
-.offer-row .offer-side>.price{grid-column:2;grid-row:1;margin-top:0}
+.offer-row>.offer-side{grid-column:2;grid-row:1;flex-direction:row;align-items:center;gap:12px}  /* 第二十八版：價格和「選這位」放在姓名那一排，沒有標記時下面不會多一塊空白 */
+.offer-row .offer-side>.price{margin-top:0}
 .offer-row .idline{grid-column:1/-1;grid-row:2}
 .offer-row .offer-tag,.offer-row .offer-full{grid-column:1;grid-row:3}
 .offer-row .offer-tag+.offer-full{grid-row:4}
-.offer-row .offer-side>.btn{grid-column:2;grid-row:3/span 2;align-self:start;margin-top:6px}
 /* 7. 通知：時間在第一行右邊，第二行是「案件」＋地點和日期時間 */
 .note-top{display:flex;align-items:baseline;gap:12px}
 .note-top .note-txt{flex:1;min-width:0}
@@ -2059,9 +2047,9 @@ function fullNote(then){return '你同時進行的案件已經有 '+MAX_JOBS+' �
 function hhmm(ts){const d=new Date(ts);return pad(d.getHours())+':'+pad(d.getMinutes());}
 function summaryCard(t){
   const live=t.status==='open'||t.status==='pending'||t.status==='assigned';
-  /* 瀏覽的人（包括沒被選上的替身）只看得到本體標價；本體和替身看成交價，替身還沒確認接案時叫「選中的出價」 */
+  /* 瀏覽的人（包括沒被選上的替身）只看得到本體標價；本體和替身看成交價 */
   const deal=role(t,S.me)!=='viewer'&&!!t.price;
-  const pl=deal?(t.status==='pending'?'選中的出價':'成交價'):'本體標價';
+  const pl=deal?'成交價':'本體標價';  /* 第二十八版：替身還沒確認接案時也叫成交價（原本叫「選中的出價」） */
   const pv=deal?ntd(t.price):t.budget?ntd(t.budget):'<span class="muted">自由出價</span>';
   const orig=deal&&t.budget&&t.price!==t.budget?'<span class="sum-orig">原標價 '+ntd(t.budget)+'</span>':'';
   const clamp=t.note&&!(t.status==='open'||t.status==='pending'),exp=!!ui.expanded[t.id];
@@ -2109,19 +2097,18 @@ function nextStep(t,r){
     const left=span(t.start-now()),unAt=reselectAt(t),wFull=jobsFull(t.assignee),canUn=now()>=unAt||wFull;  /* 選中的替身已接滿：本體不用等 1 小時 */
     if(r==='worker'){
       const re=canUn?'本體現在可以重新選擇替身了。':'本體 1 小時後可以重新選擇替身（還剩 '+span(unAt-now())+'）。';
-      return card('本體選了你！','<p class="np-lead">確認接案？</p><dl class="facts np"><dt>你的出價</dt><dd><b class="price">NT$ '+money(t.price)+'</b></dd></dl>'+clashNote(t)+(jobsFull(S.me)?'<div class="banner warn">'+fullNote('確認接案')+'</div>':'')+
-        '<button class="btn block" data-act="acceptMatch" data-id="'+t.id+'"'+(jobsFull(S.me)?' disabled':'')+'>確認接案</button><button class="btn ghost block" data-act="declineMatch" data-id="'+t.id+'">婉拒</button>',true,'如果太久沒有確認，本體可能會重新選擇替身。');
+      return card('本體選了你！','<p class="np-lead">確認接案？</p>'+clashNote(t)+(jobsFull(S.me)?'<div class="banner warn">'+fullNote('確認接案')+'</div>':'')+
+        '<button class="btn block" data-act="acceptMatch" data-id="'+t.id+'"'+(jobsFull(S.me)?' disabled':'')+'>確認接案</button><button class="btn ghost block" data-act="declineMatch" data-id="'+t.id+'">拒絕</button>',true,'如果太久沒有確認，本體可能會重新選擇替身。');
     }
     if(r==='poster'){
       const re=canUn?'你現在可以重新選擇替身。':'你在 1 小時後可以重新選擇替身（還剩 '+span(unAt-now())+'）。';
-      /* 選中的替身：排法和出價清單一樣（姓名、學號，標記在學號下面；出價在右上角） */
-      return card('待替身確認接案','<div class="pickbox"><div class="grow">'+idBlock(w)+tagLine(w.id,'替身')+'</div><b class="price">'+ntd(t.price)+'</b></div>'+
-        (wFull?'<div class="banner warn">你選擇的替身不能再接案，因為已達到同時最多接 '+MAX_JOBS+' 件的限制，你可以重新選擇替身。</div>':'<p class="small muted">'+re+'</p>')+
+      /* 第二十八版：標題「等待替身確認」，不寫金額（摘要卡有），選中的替身資料放在摘要卡下面的替身資訊卡 */
+      return card('等待替身確認',(wFull?'<div class="banner warn">你選擇的替身不能再接案，因為已達到同時最多接 '+MAX_JOBS+' 件的限制，你可以重新選擇替身。</div>':'<p class="small muted">'+re+'</p>')+
         '<button class="btn ghost block" data-act="unchoose" data-id="'+t.id+'"'+(canUn?'':' disabled')+'>重新選擇替身</button>',false);
     }
     const mine=m?offerOf(t,m.id):null;
     return card('',(mine?'<div class="row between pc-row"><span class="muted">你的出價</span><span class="price">'+ntd(mine.price)+'</span></div>':'')+
-      '<p class="small muted center">本體已選其他人，正在等對方確認接案。對方婉拒或本體重新選擇替身的話，案件會重新召喚替身。</p>'+
+      '<p class="small muted center">本體已選其他人，正在等對方確認接案。對方拒絕或本體重新選擇替身的話，案件會重新召喚替身。</p>'+
       (mine?'<button class="btn quiet" data-act="withdrawPending" data-id="'+t.id+'">撤回出價</button>':''),false);  /* 沒被選上的替身，不想等也可以撤回 */
   }
   if(t.status==='assigned'){
@@ -2141,7 +2128,7 @@ function nextStep(t,r){
       const noAt=autoDoneAt(t),early=now()<noAt;
       const due=t.defaulted?'<div class="banner bad">你已被標上「賴帳」，不能發案。付款並由替身確認收款後就會拿掉。</div>'
         :'<p class="small muted">還剩 '+left+'，沒有付款或回報打掃未完成，你會被標上「賴帳」：還沒開工的案件都會取消，也不能再發案。</p>';
-      const noBtn=t.defaulted?'':'<button class="btn ghost block out" data-act="openNotDone" data-id="'+t.id+'"'+(early?' disabled':'')+'>打掃未完成：拒絕付款</button>'+
+      const noBtn=t.defaulted?'':'<button class="btn ghost block" data-act="openNotDone" data-id="'+t.id+'"'+(early?' disabled':'')+'>打掃未完成：拒絕付款</button>'+
         (early?'<p class="small muted">開工時間結束 24 小時後，也就是 '+fmtTime(noAt)+' 之後，才能按「打掃未完成：拒絕付款」。</p>':'');
       /* 替身把收款方式全部移除了：不能付款，等替身設定好（設定後會通知你，賴帳的期限也從那時起算） */
       const warn=hasW?'':'<div class="banner warn">替身還沒設定收款方式，設定好之後你才能付款，到時會通知你。可以先在留言板提醒替身。</div>';
@@ -2223,7 +2210,7 @@ function detailView(){
   else out.push(ns,summaryCard(t),debt);
   if(r==='viewer'){const g=tagOf(t.poster);if(g)out.push('<div class="tagnote"><span>該案本體是你標記過的人</span>'+tagChip(g)+'</div>');  /* 第二十三版：白底外框（灰底留給「你的下一步」），標記換到下一行 */}
   out.push(commentSection(t,r));
-  if(w&&r!=='viewer'&&t.status!=='pending')out.push(r==='poster'?personCard('替身',w,false):personCard('本體',p,false,!!t.defaulted));  /* 本體資訊卡的「賴帳」只在讓本體被標上的那件案件 */
+  if(w&&r!=='viewer'&&(t.status!=='pending'||r==='poster'))out.push(r==='poster'?personCard('替身',w,false):personCard('本體',p,false,!!t.defaulted));  /* 本體資訊卡的「賴帳」只在讓本體被標上的那件案件；第二十八版：本體選了替身、等替身確認時就顯示替身資訊卡 */
   out.push(exitArea(t,r));
   return out.join('');
 }
@@ -2598,7 +2585,7 @@ const A={
   choose(d){const t=T(d.id),o=t.offers.find(x=>x.id===d.oid),x=u(o.user),full=jobsFull(o.user);
     ask(full?'你確定仍要選'+x.name+'嗎？':'選擇'+x.name+'作為你的替身（NT$ '+money(o.price)+'）？',full?'你選擇的替身不能再接案，因為已達到同時最多接 '+MAX_JOBS+' 件的限制。':'',full?'仍要選擇':'選擇',()=>{t.status='pending';t.assignee=o.user;t.price=o.price;t.pendingAt=now();t.matchNote=null;notify(o.user,'本體選了你，請在開工前確認接案',t.id);save();toast('已通知'+u(o.user).name+'確認接案');});},
   acceptMatch(d){const t=T(d.id);if(t.status!=='pending')return toast('這次選擇已經失效');if(jobsFull(S.me))return toast(fullNote('確認接案'));t.status='assigned';t.assignedAt=now();notify(t.poster,me().name+'確認接案了',t.id);save();toast('已確認接案');},
-  declineMatch(d){const t=T(d.id);ask('婉拒接案？','你的出價會一起撤回，本體可以改選其他人。','婉拒',()=>{t.offers=t.offers.filter(o=>o.user!==S.me);t.status='open';t.assignee=null;t.price=null;t.matchNote='替身婉拒了，請改選其他出價。';notify(t.poster,me().name+'婉拒了，請改選其他人',t.id);save();toast('已婉拒');goBack(TAB_HASH[ui.tab]||'#mine');},true);},
+  declineMatch(d){const t=T(d.id);ask('拒絕接案？','你的出價會一起撤回，本體可以改選其他人。','拒絕',()=>{t.offers=t.offers.filter(o=>o.user!==S.me);t.status='open';t.assignee=null;t.price=null;t.matchNote='替身拒絕了，請改選其他出價。';notify(t.poster,me().name+'拒絕了，請改選其他人',t.id);save();toast('已拒絕');goBack(TAB_HASH[ui.tab]||'#mine');},true);},
   unchoose(d){const t=T(d.id);if(now()<reselectAt(t)&&!jobsFull(t.assignee))return toast('選擇 1 小時後才能重新選擇替身');ask('重新選擇替身？','這次選擇會作廢並通知'+u(t.assignee).name+'，對方的出價仍會保留。','重新選擇',()=>{notify(t.assignee,'本體重新選擇替身了，你的出價仍保留',t.id);t.status='open';t.assignee=null;t.price=null;t.matchNote=null;save();toast('這次選擇已作廢，請重新選擇替身');},true);},
   cancelTask(d){const t=T(d.id);if(!canCancel(t))return toast('已經開工，不能取消');
     ask('取消案件？',t.status==='assigned'?'將通知替身。':'將撤銷所有出價並通知出價者。','取消案件',()=>{const who=new Set(t.offers.map(o=>o.user));if(t.assignee)who.add(t.assignee);who.forEach(x=>notify(x,'本體取消了案件',t.id));t.status='cancelled';t.cancelKind='poster';t.cancelAt=now();t.cancelReason='本體在 '+fmtTime(now())+' 取消了案件';save();toast('已取消案件');},true);},

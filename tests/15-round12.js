@@ -56,7 +56,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   await act('acceptPrice', { id: 't2' });
   ok(!(await st()).tasks.find(t => t.id === 't2').offers.some(o => o.user === 'u1'), '3 滿 3 件：不能接受標價');
   await go('#task-t11');  /* 王小明被陳怡君選中、待確認 */
-  ok(await js(() => { const c = document.querySelector('.card.next'), btn = c.querySelector('[data-act="acceptMatch"]'); return btn.disabled && c.innerText.includes('打掃完成一件後才能確認接案。') && !c.querySelector('[data-act="declineMatch"]').disabled; }), '3 滿 3 件：確認接案按不了（仍可以婉拒）');
+  ok(await js(() => { const c = document.querySelector('.card.next'), btn = c.querySelector('[data-act="acceptMatch"]'); return btn.disabled && c.innerText.includes('打掃完成一件後才能確認接案。') && !c.querySelector('[data-act="declineMatch"]').disabled; }), '3 滿 3 件：確認接案按不了（仍可以拒絕）');
   await act('acceptMatch', { id: 't11' });
   ok((await st()).tasks.find(t => t.id === 't11').status === 'pending', '3 滿 3 件：確認接案不會成功');
   // 本體看出價清單：滿 3 件的替身不能選

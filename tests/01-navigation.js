@@ -145,7 +145,7 @@ const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++
   await p.goto(BASE + '#mine'); await W(200);
   await p.evaluate(() => document.querySelector('[data-act="open"][data-id="t11"]').click()); await W();
   await click('[data-act="declineMatch"]'); await click('.sheet [data-act="ok"]'); await W(500);
-  ok((await hash()) === '#mine', 'after 婉拒 -> back to #mine');
+  ok((await hash()) === '#mine', 'after 拒絕 -> back to #mine');
 
   // logout -> browse ; guest hits #me via URL -> gate
   await click('nav.tabs [data-v="me"]'); await click('[data-act="logout"]'); await W(300);

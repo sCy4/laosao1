@@ -42,10 +42,10 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   const pt = await js(() => document.querySelector('.card.next').innerText);
   // 使用者同意把長句拆開：期限一行（「確認期限 … 前（還剩 …）」），誰要確認、逾時和改選規則放下面小字
   // 第七版：使用者取消「選中後 24 小時沒確認就自動撤銷」，確認期限就是開工前；標題改成「等替身確認接案」，灰框裡的價格叫「出價」（還沒成交）
-  ok(/^待替身確認接案/.test(pt) && /NT\$ 420/.test(pt) && !/出價|成交價|確認期限/.test(pt) && /你在 1 小時後可以重新選擇替身（還剩 \d+ (分鐘|小時)）。/.test(pt) && /重新選擇替身$/.test(pt.trim()), 'poster pending: ' + pt.replace(/\n/g, ' | '));
+  ok(/^等待替身確認/.test(pt) && !/NT\$|出價|成交價|確認期限/.test(pt) && /你在 1 小時後可以重新選擇替身（還剩 \d+ (分鐘|小時)）。/.test(pt) && /重新選擇替身$/.test(pt.trim()), 'poster pending: ' + pt.replace(/\n/g, ' | '));
   await act('pick', { id: 'u2' }); await W();
   const wt = await js(() => document.querySelector('.card.next').innerText);
-  ok(/^本體選了你！\s*確認接案？/.test(wt) && /你的出價\s*NT\$ 420/.test(wt) && !/確認期限|還剩/.test(wt) && (await js(() => (document.querySelector('.card.next .card-hint') || {}).textContent)) === '如果太久沒有確認，本體可能會重新選擇替身。', 'worker pending（第二十七版：標題「本體選了你！」、副標題「確認接案？」、提示在卡片裡）: ' + wt.replace(/\n/g, ' | '));
+  ok(/^本體選了你！\s*確認接案？/.test(wt) && !/NT\$|出價|確認期限|還剩|婉拒/.test(wt) && /確認接案\s*拒絕/.test(wt) && (await js(() => (document.querySelector('.card.next .card-hint') || {}).textContent)) === '如果太久沒有確認，本體可能會重新選擇替身。', 'worker pending（第二十八版：不寫金額、「婉拒」改「拒絕」）: ' + wt.replace(/\n/g, ' | '));
   await act('openDemo'); await act('ff', { v: '60' }); await act('close');
   ok(!(await js(() => document.querySelector('.card.next').innerText)).includes('現在可以重新選擇替身'), 'after 1h: 替身的卡片不再寫什麼時候可以重新選擇替身（第二十六版）');
   await act('pick', { id: 'u1' }); await W();

@@ -26,7 +26,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
     // 1. 驗收與付款卡（t4：王小明是本體、陳怡君是替身；替身在結束前就按了打掃完成）
     await fresh('u1'); await go('#task-t4');
     const c = await js(() => { const c = document.querySelector('.card.next'), y = c.querySelector('[data-act="confirmDone"]'), n = c.querySelector('[data-act="openNotDone"]'), ph = c.querySelector('.photos');
-      return { h: c.querySelector('h2').textContent, y: y && y.textContent, yFilled: y && !y.classList.contains('ghost'), n: n && n.textContent, nOut: n && n.classList.contains('out') && getComputedStyle(n).borderTopStyle === 'solid',
+      return { h: c.querySelector('h2').textContent, y: y && y.textContent, yFilled: y && !y.classList.contains('ghost'), n: n && n.textContent, nOut: n && n.classList.contains('ghost') && getComputedStyle(n).borderTopStyle === 'solid',
         order: !!(ph && y && n) && ph.getBoundingClientRect().bottom <= y.getBoundingClientRect().top && y.getBoundingClientRect().bottom <= n.getBoundingClientRect().top,
         nDis: n && n.disabled, text: c.innerText }; });
     ok(c.h === '驗收與付款' && c.y === '確認打掃完成：去付款' && c.yFilled && c.n === '打掃未完成：拒絕付款' && c.nOut && c.order, w + 'px 1 驗收與付款卡：打掃證明，下面兩個按鈕「確認打掃完成：去付款」（實心）、「打掃未完成：拒絕付款」（外框） ' + JSON.stringify(c).slice(0, 200));

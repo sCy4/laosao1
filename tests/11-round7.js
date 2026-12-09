@@ -104,8 +104,8 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   // 9、10 價格：選中後寫「選中的出價」和原標價；確認接案後是「成交價」；瀏覽的人只看本體標價
   await fresh('u1'); await go('#task-t1'); await js(() => document.querySelector('[data-act="choose"][data-oid="o1"]').click()); await W(); await okDlg();
   const sp = await js(() => { const s = document.querySelector('.sum-price'), o = s.querySelector('.sum-orig'), pr = s.querySelector('.price'); return { t: s.innerText.replace(/\n/g, ' '), above: !!o && o.getBoundingClientRect().bottom <= pr.getBoundingClientRect().top + 1, small: o ? getComputedStyle(o).fontSize : '' }; });
-  ok(/選中的出價/.test(sp.t) && /原標價 NT\$ 400/.test(sp.t) && /NT\$ 420/.test(sp.t) && sp.above && sp.small === '12px', '9、10 等替身確認接案：「選中的出價」，上方小字「原標價 NT$ 400」 → ' + sp.t);
-  ok(await js(() => document.querySelector('.card.next h2').textContent === '待替身確認接案'), '10 卡片標題「待替身確認接案」（第十四版）');
+  ok(/成交價/.test(sp.t) && !/選中的出價/.test(sp.t) && /原標價 NT\$ 400/.test(sp.t) && /NT\$ 420/.test(sp.t) && sp.above && sp.small === '12px', '9、10 等替身確認：第二十八版也叫「成交價」，上方小字「原標價 NT$ 400」 → ' + sp.t);
+  ok(await js(() => document.querySelector('.card.next h2').textContent === '等待替身確認'), '10 卡片標題「等待替身確認」（第二十八版）');
   await act('pick', { id: 'u4' }); await go('#task-t1');
   ok(await js(() => { const s = document.querySelector('.sum-price').innerText; return s.includes('本體標價') && s.includes('400') && !s.includes('420') && !document.querySelector('.sum-orig'); }), '瀏覽的人只看得到本體標價，看不到選中的出價');
   await act('pick', { id: 'u2' }); await go('#task-t1'); await js(() => document.querySelector('[data-act="acceptMatch"]').click()); await W(300);

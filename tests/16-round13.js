@@ -28,7 +28,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   await go('#mine'); await act('seg', { k: 'mineRole', v: 'work' });
   ok(await js(() => !document.querySelector('main').innerText.includes('本體已選其他人')), '1 我的案件裡不再有這個案件');
   await act('pick', { id: 'u1' }); await go('#task-t11');
-  ok(await js(() => !document.querySelector('[data-act="withdrawPending"]') && !!document.querySelector('[data-act="acceptMatch"]')), '1 被選中的替身仍是確認接案／婉拒，沒有這顆按鈕');
+  ok(await js(() => !document.querySelector('[data-act="withdrawPending"]') && !!document.querySelector('[data-act="acceptMatch"]')), '1 被選中的替身仍是確認接案／拒絕，沒有這顆按鈕');
   await act('pick', { id: 'u2' }); await go('#task-t11'); await ff(70); await act('unchoose', { id: 't11' }); await p.click('.sheet [data-act="ok"]'); await W();
   t11 = (await st()).tasks.find(t => t.id === 't11');
   ok(t11.status === 'open' && t11.offers.length === 1 && t11.offers[0].user === 'u1', '1 本體改選別人後，清單裡只剩王小明（撤回的人不在）');

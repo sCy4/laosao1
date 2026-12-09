@@ -54,8 +54,9 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   // 9. 出價清單「選這位」在右邊價格下面（t1：王小明）
   await fresh('u1'); await go('#task-t1');
   ok(await js(() => { const s = document.querySelector('.offer .offer-side'); return !!s && !!s.querySelector('.price') && !!s.querySelector('[data-act="choose"]'); }), '「選這位」在右邊價格下面');
-  const pos = await js(() => { const s = document.querySelector('.offer .offer-side'), pr = s.querySelector('.price').getBoundingClientRect(), bt = s.querySelector('[data-act="choose"]').getBoundingClientRect(), of = document.querySelector('.offer').getBoundingClientRect(); return { below: bt.top >= pr.bottom - 1, right: of.right - bt.right < 30 }; });
-  ok(pos.below && pos.right, '按鈕在價格正下方、靠右');
+  // 第二十八版（使用者要求：沒有標記時下面不要多一塊空白）：「選這位」改在價格右邊、和姓名同一排
+  const pos = await js(() => { const s = document.querySelector('.offer .offer-side'), pr = s.querySelector('.price').getBoundingClientRect(), bt = s.querySelector('[data-act="choose"]').getBoundingClientRect(), of = document.querySelector('.offer').getBoundingClientRect(); return { beside: bt.left >= pr.right - 1 && Math.abs((bt.top + bt.bottom) / 2 - (pr.top + pr.bottom) / 2) < 6, right: of.right - bt.right < 30 }; });
+  ok(pos.beside && pos.right, '按鈕在價格右邊、靠右（第二十八版）');
 
   // 3. 收款方式：展開列表（陳怡君兩種都有）
   await fresh('u2'); await go('#bank');
@@ -175,7 +176,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
     const n = c.querySelector('.id-name').getBoundingClientRect();
     return !document.querySelector('.tagmenu') && b.classList.contains('tagged') && b.textContent.includes('你的標記') && b.textContent.includes('可信賴') && /更改標記/.test(b.getAttribute('aria-label')) && br.right > r.right - 24 && Math.abs((br.top + br.bottom) / 2 - (n.top + n.bottom) / 2) < 3; }), '標記後：右邊、和姓名同一排的按鈕寫「可信賴」（實心書籤），按了可以更改');
   await fresh('u2'); await go('#task-t11');
-  ok(await js(() => { const c = document.querySelector('.pickbox'); return !!c && !c.querySelector('.tagbtn') && c.querySelector('.taglink').textContent === '標記'; }), '等替身確認的卡片也有「標記」按鈕');
+  ok(await js(() => { const c = document.querySelector('.card.mini'); return !document.querySelector('.card.next .taglink') && !!c && !c.querySelector('.tagbtn') && c.querySelector('.taglink').textContent === '標記'; }), '等替身確認時，替身資訊卡也有「標記」按鈕（第二十八版：從卡片移到替身資訊卡）');
   await fresh('u1'); await go('#task-t11'); await js(() => document.querySelector('[data-act="acceptMatch"]').click()); await W(300);
   await go('#mine');
   ok(await js(() => { const c = document.querySelector('[data-act="open"][data-id="t11"]').closest('.card.task'); return c.classList.contains('is-worker') && c.querySelector('.tc-tab').textContent === '我是替身' && c.querySelector('.tc-who').textContent === '本體 陳怡君'; }), '我的案件：替身的卡片左上角標籤「我是替身」，地點下面有「本體 陳怡君」');

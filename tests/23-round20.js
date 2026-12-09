@@ -28,7 +28,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
     // 2. 驗收卡：確認打掃完成下面有低調的「打掃未完成」（t4：王小明是本體，待驗收）
     await act('pick', { id: 'u1' }); await go('#task-t4');
     const k = await js(() => { const c = document.querySelector('.card.next'), ok = c.querySelector('[data-act="confirmDone"]'), no = c.querySelector('[data-act="openNotDone"]');
-      return { no: no && no.textContent, out: no && no.classList.contains('ghost') && no.classList.contains('out'), below: no && ok && no.getBoundingClientRect().top > ok.getBoundingClientRect().bottom, trouble: !!document.querySelector('details.trouble [data-act="openNotDone"]') }; });
+      return { no: no && no.textContent, out: no && no.classList.contains('ghost') && getComputedStyle(no).borderTopStyle === 'solid', below: no && ok && no.getBoundingClientRect().top > ok.getBoundingClientRect().bottom, trouble: !!document.querySelector('details.trouble [data-act="openNotDone"]') }; });
     /* 第二十二版：改名「打掃未完成：拒絕付款」，是外框按鈕（和「確認打掃完成：去付款」並列的另一個選擇，不再是灰字） */
     ok(k.no === '打掃未完成：拒絕付款' && k.out && k.below && !k.trouble, w + 'px 2 驗收卡：確認打掃完成下面有「打掃未完成：拒絕付款」，案件遇到問題裡沒有 ' + JSON.stringify(k));
     await p.screenshot({ path: path.resolve(__dirname, 'out', 'r20-check-' + w + '.png') });
