@@ -67,8 +67,8 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
 
   // E. 替身：結束案件：無法完成（t6：張書瑋是替身、已開工）
   await fresh('u4'); await go('#task-t6');
-  /* 第二十七版：「案件失敗：打掃未完成」從「案件遇到問題？」移到收工卡，按了要寫原因 */
-  ok(await js(() => !!document.querySelector('.card.next [data-act="failTask"]') && !document.querySelector('details.trouble [data-act="failTask"]')), '「案件失敗：打掃未完成」在收工卡，不在「案件遇到問題？」');
+  /* 第二十七版：「打掃未完成：案件失敗」從「案件遇到問題？」移到收工卡，按了要寫原因 */
+  ok(await js(() => !!document.querySelector('.card.next [data-act="failTask"]') && !document.querySelector('details.trouble [data-act="failTask"]')), '「打掃未完成：案件失敗」在收工卡，不在「案件遇到問題？」');
   await p.click('.card.next [data-act="failTask"]'); await W();
   ok((await js(() => document.querySelector('.sheet').innerText)).includes('也可以把你加入黑名單'), '視窗說明後果');
   await p.click('form[data-form="fail"] button[type="submit"]'); await W();
@@ -117,7 +117,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   const t4 = await task('t4'); ok(t4.status === 'done' && t4.defaulted, '滿 7 天沒付款也沒回報打掃未完成 → 標上賴帳');
   ok((await notes('u2')).some(x => x === '本體 7 天內沒有付款，已被標上「賴帳」，本體之後付款會通知你'), '替身收到通知');
 
-  // H. 替身：結束案件：沒收到款項（第二十一版：本體按「我已付款」3 天後才可以；t8：林柏翰是替身，只有 LINE Pay）
+  // H. 替身：沒收到款項：結束案件（第二十一版：本體按「我已付款」3 天後才可以；t8：林柏翰是替身，只有 LINE Pay）
   await fresh('u1'); await go('#task-t8'); await payNow();  /* 第二十二版：按「確認打掃完成：去付款」，在下方彈窗付款 */
   await act('pick', { id: 'u3' }); await go('#task-t8');
   await p.click('details.trouble summary'); await W();

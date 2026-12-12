@@ -2,7 +2,7 @@ const { chromium } = require('playwright');
 const path = require('path');
 const B = 'file://' + path.resolve(__dirname, '..', 'index.html');
 let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++; };
-// 第十七版（2026-11）：退出不通知其他出價者、標記說明、自動算打掃完成對本體不提、打掃完成後也能「案件失敗：打掃未完成」、驗收卡
+// 第十七版（2026-11）：退出不通知其他出價者、標記說明、自動算打掃完成對本體不提、打掃完成後也能「打掃未完成：案件失敗」、驗收卡
 (async () => {
   const b = await chromium.launch();
   const p = await (await b.newContext({ viewport: { width: 390, height: 844 } })).newPage();
@@ -33,11 +33,11 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   ok((await txt('.sheet h2')) === '付款給替身' && (await txt('.sheet button[type="submit"]')) === '我已付款', '7 按了直接從下面滑出付款視窗（第二十二版，不再另外問「確認打掃完成？」）');
   await act('close');
 
-  // 4、5. 替身按了打掃完成後也能「案件失敗：打掃未完成」（t4 的替身是陳怡君）
+  // 4、5. 替身按了打掃完成後也能「打掃未完成：案件失敗」（t4 的替身是陳怡君）
   await act('pick', { id: 'u2' }); await go('#task-t4');
-  ok((await txt('.card.next [data-act="failTask"]')) === '案件失敗：打掃未完成', '4、5 待驗收時替身仍有「案件失敗：打掃未完成」（第二十七版在等待本體驗收卡）');
+  ok((await txt('.card.next [data-act="failTask"]')) === '打掃未完成：案件失敗', '4、5 待驗收時替身仍有「打掃未完成：案件失敗」（第二十七版在等待本體驗收卡）');
   await p.click('.card.next [data-act="failTask"]'); await W();
-  ok((await txt('.sheet h2')) === '案件失敗：打掃未完成', '5 視窗標題（第二十七版改成寫原因的視窗）');
+  ok((await txt('.sheet h2')) === '打掃未完成：案件失敗', '5 視窗標題（第二十七版改成寫原因的視窗）');
   await p.fill('#nd-text', '浴室來不及洗'); await p.click('form[data-form="fail"] button[type="submit"]'); await W();
   ok((await st()).tasks.find(t => t.id === 't4').cancelKind === 'fail', '4 待驗收時也能結束案件');
   ok((await notes('u1')).includes('陳怡君表示打掃未完成，案件已取消，請到案件裡查看原因'), '5 本體收到「表示打掃未完成」');
@@ -54,7 +54,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   ok(!(await txt('main')).includes('自動算打掃完成'), '3 本體的驗收卡不提自動');
   await act('pick', { id: 'u4' }); await go('#mine'); await go('#task-t6');
   ok((await txt('.card.next')).includes('你沒有按打掃完成，已自動算打掃完成。'), '3 替身的卡片有說明');
-  // 本體選「案件失敗：打掃未完成」的按鈕名稱
+  // 本體選「打掃未完成：案件失敗」的按鈕名稱
   await act('pick', { id: 'u2' }); await go('#mine'); await go('#task-t6'); await js(() => { const d = document.querySelector('details.trouble'); if (d) d.open = true; });
   ok((await txt('.card.next [data-act="openNotDone"]')) === '打掃未完成：拒絕付款', '5 本體的「打掃未完成：拒絕付款」在驗收卡裡（第二十版；第二十二版改名）');
   await p.click('.card.next [data-act="openNotDone"]'); await W();

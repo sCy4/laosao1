@@ -69,7 +69,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
 
   // 介面 2：待辦寫出期限
   const bars = await js(() => Object.fromEntries(Array.from(document.querySelectorAll('.tc-bar.todo')).map(x => [x.closest('.card.task').querySelector('[data-act="open"]').dataset.id, (() => { const g = x.querySelector('.grow').cloneNode(true); g.querySelectorAll('.vh').forEach(v => v.remove()); return g.textContent.trim(); })()])));
-  ok(/^2 人出價，請選替身（距開工 \d+ (分鐘|小時|天)）$/.test(bars.t1 || '') && /^請驗收並付款（還剩 \d+ (小時|天)）$/.test(bars.t4 || '') && /^請驗收並付款（還剩 \d+ (小時|天)）$/.test(bars.t8 || '') && /^本體選了你，請確認（還剩 \d+ (小時|天)）$/.test(bars.t11 || ''), '介面 2：待辦寫期限 ' + JSON.stringify(bars));
+  ok(/^2 人出價，請選替身（距開工 \d+ (分鐘|小時|天)）$/.test(bars.t1 || '') && /^請驗收並付款（還剩 \d+ (小時|天)）$/.test(bars.t4 || '') && /^請驗收並付款（還剩 \d+ (小時|天)）$/.test(bars.t8 || '') && /^本體選了你！請確認（還剩 \d+ (小時|天)）$/.test(bars.t11 || ''), '介面 2：待辦寫期限 ' + JSON.stringify(bars));
   await ff(1440); await go('#mine');
   ok(await js(() => { const g = document.querySelector('[data-act="open"][data-id="t8"]').closest('.card.task').querySelector('.tc-bar .grow').cloneNode(true); g.querySelectorAll('.vh').forEach(v => v.remove()); return /^請驗收並付款（還剩 \d+ (小時|天)）$/.test(g.textContent.trim()); }), '介面 2：驗收與付款寫離標上賴帳還剩多久（第二十二版：確認打掃完成和付款合成一步，不再有「請付款」這一句）');
 

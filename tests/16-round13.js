@@ -36,7 +36,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   // 2. 替身沒有收款方式：本體不能按「我已付款」（t8：王小明是本體、林柏翰是替身，只有 LINE Pay）
   await fresh('u3'); await go('#bank'); await act('payToggle', { v: 'linepay' });
   await p.click('[data-act="removeLinePay"]'); await W();
-  ok(await js(() => document.querySelector('.sheet').innerText.includes('等本體付款的案件，本體也沒辦法付款。')), '2 移除最後一種收款方式時提醒本體會沒辦法付款');
+  ok(await js(() => document.querySelector('.sheet').innerText.includes('等待本體付款的案件，本體也沒辦法付款。')), '2 移除最後一種收款方式時提醒本體會沒辦法付款');
   await p.click('.sheet [data-act="ok"]'); await W();
   await go('#task-t8');
   ok(await js(() => { const c = document.querySelector('.card.next'); return c.querySelector('h2').textContent === '設定收款方式' && !!c.querySelector('[data-act="setupPay"]'); }), '2 替身看到「設定收款方式」');

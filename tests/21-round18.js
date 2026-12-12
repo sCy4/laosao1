@@ -41,7 +41,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
     const pc = await txt('.sheet');
     ok(!/只付款到這裡|用 LINE Pay 掃描|已經超過 24 小時/.test(pc), w + 'px 4 拿掉多餘的句子');
     await js(() => { const r = document.querySelector('.sheet input[name=method]'); if (r) r.checked = true; }); await p.click('.sheet form[data-form="pay"] button[type="submit"]'); await W();
-    ok((await txt('.card.next h2')) === '待替身確認收款', w + 'px 4 卡片標題「待替身確認收款」');
+    ok((await txt('.card.next h2')) === '等待替身確認收款', w + 'px 4 卡片標題「等待替身確認收款」（第三十二版統一成「等待」）');
     ok(await js(() => Array.from(document.querySelectorAll('.card.next ol.steps.pay li')).map(l => l.textContent).join('/') === '你付款/替身確認收款'), w + 'px 4 付款進度條：你付款／替身確認收款');
     ok(await js(() => { const l = document.querySelectorAll('.card.next ol.steps.pay li'); return l[0].classList.contains('past') && l[1].classList.contains('cur'); }), w + 'px 4 付款後第一格打勾、第二格是目前');
     // 5. 留言板

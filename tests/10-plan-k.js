@@ -86,7 +86,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
     // 使用者要求：出過價的案件，「已出價 NT$…」寫在卡片底部的橫條，不再標在標價上面
     await act('pick', { id: 'u3' }); await go('#browse');
     ok(await js(() => { const c = document.querySelector('[data-act="open"][data-id="t1"]').closest('.card.task'), bar = c.querySelector('.tc-bar');
-      return !!bar && /^已出價 NT\$ \d+，等本體選人$/.test(bar.textContent) && !c.querySelector('.s-bid'); }), w + 'px 出過價的案件：底部橫條寫「已出價 NT$…，等本體選人」');
+      return !!bar && /^已出價 NT\$ \d+，等待本體選人$/.test(bar.textContent) && !c.querySelector('.s-bid'); }), w + 'px 出過價的案件：底部橫條寫「已出價 NT$…，等待本體選人」（第三十二版「等」統一成「等待」）');
     // 使用者要求：篩選可以只看某幾個星期幾開工的案件；套用後搜尋框下面出現可以移除的小標籤
     await act('openFilter'); await W(200);
     const dayOf = await js(() => { const s = JSON.parse(localStorage.getItem('swaptime-proto-v1')), t = s.tasks.find(x => x.id === 't1'); return new Date(t.start).getDay(); });

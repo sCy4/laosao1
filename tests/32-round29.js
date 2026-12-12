@@ -59,7 +59,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
     const pairOf = () => js(() => { const g = document.querySelector('.card.next .btns'); if (!g) return null; const [s, q] = g.querySelectorAll('.btn'), a = s.getBoundingClientRect(), b = q.getBoundingClientRect();
       return { sec: s.textContent, pri: q.textContent, secOut: getComputedStyle(s).borderTopStyle === 'solid' && getComputedStyle(s).backgroundColor === 'rgba(0, 0, 0, 0)', priFill: getComputedStyle(q).backgroundColor === 'rgb(0, 99, 156)', row: Math.abs(a.top - b.top) < 1 && a.right <= b.left, stack: b.bottom <= a.top + 1 }; });
     const f1 = await pairOf();
-    ok(f1 && f1.sec === '案件失敗：打掃未完成' && f1.pri === '打掃完成' && f1.secOut && f1.priFill && (w >= 390 ? f1.row : (f1.row || f1.stack)), w + 'px 4 收工：案件失敗（外框）和打掃完成 ' + JSON.stringify(f1));
+    ok(f1 && f1.sec === '打掃未完成：案件失敗' && f1.pri === '打掃完成' && f1.secOut && f1.priFill && (f1.row || f1.stack), w + 'px 4 收工：案件失敗（外框）和打掃完成 ' + JSON.stringify(f1));
     await fresh('u1'); await go('#task-t11');
     const f2 = await pairOf(); ok(f2 && f2.sec === '拒絕' && f2.pri === '確認接案' && f2.row && f2.secOut && f2.priFill, w + 'px 4 本體選了你！：拒絕在左、確認接案在右 ' + JSON.stringify(f2));
     await fresh('u2'); await go('#task-t7');

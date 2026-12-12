@@ -22,7 +22,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
 
   // 1. 「案件遇到問題？」：替身開工後馬上可以結束（t6：張書瑋，已開工）
   await fresh('u4'); await go('#task-t6');
-  ok(await js(() => !!document.querySelector('.card.next [data-act="failTask"]') && !document.querySelector('details.trouble [data-act="failTask"]')), '替身開工後：收工卡有「案件失敗：打掃未完成」（第二十七版從「案件遇到問題？」移過來）');
+  ok(await js(() => !!document.querySelector('.card.next [data-act="failTask"]') && !document.querySelector('details.trouble [data-act="failTask"]')), '替身開工後：收工卡有「打掃未完成：案件失敗」（第二十七版從「案件遇到問題？」移過來）');
   // 本體開工後就看得到，但只有說明（t6：陳怡君）
   await fresh('u2'); await go('#task-t6');
   ok(!(await js(() => !!document.querySelector('details.trouble'))) && (await js(() => document.querySelector('.exit').innerText)).includes('已經開工，不能取消了') && !(await js(() => !!document.querySelector('[data-act="openNotDone"]'))), '本體開工後只寫「已經開工，不能取消了」，沒有「案件遇到問題？」（第二十版：打掃未完成移到驗收卡）');

@@ -2,7 +2,7 @@ const { chromium } = require('playwright');
 const path = require('path');
 const B = 'file://' + path.resolve(__dirname, '..', 'index.html');
 let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++; };
-// 第二十七版（2026-12）：卡片的提示字放進卡片裡；本體選了你！／確認接案？；等待開工不寫時間；替身的「案件失敗：打掃未完成」在收工、等待本體驗收卡，按了要寫原因
+// 第二十七版（2026-12）：卡片的提示字放進卡片裡；本體選了你！／確認接案？；等待開工不寫時間；替身的「打掃未完成：案件失敗」在收工、等待本體驗收卡，按了要寫原因
 (async () => {
   const b = await chromium.launch();
   const p = await (await b.newContext({ viewport: { width: 390, height: 844 } })).newPage();
@@ -29,11 +29,11 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
     // 3. 等待開工只有標題
     await go('#task-t3');
     ok(await js(() => { const c = document.querySelector('.card.next'); return c.querySelector('h2').textContent === '等待開工' && c.innerText.replace(/\s+/g, ' ').trim() === '等待開工 別忘了出現。' && !/\d\d:\d\d|開工時間/.test(c.innerText); }), w + 'px 3 等待開工卡不寫開工時間（第三十一版多了提示字「別忘了出現。」）');
-    // 4. 收工卡的「案件失敗：打掃未完成」，要寫原因
+    // 4. 收工卡的「打掃未完成：案件失敗」，要寫原因
     await fresh('u4'); await go('#task-t6');
-    ok(await js(() => { const b = document.querySelector('.card.next [data-act="failTask"]'), d = document.querySelector('.card.next [data-act="requestPay"]'); return !!b && b.classList.contains('ghost') && !!b.closest('.btns') && b.closest('.btns') === d.closest('.btns') && !document.querySelector('details.trouble'); }), w + 'px 4 收工卡有「案件失敗：打掃未完成」（第二十九版：外框、和打掃完成放一組），「案件遇到問題？」不再有');
+    ok(await js(() => { const b = document.querySelector('.card.next [data-act="failTask"]'), d = document.querySelector('.card.next [data-act="requestPay"]'); return !!b && b.classList.contains('ghost') && !!b.closest('.btns') && b.closest('.btns') === d.closest('.btns') && !document.querySelector('details.trouble'); }), w + 'px 4 收工卡有「打掃未完成：案件失敗」（第二十九版：外框、和打掃完成放一組），「案件遇到問題？」不再有');
     await p.click('.card.next [data-act="failTask"]'); await W();
-    ok((await txt('.sheet h2')) === '案件失敗：打掃未完成' && await js(() => !!document.querySelector('.sheet #nd-text')), w + 'px 4 按了滑出寫原因的視窗');
+    ok((await txt('.sheet h2')) === '打掃未完成：案件失敗' && await js(() => !!document.querySelector('.sheet #nd-text')), w + 'px 4 按了滑出寫原因的視窗');
     await p.screenshot({ path: path.resolve(__dirname, 'out', 'r27-fail-' + w + '.png') });
     await p.click('form[data-form="fail"] button[type="submit"]'); await W();
     ok((await st()).tasks.find(t => t.id === 't6').status === 'assigned', w + 'px 4 沒寫原因不能結束');

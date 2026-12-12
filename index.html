@@ -621,7 +621,7 @@ main>h1.vh+p.small::before{--ic:var(--ic-checkCircle);color:var(--md-primary)}
 .tc-d>*{font:inherit;color:inherit}
 .tc-time{flex:none}
 .tc-date .tc-time{font-weight:400}  /* 日期和時間都是一般字體（使用者覺得粗體太重） */
-.tc-row{display:flex;align-items:center;gap:12px;padding:0}
+.tc-row{display:flex;align-items:flex-end;gap:12px;padding:0}  /* 第三十二版：價格一律在右下角（多了標記那一行也一樣） */
 .tc-main{flex-direction:row;flex-wrap:wrap;align-items:center;gap:0 8px}
 .tc-main>.tc-place{flex:0 1 auto;min-width:0}
 .tc-main>.tc-g{order:1}
@@ -806,9 +806,11 @@ form[data-form="post"] .two+p.small{margin-top:-12px}
 .card.next .btn.ghost.block:disabled{background:transparent;border-color:rgba(24,28,32,.12)}
 .btn.quiet{background:transparent;border:1px solid var(--md-outline);color:var(--md-primary);padding:9px 23px;text-decoration:none}  /* 第二十九版：不鼓勵按的按鈕也有外框，和其他次要按鈕一致 */
 .btns{display:flex;flex-wrap:wrap-reverse;justify-content:flex-end;gap:8px}  /* 第二十九版：次要在左、主要在右；放不下就換行，wrap-reverse 讓主要按鈕排在上面 */
-.btns>.btn,.btns>.btn.block,.card.next .btns>.btn.block+.btn.block{flex:1 1 auto;width:auto;margin:0;white-space:nowrap}
+.btns>.btn,.btns>.btn.block,.card.next .btns>.btn.block+.btn.block{flex:1 1 0;min-width:0;width:auto;margin:0;white-space:nowrap}  /* 第三十二版：同一排時兩顆一樣寬 */
+.btns.stack{flex-direction:column-reverse}  /* 有一顆的字放不下一半寬度時改成上下兩排，主要按鈕在上（fitBtns()） */
 .card.next .btns>.btn.ghost.block{padding:9px 16px}
 .btns>.btn{padding-left:16px;padding-right:16px}
+.btns>.btn.ghost,.card.next .btns>.btn.ghost.block{padding-left:15px;padding-right:15px}  /* 外框 1px＋15px＝實心的 16px，兩顆才會一樣寬 */
 .exit .trouble .btn.ghost{align-self:center}
 .offer .btn.sm{background:var(--md-secondary-container);color:var(--md-on-secondary-container);box-shadow:none}  /* 「選這位」是淺色底按鈕（tonal）：一屏只留一個實心按鈕 */
 .offer-row{align-items:flex-start}
@@ -1181,13 +1183,13 @@ const CHECK_REMIND_AFTER=2*D;       /* 打掃完成多久後提醒本體驗收�
 const DEFAULT_AFTER=7*D;            /* 第二十一版：打掃完成多久後，本體還沒付款也沒回報打掃未完成，就標上「賴帳」（取代原本 3 天自動驗收） */
 const DEFAULT_WARN=D;               /* 標上「賴帳」前多久再提醒一次 */
 const PAY_REMIND_AFTER=D;           /* 本體按「我已付款」多久後，替身還沒確認收款就提醒雙方 */
-const UNPAID_AFTER=3*D;             /* 本體按「我已付款」多久後，替身可以「結束案件：沒收到款項」（第二十一版，原本驗收 7 天） */
+const UNPAID_AFTER=3*D;             /* 本體按「我已付款」多久後，替身可以「沒收到款項：結束案件」（第二十一版，原本驗收 7 天） */
 const PHOTO_KEEP=7*D;               /* 案件完成或取消多久後，照片自動刪除 */
 const BUILDINGS=['第一宿舍','第二宿舍','第三宿舍','第四宿舍','研究生宿舍'];
 const GENDERS=['不限','限男生','限女生'];
 const BANKS={'004':'臺灣銀行','013':'國泰世華','700':'中華郵政','808':'玉山銀行','812':'台新銀行','822':'中國信託'};
 /* 狀態名稱：全站只用這一套（用詞表見 CLAUDE.md） */
-const ST={open:{label:'召喚替身',cls:'s-open'},pending:{label:'待替身確認',cls:'s-wait'},assigned:{label:'待開工',cls:'s-assigned'},done:{label:'待驗收',cls:'s-wait'},confirmed:{label:'待付款',cls:'s-wait'},paid:{label:'待確認收款',cls:'s-wait'},closed:{label:'已完成',cls:'s-good'},cancelled:{label:'已取消',cls:'s-off'}};
+const ST={open:{label:'召喚替身',cls:'s-open'},pending:{label:'等待替身確認',cls:'s-wait'},assigned:{label:'等待開工',cls:'s-assigned'},done:{label:'等待驗收',cls:'s-wait'},confirmed:{label:'等待付款',cls:'s-wait'},paid:{label:'等待確認收款',cls:'s-wait'},closed:{label:'已完成',cls:'s-good'},cancelled:{label:'已取消',cls:'s-off'}};
 const STEPS=['召喚替身','進行中','驗收與付款','完成'];  /* 第二十一版：驗收和付款合併成一步 */
 const SORTS=[['created','desc','刊登時間：新到舊'],['created','asc','刊登時間：舊到新'],['price','desc','標價：高到低'],['price','asc','標價：低到高'],['start','asc','開工時間：近到遠'],['start','desc','開工時間：遠到近']];
 const IDX={open:0,pending:0,assigned:1,done:2,confirmed:2,paid:2,closed:3};
@@ -1315,7 +1317,7 @@ function span(ms){const a=Math.abs(ms),m=Math.round(a/M);if(m<60)return Math.max
 function when(t){const n=now();return n<t.start?'距開工 '+span(t.start-n):n<t.end?'已開工 '+span(n-t.start):'已結束';}
 /* 「待開工」開工後改叫「打掃中」 */
 function endWord(t){return t.status==='cancelled'?'取消':'完成';}
-function stLabel(t){return t.status==='assigned'&&now()>=t.start?'打掃中':ST[t.status].label;}
+function stLabel(t){return t.status==='assigned'&&now()>=t.start?'打掃中…':ST[t.status].label;}
 function deptLine(x){return x.cls||'';}
 function canCancel(t){return now()<t.start;}
 function role(t,id){if(!id)return 'viewer';return t.poster===id?'poster':t.assignee===id?'worker':'viewer';}
@@ -1351,22 +1353,22 @@ function todo(t,id){
 function barText(t,id){
   const r=role(t,id),s=t.status,mine=offerOf(t,id),left=()=>'（還剩 '+span(t.start-now())+'）';  /* 確認期限就是開工時間 */
   if(s==='open'&&r==='poster')return t.offers.length?t.offers.length+' 人出價，請選替身（距開工 '+span(t.start-now())+'）':'還沒有人出價';
-  if(s==='open'&&mine)return '已出價 NT$ '+money(mine.price)+'，等本體選人';
+  if(s==='open'&&mine)return '已出價 NT$ '+money(mine.price)+'，等待本體選人';
   if(s==='pending'&&r==='poster'&&jobsFull(t.assignee))return '替身已接滿 '+MAX_JOBS+' 件，可以重新選擇替身';
-  if(s==='pending'&&r==='poster')return '等'+u(t.assignee).name+'確認（距開工 '+span(t.start-now())+'）';  /* 本體這邊寫距開工多久，不寫「還剩」，以免誤會成本體要做決定的期限 */
-  if(s==='pending'&&r==='worker')return '本體選了你，請確認'+left();
+  if(s==='pending'&&r==='poster')return '等待替身確認（距開工 '+span(t.start-now())+'）';  /* 第三十二版：和卡片標題一樣 */  /* 本體這邊寫距開工多久，不寫「還剩」，以免誤會成本體要做決定的期限 */
+  if(s==='pending'&&r==='worker')return '本體選了你！請確認'+left();
   if(s==='pending'&&mine)return '本體已選其他人';
   if(s==='assigned'&&r!=='viewer'){
-    if(now()<t.start)return when(t);
+    if(now()<t.start)return '等待開工（'+when(t)+'）';
     if(r==='worker')return '打掃完成後請按「打掃完成」';
-    return now()<t.end?'打掃中':'等待替身交代結果';  /* 第三十一版：和詳情頁的卡片標題一樣 */
+    return now()<t.end?'打掃中…':'等待替身交代結果';  /* 第三十一版：和詳情頁的卡片標題一樣 */
   }
   if(s==='cancelled'){const k=endShort(t,r);return '已取消'+(k?'・'+k:'');}
   if(r!=='viewer'){
     if(payStage(t)&&t.defaulted)return r==='poster'?'請付款 NT$ '+money(t.price)+'（你已被標上賴帳）':'本體賴帳，還沒付款';
-    if(payStage(t)&&!hasPay(u(t.assignee)))return r==='poster'?'等替身設定收款方式':'請設定收款方式，本體才能付款';
-    if(payStage(t))return r==='poster'?'請驗收並付款（還剩 '+span(defaultAt(t)-now())+'）':'等本體驗收並付款';
-    if(s==='paid')return r==='poster'?'等替身確認收款':'本體已付款，請確認收款';
+    if(payStage(t)&&!hasPay(u(t.assignee)))return r==='poster'?'等待替身設定收款方式':'請設定收款方式，本體才能付款';
+    if(payStage(t))return r==='poster'?'請驗收並付款（還剩 '+span(defaultAt(t)-now())+'）':'等待本體驗收';
+    if(s==='paid')return r==='poster'?'等待替身確認收款':'本體已付款，請確認收款';
   }
   return stLabel(t);
 }
@@ -1403,7 +1405,7 @@ function reselectAt(t){return t.pendingAt+RESELECT_WAIT;}    /* 本體可以重�
 function autoDoneAt(t){return t.end+AUTO_DONE_AFTER;}         /* 自動算打掃完成 */
 function defaultAt(t){return Math.max(t.requestedAt||0,t.payReadyAt||0)+DEFAULT_AFTER;}  /* 標上「賴帳」的時間（替身後來才設定收款方式的話，從設定好算起） */
 function payRemindAt(t){return t.paidAt+PAY_REMIND_AFTER;}    /* 提醒替身確認收款 */
-function unpaidAt(t){return t.paidAt+UNPAID_AFTER;}           /* 替身可以結束案件：沒收到款項 */
+function unpaidAt(t){return t.paidAt+UNPAID_AFTER;}           /* 替身可以沒收到款項：結束案件 */
 /* 「賴帳」：所有人都看得到的標記（和自己做的標記是不同層級，可以同時存在，賴帳優先顯示）。
    本體有案件被標上賴帳、而且還沒完成（替身確認收款）就算；替身自己表示打掃未完成的不算 */
 function debtor(uid){return !!uid&&S.tasks.some(t=>t.poster===uid&&t.defaulted&&t.status!=='closed'&&!(t.status==='cancelled'&&t.cancelKind==='fail'));}
@@ -1412,7 +1414,7 @@ const NOPOST='你目前被標上「賴帳」，不能發案，接案不受影響
 function debtChip(uid){return debtor(uid)?'<span class="debtchip" title="有案件超過 7 天沒有付款">賴帳</span>':'';}
 function payStage(t){return t.status==='done'||t.status==='confirmed';}  /* 驗收與付款（還沒按我已付款） */
 function endedAt(t){return t.status==='closed'?t.closedAt:t.status==='cancelled'?t.cancelAt:0;}  /* 完成或取消的時間（還沒結束是 0） */
-function canFail(t){return (t.status==='assigned'&&now()>=t.start)||(t.status==='done'&&!t.defaulted);}  /* 替身的「案件失敗：打掃未完成」：開工後到本體付款前 */
+function canFail(t){return (t.status==='assigned'&&now()>=t.start)||(t.status==='done'&&!t.defaulted);}  /* 替身的「打掃未完成：案件失敗」：開工後到本體付款前 */
 function canEndNotDone(t){return payStage(t)&&!t.defaulted&&now()>=autoDoneAt(t);}  /* 第二十二版：替身很早就按了打掃完成，本體也要等開工時間結束 24 小時後才能按「打掃未完成：拒絕付款」 */  /* 本體在「驗收與付款」卡按「打掃未完成」：替身按了打掃完成（或自動算完成）之後、付款前；被標上賴帳後就不行了 */
 function photosGoneAt(t){return endedAt(t)+PHOTO_KEEP;}      /* 照片自動刪除 */
 /* 待辦的截止時間，用來排序「待你處理」 */
@@ -1762,7 +1764,7 @@ function hasPay(x){return !!(x&&(x.bank||x.linepay));}
 function payList(x){return [x.bank?'銀行轉帳 ****'+x.bank.acct.slice(-4):'',x.linepay?'LINE Pay':''].filter(Boolean).join('、');}
 /* 移除最後一種收款方式前的提醒：有等本體付款的案件時，多說一句本體會沒辦法付款 */
 function waitPay(uid){return S.tasks.filter(t=>t.assignee===uid&&payStage(t));}
-function lastPayWarn(){return '移除後沒有任何收款方式，要重新設定才能出價'+(waitPay(S.me).length?'；等本體付款的案件，本體也沒辦法付款。':'。');}
+function lastPayWarn(){return '移除後沒有任何收款方式，要重新設定才能出價'+(waitPay(S.me).length?'；等待本體付款的案件，本體也沒辦法付款。':'。');}
 /* 替身從沒有收款方式變成有：通知等著付款的本體 */
 function payReady(had){if(had)return;S.tasks.filter(t=>t.assignee===S.me&&payStage(t)&&!t.defaulted).forEach(t=>{t.payReadyAt=now();});waitPay(S.me).forEach(t=>notify(t.poster,'替身設定好收款方式了，請付款 NT$ '+money(t.price),t.id));}
 function accHead(k,title,status,on){
@@ -1836,7 +1838,7 @@ function meView(){
   row('tagsPage','標記過的人',cnt(Object.keys(S.tags[S.me]||{}).length)+' 人')+
   '<details class="card rules"><summary><h2>使用規則</h2></summary><ul class="small" style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px">'+
   '<li>本體：發案、請人打掃的人。替身：接案、去打掃的人。</li>'+
-  '<li>每個人同時進行的案件（待開工或打掃中）最多 '+MAX_JOBS+' 件，讓很多人各接一些。</li>'+
+  '<li>每個人同時進行的案件（等待開工或打掃中）最多 '+MAX_JOBS+' 件，讓很多人各接一些。</li>'+
   '<li>開工前，本體和替身都可以取消。</li><li>本體選了替身之後，替身要在開工前確認接案，開工時還沒確認，案件會自動取消。本體選擇 1 小時後，可以重新選擇替身。</li><li>開工時間結束 24 小時後，替身還沒按「打掃完成」，會自動算打掃完成。</li><li>替身打掃完成後，本體要在 7 天內付款或回報打掃未完成，不然會被標上「賴帳」：還沒開工的案件都會自動取消，而且不能再發案（接案不受影響）；付款並由替身確認收款後就會拿掉。</li><li>本體認為打掃未完成時，要等開工時間結束 24 小時後，才能選「打掃未完成：拒絕付款」，並寫下原因、附上照片。</li>'+
   '<li>付款要雙方都確認：本體按「我已付款」，替身按「我已收款」。</li><li>打掃證明和留言板的照片只有雙方看得到，案件完成或取消 7 天後自動刪除。</li>'+
   '<li>平台不經手款項，本體驗收後直接付款給替身。</li>'+
@@ -1947,13 +1949,13 @@ function tagChip(g){
 }
 /* 標記按鈕（第二十九版全站同一個）：一律在右上角、同樣大小；沒標記時是外框「標記」，標記後是實心書籤＋標記內容（太長用「…」）。
    按了跳出浮動選單（不再在原位往下展開），選單第一行寫完整的標記內容，看得到全部的字 */
-function tagLine(uid,who){
+function tagLine(uid,who,view){  /* view：只能看（第三十二版：還看不到本體個人資料時，標記只能點開看，不能更改） */
   const g=tagOf(uid),open=ui.tagMenu===uid;
   const note='只有你能看到標記，他出現時會顯示。';  /* 第三十一版使用者的原句（第十七版起這裡保留「他」：被標記的人之後可能是替身也可能是本體） */
   return '<span class="tagline"><span class="tagwrap">'+
-    '<button class="taglink'+(g?' tagged tg-'+g.type:'')+'" data-act="tagMenu" data-uid="'+uid+'" aria-haspopup="menu" aria-expanded="'+open+'" aria-label="'+(g?'更改標記，目前是「'+esc(tagText(g))+'」':'標記這位'+(who||''))+'">'+
+    '<button class="taglink'+(g?' tagged tg-'+g.type:'')+'" data-act="tagMenu" data-uid="'+uid+'" aria-haspopup="menu" aria-expanded="'+open+'" aria-label="'+(g?(view?'你的標記：':'更改標記，目前是')+'「'+esc(tagText(g))+'」':'標記這位'+(who||''))+'">'+
       IC.bookmark+'<span class="tg-lbl">'+(g?'<span class="vh">你的標記：</span>'+esc(tagText(g)):'標記')+'</span></button>'+
-    (open?tagMenuHTML(uid,g,note):'')+'</span></span>';
+    (open?(view?'<div class="tagmenu" role="dialog" aria-label="你的標記">'+(g?'<p class="tm-full tg-'+g.type+'">'+IC.bookmark+'<span>'+esc(tagText(g))+'</span></p>':'')+'<p class="tm-note small muted">'+note+'</p></div>':tagMenuHTML(uid,g,note)):'')+'</span></span>';
 }
 function tagMenuHTML(uid,g,note){
   return '<div class="tagmenu" role="menu">'+(g?'<p class="tm-full tg-'+g.type+'">'+IC.bookmark+'<span>'+esc(tagText(g))+'</span></p>':'')+
@@ -2033,7 +2035,7 @@ function placeBid(t,price,noteText){
 /* 一個人同時進行的案件（當替身、待開工或打掃中）最多 MAX_JOBS 件，讓很多人各接一些 */
 function activeJobs(uid){return S.tasks.filter(t=>t.assignee===uid&&t.status==='assigned').length;}
 function jobsFull(uid){return activeJobs(uid)>=MAX_JOBS;}
-function fullNote(then){return '你同時進行的案件已經有 '+MAX_JOBS+' 件（待開工或打掃中），打掃完成一件後才能'+then+'。';}
+function fullNote(then){return '你同時進行的案件已經有 '+MAX_JOBS+' 件（等待開工或打掃中），打掃完成一件後才能'+then+'。';}
 function hhmm(ts){const d=new Date(ts);return pad(d.getHours())+':'+pad(d.getMinutes());}
 function summaryCard(t){
   const live=t.status==='open'||t.status==='pending'||t.status==='assigned';
@@ -2064,6 +2066,9 @@ function payBanner(t,r){
   return '<ol class="steps pay" aria-label="付款進度"><li class="'+(paid?'past':'cur')+'"><span class="dot"></span><span>'+a+'</span></li><li class="'+(paid?'cur':'')+'"><span class="dot"></span><span>'+b+'</span></li></ol>';
 }
 /* 「你的下一步」：一張卡、一個主要按鈕。輪到你做事時，卡片外框會變成主色。 */
+/* 兩顆按鈕一樣寬；有一顆的字放不下時改成上下兩排（第三十二版） */
+function fitBtns(){document.querySelectorAll('.btns').forEach(g=>{g.classList.remove('stack');if(Array.from(g.children).some(b=>b.scrollWidth>b.clientWidth+1))g.classList.add('stack');});}
+addEventListener('resize',()=>fitBtns());
 /* 第二十九版：兩個按鈕放同一排，次要按鈕（外框）在左、主要按鈕（實心）在右；放不下時主要按鈕在上、次要在下 */
 function pair(sec,pri){return sec?'<div class="btns">'+sec+pri+'</div>':pri;}
 function nextStep(t,r){
@@ -2100,17 +2105,17 @@ function nextStep(t,r){
     }
     const mine=m?offerOf(t,m.id):null;
     return card('',(mine?'<div class="row between pc-row"><span class="muted">你的出價</span><span class="price">'+ntd(mine.price)+'</span></div>':'')+
-      '<p class="small muted center">本體已選其他人，正在等對方確認接案。對方拒絕或本體重新選擇替身的話，案件會重新召喚替身。</p>'+
+      '<p class="small muted center">本體已選其他人，正在等待對方確認接案。對方拒絕或本體重新選擇替身的話，案件會重新召喚替身。</p>'+
       (mine?'<button class="btn ghost block" data-act="withdrawPending" data-id="'+t.id+'">撤回出價</button>':''),false);  /* 沒被選上的替身，不想等也可以撤回 */
   }
   if(t.status==='assigned'){
     const begun=now()>=t.start,over=now()>=t.end,autoAt=fmtTime(autoDoneAt(t));
     if(r==='worker'&&!begun)return card('等待開工','',false,'別忘了出現。');  /* 第三十一版：卡片最下面的提示字（使用者的原句是「別忘了出現」） */  /* 第二十六版；第二十七版不寫開工時間（摘要卡已經有） */
     if(r==='worker')return card('收工','<p class="np-lead">打掃完成了嗎？</p>'+photoBlock(t,true)+
-      pair('<button class="btn ghost block" data-act="failTask" data-id="'+t.id+'">案件失敗：打掃未完成</button>','<button class="btn block" data-act="requestPay" data-id="'+t.id+'">打掃完成</button>')+
-      (over?'<p class="small muted">將在 '+span(autoDoneAt(t)-now())+'後默認為打掃完成。</p>':''),true);  /* 第二十七版：「案件失敗：打掃未完成」從「案件遇到問題？」移到這裡 */
+      pair('<button class="btn ghost block" data-act="failTask" data-id="'+t.id+'">打掃未完成：案件失敗</button>','<button class="btn block" data-act="requestPay" data-id="'+t.id+'">打掃完成</button>')+
+      (over?'<p class="small muted">將在 '+span(autoDoneAt(t)-now())+'後默認為打掃完成。</p>':''),true);  /* 第二十七版：「打掃未完成：案件失敗」從「案件遇到問題？」移到這裡 */
     /* 第三十版：打掃中「打掃中…／完成後將通知你。」；過了結束時間「等待替身交代結果／打掃已結束。」 */
-    if(r==='poster')return card(over?'等待替身交代結果':begun?'打掃中…':'等待開工','<p class="small muted">'+(over?'打掃已結束。':'完成後將通知你。')+'</p>',false);
+    if(r==='poster')return card(over?'等待替身交代結果':begun?'打掃中…':'等待開工',begun?'<p class="small muted">'+(over?'打掃已結束。':'完成後將通知你。')+'</p>':'',false);  /* 第三十二版：等待開工沒什麼要寫的就不寫 */
     return '';
   }
   if(payStage(t)){
@@ -2131,14 +2136,14 @@ function nextStep(t,r){
     if(r==='worker'&&!hasW)return card('設定收款方式','<p class="small">你還沒設定收款方式，設定好之後本體才能付款。</p>'+
       '<button class="btn block" data-act="setupPay" data-id="'+t.id+'">設定收款方式</button>'+photoBlock(t,false),true);
     if(r==='worker')return card('等待本體驗收',(t.defaulted?'<div class="banner bad">本體 7 天內沒有付款，已被標上「賴帳」。本體之後付款會通知你。</div>'
-      :'<p class="small muted">'+(t.autoDone?'你沒有按打掃完成，已自動算打掃完成。':'')+'本體應在 7 天內完成驗收並付款。</p>')+photoBlock(t,false)+(t.defaulted?'':'<button class="btn ghost block" data-act="failTask" data-id="'+t.id+'">案件失敗：打掃未完成</button>'),false);
+      :'<p class="small muted">'+(t.autoDone?'你沒有按打掃完成，已自動算打掃完成。':'')+'本體應在 7 天內完成驗收並付款。</p>')+photoBlock(t,false)+(t.defaulted?'':'<button class="btn ghost block" data-act="failTask" data-id="'+t.id+'">打掃未完成：案件失敗</button>'),false);
     return '';
   }
   if(t.status==='paid'){
     const how=t.payment.last5?'匯款，帳號末五碼 <b class="mono">'+esc(t.payment.last5)+'</b>':'用 '+esc(t.payment.method)+' 付款';
     if(r==='worker')return card('確認收款',payBanner(t,r)+'<p>本體表示已'+how+'。</p>'+
       '<button class="btn block" data-act="received" data-id="'+t.id+'">我已收款</button><p class="small muted">還沒收到的話，先在留言板跟本體確認。</p>'+photoBlock(t,false),true);
-    if(r==='poster')return card('待替身確認收款',payBanner(t,r)+'<p class="small">你已'+how+'。</p>'+photoBlock(t,false),false);
+    if(r==='poster')return card('等待替身確認收款',payBanner(t,r)+'<p class="small">你已'+how+'。</p>'+photoBlock(t,false),false);
     return '';
   }
   if(t.status==='closed'){
@@ -2178,11 +2183,11 @@ function exitArea(t,r){
   }
   /* 開工後（替身收款問題：驗收後）就出現「案件遇到問題？」；還不能結束案件時，只說明什麼時候可以，先引導溝通 */
   let trouble='';
-  /* 第二十版：本體的「打掃未完成」移到驗收卡；第二十七版：替身的「案件失敗：打掃未完成」移到收工、等待本體驗收卡 */
+  /* 第二十版：本體的「打掃未完成」移到驗收卡；第二十七版：替身的「打掃未完成：案件失敗」移到收工、等待本體驗收卡 */
   if(r==='worker'&&s==='paid'&&t.paidAt){
     const at=unpaidAt(t);
-    trouble=n>=at?tip('建議先在留言板跟本體確認。如果一直沒收到款項，可以結束案件。')+q('unpaid','結束案件：沒收到款項')
-      :tip('有疑慮請先在留言板跟本體確認。本體付款 3 天後，也就是 '+fmtTime(at)+' 之後，如果還沒收到款項，才能選擇「結束案件：沒收到款項」。');
+    trouble=n>=at?tip('建議先在留言板跟本體確認。如果一直沒收到款項，可以結束案件。')+q('unpaid','沒收到款項：結束案件')
+      :tip('有疑慮請先在留言板跟本體確認。本體付款 3 天後，也就是 '+fmtTime(at)+' 之後，如果還沒收到款項，才能選擇「沒收到款項：結束案件」。');
   }
   const note=s==='assigned'&&(r==='poster'||r==='worker')?'<p class="small muted">已經開工，不能'+(r==='worker'?'退出':'取消')+'了。有狀況請在留言板說明。</p>':'';
   if(!trouble)return note?'<div class="exit">'+note+'</div>':'';
@@ -2202,7 +2207,7 @@ function detailView(){
   if(early)out.push(summaryCard(t),debt,ns.replace('class="card next','class="card next early'));
   else out.push(ns,summaryCard(t),debt);
   const posterCard=w&&r==='worker'&&t.status!=='pending';  /* 替身確認接案後才有本體資訊卡 */
-  if(S.me&&r!=='poster'&&!posterCard){const g=tagOf(t.poster);if(g)out.push('<div class="tagnote"><span>該案本體是你標記過的人</span>'+tagLine(t.poster,'本體')+'</div>');  /* 第二十三版：白底外框（灰底留給「你的下一步」）；第二十九版：標記和其他地方一樣在右邊，按了看完整內容；第三十一版：出過價、被選中（本體選了你！）的替身也看得到，確認接案後改在本體資訊卡 */}
+  if(S.me&&r!=='poster'&&!posterCard){const g=tagOf(t.poster);if(g)out.push('<div class="tagnote"><span>該案本體是你標記過的人</span>'+tagLine(t.poster,'本體',true)+'</div>');  /* 第二十三版：白底外框（灰底留給「你的下一步」）；第二十九版：標記和其他地方一樣在右邊，按了看完整內容；第三十一版：出過價、被選中（本體選了你！）的替身也看得到，確認接案後改在本體資訊卡 */}
   out.push(commentSection(t,r));
   if(w&&r!=='viewer'&&(t.status!=='pending'||r==='poster'))out.push(r==='poster'?personCard('替身',w,false):personCard('本體',p,false,!!t.defaulted));  /* 本體資訊卡的「賴帳」只在讓本體被標上的那件案件；第二十八版：本體選了替身、等替身確認時就顯示替身資訊卡 */
   out.push(exitArea(t,r));
@@ -2417,7 +2422,7 @@ function modalView(){
   }
   if(md.type==='fail'){
     const t=T(md.id),p=u(t.poster),dr=ui.endDraft||{text:''};
-    inner='<h2>案件失敗：打掃未完成</h2><p class="small">案件會直接取消，本體不用付款。'+esc(p.name)+'會收到通知，看得到你寫的原因，也可以把你加入黑名單。</p>'+
+    inner='<h2>打掃未完成：案件失敗</h2><p class="small">案件會直接取消，本體不用付款。'+esc(p.name)+'會收到通知，看得到你寫的原因，也可以把你加入黑名單。</p>'+
       '<form data-form="fail" data-id="'+t.id+'" class="stack" novalidate><div class="field"><label for="nd-text">原因</label><textarea id="nd-text" name="text" rows="3" maxlength="200">'+esc(dr.text)+'</textarea></div>'+
       '<div class="row end"><button type="button" class="btn ghost" data-act="close">返回</button><button class="btn danger-solid" type="submit">結束案件</button></div></form>';
   }
@@ -2500,6 +2505,7 @@ function render(){
   kMotion();topScrolled();kFields();
   fixNotes();
   document.querySelectorAll('.cmts').forEach(c=>{c.scrollTop=c.scrollHeight;});
+  fitBtns();
   if(ui.tagScroll){ui.tagScroll=false;const m=document.querySelector('.tagmenu');if(m)m.scrollIntoView({block:'nearest'});}  /* 打開標記選單時，捲到整個選單都看得到 */
   if(ui.tagCustom){const i=document.querySelector('.tm-custom input');if(i&&document.activeElement!==i)i.focus();}
   const af=document.querySelector('.sheet [data-autofocus]');if(af&&document.activeElement!==af){try{af.focus({preventScroll:true});}catch(x){}}
@@ -2572,7 +2578,7 @@ const A={
   open(d){go('#task-'+d.id);},
   back(){return goBack(TAB_HASH[ui.tab]||'#browse');},
   seg(d){ui[d.k]=d.v;},
-  acceptPrice(d){const t=T(d.id),err=bidProblem(t,me());if(err)return toast(err);placeBid(t,t.budget,'有人接受你的標價');save();toast('已接受本體標價，等本體選人');},
+  acceptPrice(d){const t=T(d.id),err=bidProblem(t,me());if(err)return toast(err);placeBid(t,t.budget,'有人接受你的標價');save();toast('已接受本體標價，等待本體選人');},
   withdrawPending(d){const t=T(d.id);if(!t||!offerOf(t,S.me)||t.assignee===S.me)return toast('現在不能撤回出價');
     ask('撤回出價？','撤回後，案件重新召喚替身時，本體不會再看到你的出價。','撤回',()=>{t.offers=t.offers.filter(o=>o.user!==S.me);save();toast('已撤回出價');},true);},
   withdrawOffer(d){const t=T(d.id);t.offers=t.offers.filter(o=>o.user!==S.me);ui.modal=null;save();toast('已撤回出價');},
@@ -2623,13 +2629,13 @@ const A={
     else if(ui.fd)ui.fd[g.target]=v;
     ui.dlg=null;},
   /* 以下三種「結束案件」都是不鼓勵使用的流程：只在條件到了才出現，按下去先說明後果 */
-  /* 第二十七版：替身按「案件失敗：打掃未完成」，從下面滑出視窗，要寫原因才能結束案件 */
+  /* 第二十七版：替身按「打掃未完成：案件失敗」，從下面滑出視窗，要寫原因才能結束案件 */
   failTask(d){const t=T(d.id);if(!canFail(t))return toast('現在不能結束案件');ui.endDraft={text:'',photos:[]};ui.modal={type:'fail',id:t.id};},
   openNotDone(d){const t=T(d.id);if(!canEndNotDone(t))return toast(payStage(t)&&!t.defaulted?'開工時間結束 24 小時後才能按「打掃未完成：拒絕付款」':'現在不能結束案件');
     ui.endDraft={text:'',photos:[]};ui.modal={type:'notdone',id:t.id};},
   rmEndPh(d){if(ui.endDraft)ui.endDraft.photos.splice(Number(d.i),1);renderModal();return false;},
   unpaid(d){const t=T(d.id),p=u(t.poster);if(t.status!=='paid'||!t.paidAt||now()<unpaidAt(t))return toast('現在不能結束案件');
-    ask('結束案件：沒收到款項？','建議先在留言板跟本體確認。結束後案件會移到「已取消」，'+p.name+'會收到通知。','結束案件',()=>{
+    ask('沒收到款項：結束案件？','建議先在留言板跟本體確認。結束後案件會移到「已取消」，'+p.name+'會收到通知。','結束案件',()=>{
       t.status='cancelled';t.cancelKind='unpaid';t.cancelAt=now();t.cancelReason='替身表示沒收到款項，結束了案件';
       notify(t.poster,me().name+'結束了案件：沒收到款項',t.id);save();
       const g=tagOf(p.id);
@@ -2659,7 +2665,7 @@ const F={
     if(!raw)return ferr(f.elements.price,'請輸入出價金額');
     if(!priceOk(price))return ferr(f.elements.price,'出價請在 NT$ '+money(PRICE_MIN)+' 到 '+money(PRICE_MAX)+' 之間');
     const isNew=placeBid(t,price,'有人出價 NT$ '+money(price));
-    ui.modal=null;save();toast(isNew?'已送出出價，等本體選人':'已更新出價');
+    ui.modal=null;save();toast(isNew?'已送出出價，等待本體選人':'已更新出價');
   },
   post(f){
     const pf=ui.pf;
@@ -2763,7 +2769,7 @@ const F={
     notify(t.poster,me().name+'表示打掃未完成，案件已取消，請到案件裡查看原因',t.id);
     ui.modal=null;ui.endDraft=null;save();toast('已結束案件');
   },
-  /* 本體選「案件失敗：打掃未完成」（必須寫原因、附至少 1 張照片） */
+  /* 本體選「打掃未完成：案件失敗」（必須寫原因、附至少 1 張照片） */
   notdone(f,d){
     const t=T(d.id),dr=ui.endDraft||{text:'',photos:[]},text=v(f,'text');
     if(!canEndNotDone(t))return toast('現在不能結束案件');

@@ -53,7 +53,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
     const t4 = await task('t4');
     ok(t4.status === 'paid' && t4.payment.last5 === '54321' && t4.confirmedAt && !(await js(() => !!document.querySelector('.sheet'))), w + 'px 1 按「我已付款」：視窗關掉，案件變成待確認收款');
     ok((await notes('u2')).includes('本體確認打掃完成並付款 NT$ 300，收到後請按「我已收款」') && !(await notes('u2')).some(x => x.includes('接下來會付款')), w + 'px 1 替身收到一則「確認打掃完成並付款」（不再另外通知確認打掃完成）');
-    ok((await txt('.card.next h2')) === '待替身確認收款' && (await js(() => document.querySelectorAll('.card.next .photos img').length)) === 2, w + 'px 1 付款後的卡片也看得到打掃證明');
+    ok((await txt('.card.next h2')) === '等待替身確認收款' && (await js(() => document.querySelectorAll('.card.next .photos img').length)) === 2, w + 'px 1 付款後的卡片也看得到打掃證明');
     await act('pick', { id: 'u2' }); await go('#task-t4');
     ok((await js(() => document.querySelectorAll('.card.next .photos img').length)) === 2 && (await txt('.card.next')).includes('帳號末五碼'), w + 'px 1 替身的確認收款卡也看得到打掃證明');
 

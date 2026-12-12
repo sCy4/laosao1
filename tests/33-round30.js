@@ -29,7 +29,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
     // 3 本體：待開工、打掃中…、等待替身交代結果
     await fresh('u2'); await go('#task-t3');
     const c0 = await js(() => document.querySelector('.card.next').innerText.replace(/\s+/g, ' ').trim());
-    ok(c0 === '等待開工 完成後將通知你。', w + 'px 3 開工前：等待開工（第三十一版和替身一樣）／完成後將通知你。 ' + c0);
+    ok(c0 === '等待開工', w + 'px 3 開工前：等待開工（第三十一版和替身一樣；第三十二版不寫說明） ' + c0);
     await act('openDemo'); await act('ff', { v: '60' }); await act('close'); await go('#task-t3');
     const c1 = await js(() => document.querySelector('.card.next').innerText.replace(/\s+/g, ' ').trim());
     ok(c1 === '打掃中… 完成後將通知你。', w + 'px 3 打掃中：打掃中…／完成後將通知你。 ' + c1);
