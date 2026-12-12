@@ -22,12 +22,10 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
 
   // 1. 「案件遇到問題？」：替身開工後馬上可以結束（t6：張書瑋，已開工）
   await fresh('u4'); await go('#task-t6');
-  ok(await js(() => !!document.querySelector('details.trouble [data-act="failTask"]')), '替身開工後：「案件遇到問題？」裡有「結束案件：無法完成」');
+  ok(await js(() => !!document.querySelector('.card.next [data-act="failTask"]') && !document.querySelector('details.trouble [data-act="failTask"]')), '替身開工後：收工卡有「打掃未完成：案件失敗」（第二十七版從「案件遇到問題？」移過來）');
   // 本體開工後就看得到，但只有說明（t6：陳怡君）
   await fresh('u2'); await go('#task-t6');
-  await p.click('details.trouble summary'); await W();
-  const tr = await js(() => document.querySelector('details.trouble').innerText);
-  ok(tr.includes('有疑慮請先在留言板跟替身溝通') && /也就是 \d+月\d+日（.）\d\d:\d\d 之後/.test(tr) && !(await js(() => !!document.querySelector('[data-act="openNotDone"]'))), '本體開工後看得到「案件遇到問題？」，裡面寫什麼時候才能結束，沒有按鈕');
+  ok(!(await js(() => !!document.querySelector('details.trouble'))) && (await js(() => document.querySelector('.exit').innerText)).includes('已經開工，不能取消了') && !(await js(() => !!document.querySelector('[data-act="openNotDone"]'))), '本體開工後只寫「已經開工，不能取消了」，沒有「案件遇到問題？」（第二十版：打掃未完成移到驗收卡）');
   // 開工前沒有（t3：開工前）
   await fresh('u2'); await go('#task-t3');
   // 第八版：使用者要求把本體的「取消案件」也收進「案件遇到問題？」，所以開工前也有這一區，但裡面只有「取消案件」，沒有任何「結束案件」
@@ -42,7 +40,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   ok(sh.startsWith('自行出價') && sh.includes('本體標價：NT$ 400') && !(await js(() => !!document.querySelector('.sheet [data-act="close"]'))), '出價視窗標題「自行出價」，有標價時顯示，沒有「關閉」按鈕');
   await p.fill('#op', '350'); await p.click('form[data-form="offer"] button[type="submit"]'); await W();
   await p.click('[data-act="openBid"]'); await W();
-  ok(await js(() => document.querySelector('.sheet [data-act="withdrawOffer"]').classList.contains('quiet')), '「撤回出價」改成淡色文字按鈕');
+  ok(await js(() => document.querySelector('.sheet [data-act="withdrawOffer"]').classList.contains('ghost')), '「撤回出價」是外框按鈕（第二十九版：不鼓勵按的按鈕也改成外框，原本是淡色文字按鈕）');
   await act('close');
   await go('#task-t2'); await p.click('[data-act="openBid"]'); await W();
   ok(!(await js(() => document.querySelector('.sheet').innerText)).includes('本體標價'), '自由出價的案件，出價視窗不寫「本體標價：自由出價」');
@@ -56,8 +54,9 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   // 9. 出價清單「選這位」在右邊價格下面（t1：王小明）
   await fresh('u1'); await go('#task-t1');
   ok(await js(() => { const s = document.querySelector('.offer .offer-side'); return !!s && !!s.querySelector('.price') && !!s.querySelector('[data-act="choose"]'); }), '「選這位」在右邊價格下面');
-  const pos = await js(() => { const s = document.querySelector('.offer .offer-side'), pr = s.querySelector('.price').getBoundingClientRect(), bt = s.querySelector('[data-act="choose"]').getBoundingClientRect(), of = document.querySelector('.offer').getBoundingClientRect(); return { below: bt.top >= pr.bottom - 1, right: of.right - bt.right < 30 }; });
-  ok(pos.below && pos.right, '按鈕在價格正下方、靠右');
+  // 第二十八版（使用者要求：沒有標記時下面不要多一塊空白）：「選這位」改在價格右邊、和姓名同一排
+  const pos = await js(() => { const s = document.querySelector('.offer .offer-side'), pr = s.querySelector('.price').getBoundingClientRect(), bt = s.querySelector('[data-act="choose"]').getBoundingClientRect(), of = document.querySelector('.offer').getBoundingClientRect(); return { beside: bt.top >= pr.bottom - 1 && Math.abs(bt.right - pr.right) < 2, right: of.right - bt.right < 2 }; });
+  ok(pos.beside && pos.right, '按鈕在價格下面、都靠最右邊（第二十九版：出價放最右邊，和本體標價對齊）');
 
   // 3. 收款方式：展開列表（陳怡君兩種都有）
   await fresh('u2'); await go('#bank');
@@ -80,34 +79,34 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
 
   // 3. 付款給替身：點開哪一種就是選哪一種（t4：陳怡君兩種都有）
   await fresh('u1'); await go('#task-t4');
-  await p.click('[data-act="confirmDone"]'); await W(); await okDlg();
-  ok((await js(() => document.querySelectorAll('.card.next .pway-b').length)) === 2 && (await js(() => Array.from(document.querySelectorAll('.card.next .pway-b')).every(e => getComputedStyle(e).display === 'none'))), '付款卡兩種付款方式都收合，一眼看得到兩種');
+  await p.click('.card.next [data-act="confirmDone"]'); await W();  /* 第二十二版：付款在下方彈窗 */
+  ok((await js(() => document.querySelectorAll('.sheet .pway-b').length)) === 2 && (await js(() => Array.from(document.querySelectorAll('.sheet .pway-b')).every(e => getComputedStyle(e).display === 'none'))), '付款視窗兩種付款方式都收合，一眼看得到兩種');
   await p.click('label[for="pm-bank"]'); await W();
   ok((await js(() => document.querySelector('#pm-bank').checked)) && (await js(() => getComputedStyle(document.querySelector('#l5')).display)) !== 'none', '點「銀行轉帳」= 選了銀行轉帳，展開帳號和末五碼');
   await p.click('label[for="pm-linepay"]'); await W();
-  ok((await js(() => document.querySelector('#pm-linepay').checked)) && (await js(() => getComputedStyle(document.querySelector('.card.next img.qr')).display)) !== 'none' && (await js(() => getComputedStyle(document.querySelector('#l5').closest('.pway-b')).display)) === 'none', '點「LINE Pay」= 改選 LINE Pay，銀行收起來');
-  const shot = await p.locator('.card.next').screenshot({ path: path.join(OUT, 'paycard.png') });
+  ok((await js(() => document.querySelector('#pm-linepay').checked)) && (await js(() => getComputedStyle(document.querySelector('.sheet img.qr')).display)) !== 'none' && (await js(() => getComputedStyle(document.querySelector('#l5').closest('.pway-b')).display)) === 'none', '點「LINE Pay」= 改選 LINE Pay，銀行收起來');
+  const shot = await p.locator('.sheet').screenshot({ path: path.join(OUT, 'paycard.png') });
 
   // D1. 替身退出後，舊留言清掉（t3：王小明是替身，開工前）
   await fresh('u1'); await go('#task-t3');
   await p.click('.exit details.trouble summary'); await W();  /* 第九版：使用者要求「退出案件」收進「案件遇到問題？」，先展開 */
   await p.click('[data-act="withdrawAssign"]'); await W(); await okDlg();
   const t3 = (await st()).tasks.find(t => t.id === 't3');
-  ok(t3.status === 'open' && t3.comments.length === 0, '替身退出後，留言清空，新的替身看不到');
+  ok(t3.status === 'cancelled' && t3.cancelKind === 'withdraw' && t3.comments.length === 1, '替身退出後案件取消（第十六版使用者決定，不再回到召喚替身），留言留著只能看');
 
   // D2. 發布前確認；D3. 草稿重新整理不會不見
   await fresh('u3'); await go('#post');
   await p.fill('#p-b', '第五宿舍'); await p.fill('#p-meet', '五舍大廳'); await p.fill('#p-budget', '260'); await p.fill('#p-note', '只有地板');
   await p.reload(); await W(400); await go('#post');
   ok((await js(() => [document.querySelector('#p-b').value, document.querySelector('#p-meet').value, document.querySelector('#p-budget').value, document.querySelector('#p-note').value].join('|'))) === '第五宿舍|五舍大廳|260|只有地板', '重新整理後，發案草稿還在');
-  await act('pick', { id: 'u4' }); await go('#post');
+  await act('pick', { id: 'u2' }); await go('#post');  /* 第二十三版：張書瑋被標上賴帳不能發案，改用陳怡君 */
   ok((await js(() => document.querySelector('#p-b').value)) === '', '換別的帳號看不到前一個人的草稿');
   await act('pick', { id: 'u3' }); await go('#post');
   ok((await js(() => document.querySelector('#p-b').value)) === '第五宿舍', '換回來草稿還在');
   const n0 = (await st()).tasks.length;
   await p.click('form[data-form="post"] button[type="submit"]'); await W();
   sh = await js(() => document.querySelector('.sheet').innerText);
-  ok(sh.includes('確認發布？') && sh.includes('第五宿舍') && sh.includes('五舍大廳') && sh.includes('NT$ 260') && sh.includes('只有地板') && sh.includes('發布後不能修改，只能取消重發。'), '按發布先出現確認視窗，列出內容');
+  ok(sh.includes('確認發布？') && sh.includes('第五宿舍') && sh.includes('五舍大廳') && sh.includes('NT$ 260') && sh.includes('只有地板') && !sh.includes('發布後不能修改'), '按發布先出現確認視窗，列出內容');
   ok((await st()).tasks.length === n0, '還沒確認不會發布');
   await p.click('.sheet [data-act="close"]'); await W();
   ok((await js(() => location.hash)) === '#post' && (await js(() => document.querySelector('#p-b').value)) === '第五宿舍', '「返回修改」回到表單，內容都在');
@@ -121,12 +120,12 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   // D4. 照片張數上限（t6：張書瑋，打掃中）
   await fresh('u4'); await go('#task-t6');
   await p.setInputFiles('#f-ph', files(13)); await W(1500);
-  ok((await st()).tasks.find(t => t.id === 't6').photos.length === 12 && (await toastTxt()).includes('最多 12 張'), '打掃證明最多 12 張，多的會提醒');
-  ok(!(await js(() => !!document.querySelector('#f-ph'))) && (await main()).includes('選填・12／12 張'), '滿了就沒有「加照片」，顯示 12／12 張');
+  ok((await st()).tasks.find(t => t.id === 't6').photos.length === 6 && (await toastTxt()).includes('最多 6 張'), '打掃證明最多 6 張（第二十四版從 12 張改成 6 張），多的會提醒');
+  ok(!(await js(() => !!document.querySelector('#f-ph'))) && (await main()).includes('已達六張上限'), '滿了就沒有「新增相片」，顯示「已達六張上限」（第二十四版）');
   await p.setInputFiles('#cmt-f', files(14)); await W(1500);
   ok((await js(() => document.querySelectorAll('.cmt-pre img').length)) === 12 && (await toastTxt()).includes('留言照片每個案件最多 12 張'), '留言照片一次選太多會提醒');
   await fresh('u2'); await act('ff', { v: '1440' }); await go('#task-t6');
-  await p.click('details.trouble summary'); await W(); await p.click('[data-act="openNotDone"]'); await W();
+  await p.click('.card.next [data-act="openNotDone"]'); await W();  /* 第二十版：「打掃未完成」在驗收卡裡 */
   await p.setInputFiles('#nd-f', files(8)); await W(1200);
   ok((await js(() => document.querySelectorAll('.sheet .ph img').length)) === 6 && !(await js(() => !!document.querySelector('#nd-f'))), '結束案件照片最多 6 張，滿了沒有「加照片」');
   ok(!(await js(() => document.querySelector('#nd-text').placeholder)), '原因欄不放「例如」範例字');
@@ -171,13 +170,13 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   // 標記：平常是右邊的「標記」按鈕，按了才出現說明和選項；標記後同一顆按鈕寫「可信賴」（使用者要求標記的資訊也放右上角）
   // 第七版：使用者要求按鈕和人物姓名同一排（「本體／替身」是標題，自己一排），所以改成檢查「在右邊、和姓名同一排」
   await js(() => Array.from(document.querySelectorAll('.card.mini .taglink')).pop().click()); await W(200);
-  ok(await js(() => { const m = document.querySelector('.tagline .tagmenu'); return !!m && m.querySelector('.tm-note').textContent.startsWith('只有你看得到') && m.querySelectorAll('[data-act="setTag"]').length === 2; }), '按「標記」才出現說明和選項');
+  ok(await js(() => { const m = document.querySelector('.tagline .tagmenu'); return !!m && m.querySelector('.tm-note').textContent.startsWith('只有你能看到標記') && m.querySelectorAll('[data-act="setTag"]').length === 2; }), '按「標記」才出現說明和選項（第十六版說明改成「標記只有你看得到…」）');
   await js(() => document.querySelector('.tagline .tagmenu [data-act="setTag"][data-type="trust"]').click()); await W(200);
   ok(await js(() => { const c = Array.from(document.querySelectorAll('.card.mini')).pop(), b = c.querySelector('.taglink'), r = c.getBoundingClientRect(), br = b.getBoundingClientRect();
     const n = c.querySelector('.id-name').getBoundingClientRect();
     return !document.querySelector('.tagmenu') && b.classList.contains('tagged') && b.textContent.includes('你的標記') && b.textContent.includes('可信賴') && /更改標記/.test(b.getAttribute('aria-label')) && br.right > r.right - 24 && Math.abs((br.top + br.bottom) / 2 - (n.top + n.bottom) / 2) < 3; }), '標記後：右邊、和姓名同一排的按鈕寫「可信賴」（實心書籤），按了可以更改');
   await fresh('u2'); await go('#task-t11');
-  ok(await js(() => { const c = document.querySelector('.chosen'); return !!c && !c.querySelector('.tagbtn') && c.querySelector('.taglink').textContent === '標記'; }), '等替身確認的卡片也有「標記」按鈕');
+  ok(await js(() => { const c = document.querySelector('.card.mini'); return !document.querySelector('.card.next .taglink') && !!c && !c.querySelector('.tagbtn') && c.querySelector('.taglink').textContent === '標記'; }), '等替身確認時，替身資訊卡也有「標記」按鈕（第二十八版：從卡片移到替身資訊卡）');
   await fresh('u1'); await go('#task-t11'); await js(() => document.querySelector('[data-act="acceptMatch"]').click()); await W(300);
   await go('#mine');
   ok(await js(() => { const c = document.querySelector('[data-act="open"][data-id="t11"]').closest('.card.task'); return c.classList.contains('is-worker') && c.querySelector('.tc-tab').textContent === '我是替身' && c.querySelector('.tc-who').textContent === '本體 陳怡君'; }), '我的案件：替身的卡片左上角標籤「我是替身」，地點下面有「本體 陳怡君」');
@@ -190,8 +189,8 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   ok(!(await js(() => document.querySelector('main').classList.contains('fx-in'))), '換頁沒有特效');
   await go('#me'); await p.click('[data-act="editProfile"]'); await W();
   ok(!(await main()).includes('出價時，本體會看到這些資料'), '編輯資料頁沒有「出價時，本體會看到這些資料。」');
-  await fresh('u1'); await go('#task-t8');
-  ok(await js(() => { const s = Array.from(document.querySelectorAll('.paysteps > span')); return s.length >= 2 && getComputedStyle(s[0], '::before').height === '4px'; }), '付款進度用和頂端一樣的線段');
+  await fresh('u1'); await go('#task-t8'); await p.click('.card.next [data-act="confirmDone"]'); await W(); await p.click('.sheet form[data-form="pay"] button[type="submit"]'); await W();  /* 第二十二版：付款後才有付款進度 */
+  ok(await js(() => { const s = document.querySelectorAll('ol.steps.pay > li'); return s.length === 2 && !!s[0].querySelector('.dot'); }), '付款進度和頂端的進度條同一套（點加連接線，第十八版）');
   ok(errs.length === 0, 'no console errors ' + JSON.stringify(errs));
   console.log(fails ? fails + ' FAILED' : 'ALL PASSED');
   await b.close();

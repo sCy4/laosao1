@@ -15,56 +15,50 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
     const fresh = async () => { await p.goto('about:blank'); await p.goto(B + '#browse'); await js(() => { localStorage.clear(); localStorage.setItem('swaptime-intro-v1', '1'); }); await p.reload(); await W(300); };
     const hasFab = () => js(() => !!document.querySelector('.fab'));
 
-    // 下方分頁剩三個，第一個叫「案件大廳」
+    // 第三十三版（使用者決定）：下方分頁「案件大廳／發案／我的案件」，「我的」移到標題欄右上角；第九版的右下角發案按鈕、全螢幕發案畫面拿掉
     await fresh();
-    ok(await js(() => Array.from(document.querySelectorAll('nav.tabs button span:not(.badge)')).map(e => e.textContent).join('/') === '案件大廳/我的案件/我的' && document.querySelector('main h1.vh').textContent === '案件大廳'), w + 'px 下方分頁：案件大廳／我的案件／我的');
-    // 第十一版：使用者選了公事包當案件大廳的圖示（選中時是實心的公事包）
-    ok(await js(() => { const b = document.querySelector('nav.tabs [data-v="browse"]'), f = b.querySelector('svg .i-f'); return b.classList.contains('on') && !!f && f.getAttribute('d').startsWith('M20 6h-4V4') && getComputedStyle(f).display !== 'none'; }), w + 'px 案件大廳的圖示是公事包');
+    ok(await js(() => Array.from(document.querySelectorAll('nav.tabs button span:not(.badge)')).map(e => e.textContent).join('/') === '案件大廳/發案/我的案件' && document.querySelector('main h1.vh').textContent === '案件大廳'), w + 'px 下方分頁：案件大廳／發案／我的案件');
+    // 第二十四版：案件大廳的圖示改成房子（像社群平台的「主頁」，選中時是實心的房子；第十一版是公事包）
+    ok(await js(() => { const b = document.querySelector('nav.tabs [data-v="browse"]'), f = b.querySelector('svg .i-f'); return b.classList.contains('on') && !!f && f.getAttribute('d').startsWith('M10 20v-6h4v6') && getComputedStyle(f).display !== 'none'; }), w + 'px 案件大廳的圖示是房子（原本公事包');
 
-    // 未登入按「發案」：到發案畫面並打開登入，登入後就是發案表單
-    await p.click('.fab'); await W(250);
+    // 未登入按「發案」分頁：到發案頁並打開登入，登入後就是發案表單
+    await p.click('nav.tabs [data-v="post"]'); await W(250);
     ok(await js(() => location.hash === '#post' && (document.querySelector('.m-layer .sheet') || {}).innerText.includes('登入後才能發案')), w + 'px 未登入按「發案」：要求登入，說明原因');
     await act('close'); await act('pick', { id: 'u1' });
     ok(await js(() => !!document.querySelector('form[data-form="post"]')), w + 'px 登入後就是發案表單');
 
-    // 發案畫面是全螢幕：左上 ✕、標題「發案」，沒有下方分頁和發案按鈕
-    ok(await js(() => { const h = document.querySelector('header.top'); return !!h.querySelector('[data-act="closePost"]') && h.querySelector('.hd-title').textContent === '發案' && !document.querySelector('nav.tabs') && !document.querySelector('.fab') && !h.querySelector('.brand'); }), w + 'px 發案畫面：左上 ✕＋「發案」，沒有下方分頁');
+    // 發案頁和其他主分頁一樣：標題欄是品牌名＋鈴鐺＋「我的」，下面有分頁（發案那格選中、圖示實心），沒有 ✕
+    ok(await js(() => { const h = document.querySelector('header.top'), t = document.querySelector('nav.tabs [data-v="post"]'), f = t && t.querySelector('svg .i-f');
+      return !!h.querySelector('.brand') && !!h.querySelector('[data-act="openNotes"]') && !!h.querySelector('[data-act="mePage"]') && !h.querySelector('[data-act="closePost"]') && t.classList.contains('on') && !!f && getComputedStyle(f).display !== 'none'; }), w + 'px 發案頁：品牌名、鈴鐺、我的，下方分頁的發案選中');
+    ok(await js(() => !document.querySelector('form[data-form="post"]').previousElementSibling || !document.querySelector('main .banner')), w + 'px 發案表單上面沒有多的提示（使用者要求保持簡單）');
 
-    // 哪些頁有發案按鈕：第十版使用者決定只有案件大廳有（我的案件也拿掉）
+    // 全站都沒有右下角的發案按鈕
     const where = {};
-    for (const h of ['#browse', '#mine', '#me', '#bank', '#task-t1']) { await go(h); where[h] = await hasFab(); }
-    ok(where['#browse'] && !where['#mine'] && !where['#me'] && !where['#bank'] && !where['#task-t1'], w + 'px 發案按鈕只在案件大廳 ' + JSON.stringify(where));
+    for (const h of ['#browse', '#post', '#mine', '#me', '#bank', '#task-t1']) { await go(h); where[h] = await hasFab(); }
+    ok(Object.values(where).every(x => !x), w + 'px 沒有右下角的發案按鈕 ' + JSON.stringify(where));
 
-    // 從案件大廳按「發案」，按 ✕ 回到案件大廳；草稿還在（第十版：我的案件沒有發案按鈕，改從案件大廳）
-    await go('#browse'); await p.click('.fab'); await W(400); await p.fill('#p-b', '第五宿舍'); await W();
-    await p.click('[data-act="closePost"]'); await W(600);
-    ok(await js(() => location.hash === '#browse'), w + 'px 按 ✕ 回到原本的頁面（案件大廳）');
-    await p.click('.fab'); await W(400);
-    ok(await js(() => document.querySelector('#p-b').value === '第五宿舍'), w + 'px 關掉再打開，填到一半的內容還在');
-    // 重新整理後沒有上一頁：按 ✕ 回到打開發案前的分頁（沒有就回案件大廳）
-    await p.reload(); await W(400); await p.click('[data-act="closePost"]'); await W(600);
-    ok(await js(() => location.hash === '#browse' || location.hash === '#mine'), w + 'px 重新整理後按 ✕ 也回得去');
+    // 填到一半換分頁，回來時內容還在；重新整理也還在
+    await go('#post'); await p.fill('#p-b', '第五宿舍'); await W();
+    await p.click('nav.tabs [data-v="browse"]'); await W(300); await p.click('nav.tabs [data-v="post"]'); await W(300);
+    ok(await js(() => document.querySelector('#p-b').value === '第五宿舍'), w + 'px 換分頁再回來，填到一半的內容還在');
+    await p.reload(); await W(400);
+    ok(await js(() => document.querySelector('#p-b').value === '第五宿舍'), w + 'px 重新整理後內容還在');
 
-    // 發案按鈕的樣子和位置：右下角、在下方分頁上面，捲到底時不蓋住最後一張卡片
-    await go('#browse');
-    const f = await js(() => { const r = document.querySelector('.fab').getBoundingClientRect(), n = document.querySelector('nav.tabs').getBoundingClientRect(), c = getComputedStyle(document.querySelector('.fab'));
-      return { right: Math.round(innerWidth - r.right), gap: Math.round(n.top - r.bottom), h: Math.round(r.height), radius: c.borderRadius, label: document.querySelector('.fab').textContent }; });
-    ok(f.right === 16 && f.gap === 16 && f.h === 56 && f.radius === '16px' && f.label === '發案', w + 'px 發案按鈕：右下角、離下方分頁 16px、高 56 ' + JSON.stringify(f));
-    await go('#browse'); await js(() => window.scrollTo(0, 1e6)); await W(300);
-    ok(await js(() => { const cards = Array.from(document.querySelectorAll('main .card.task')), last = cards[cards.length - 1].getBoundingClientRect(), fr = document.querySelector('.fab').getBoundingClientRect(); return last.bottom <= fr.top; }), w + 'px 捲到底時，最後一張卡片在發案按鈕上面');
-
-    // 往下捲時縮成只有「＋」，往上捲時展開（案件大廳的案件不多，把畫面調矮才捲得動）
-    await p.setViewportSize({ width: w, height: 420 }); await go('#mine'); await go('#browse');
-    await js(() => window.scrollTo(0, 0)); await W(300); await js(() => window.scrollTo(0, 300)); await W(400);
-    const mini = await js(() => { const f = document.querySelector('.fab'); return f.classList.contains('mini') && f.getBoundingClientRect().width <= 60; });
-    await js(() => window.scrollTo(0, 100)); await W(400);
-    const big = await js(() => { const f = document.querySelector('.fab'); return !f.classList.contains('mini') && f.getBoundingClientRect().width > 80; });
-    ok(mini && big, w + 'px 往下捲時縮成「＋」，往上捲時展開');
+    // 「我的」在標題欄右上角（鈴鐺右邊），按了是下一層頁面，左上返回鍵回到原本的分頁
+    await go('#mine');
+    const me = await js(() => { const b = document.querySelector('header [data-act="openNotes"]').getBoundingClientRect(), m = document.querySelector('header [data-act="mePage"]').getBoundingClientRect(); return { right: m.left >= b.right - 1, inside: m.right <= innerWidth - 8 }; });
+    ok(me.right && me.inside, w + 'px 「我的」在鈴鐺右邊 ' + JSON.stringify(me));
+    await p.click('header [data-act="mePage"]'); await W(300);
+    ok(await js(() => location.hash === '#me' && !!document.querySelector('header [data-act="backMain"]') && !document.querySelector('header .brand') && !document.querySelector('main .sec-head') && document.querySelector('main h1.vh').textContent === '我的' && document.querySelector('nav.tabs [data-v="mine"]').classList.contains('on')), w + 'px 我的：返回鍵、不顯示標題（第三十四版）、下方分頁保留原本的高亮');
+    await p.click('header [data-act="backMain"]'); await W(600);
+    ok(await js(() => location.hash === '#mine'), w + 'px 從我的返回原本的分頁');
+    await go('#me'); await p.reload(); await W(400); await p.click('header [data-act="backMain"]'); await W(700);
+    ok(await js(() => ['#browse', '#post', '#mine'].includes(location.hash)), w + 'px 重新整理後按返回也回得去');
     await p.setViewportSize({ width: w, height: 700 });
 
     // 用詞：「接案頁」改叫「案件大廳」
     await go('#me');
-    ok(await js(() => document.querySelector('.rules').textContent.includes('案件大廳不會顯示') && !document.body.innerText.includes('接案頁')), w + 'px 使用規則寫「案件大廳」');
+    ok(await js(() => document.querySelector('.rules').textContent.includes('案件大廳') && !document.querySelector('.rules').textContent.includes('接案頁') && !document.body.innerText.includes('接案頁')), w + 'px 使用規則寫「案件大廳」');
 
     // 2. 替身的「退出案件」收在「案件遇到問題？」裡
     await go('#task-t3');
@@ -72,9 +66,9 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
 
     // 3、4. 字體：卡片日期時間一般字體；詳情頁日期比時間大一點、都不粗體
     await go('#browse');
-    ok(await js(() => { const d = getComputedStyle(document.querySelector('.tc-d')), t = getComputedStyle(document.querySelector('.tc-time')); return d.fontWeight === '400' && t.fontWeight === '400'; }), w + 'px 3 卡片的日期和時間是一般字體');
+    ok(await js(() => { const d = getComputedStyle(document.querySelector('.tc-d')), t = getComputedStyle(document.querySelector('.tc-time')); return d.fontWeight === '700' && t.fontWeight === '400'; }), w + 'px 3 卡片的日期粗體、時間一般字體（第十四版）');
     await go('#task-t1');
-    ok(await js(() => { const d = getComputedStyle(document.querySelector('.sum-date')), t = getComputedStyle(document.querySelector('.sum-time')); return parseFloat(d.fontSize) > parseFloat(t.fontSize) && d.fontWeight === '400' && t.fontWeight === '400'; }), w + 'px 4 詳情頁日期比時間大一點、都不粗體');
+    ok(await js(() => { const d = getComputedStyle(document.querySelector('.sum-date')), t = getComputedStyle(document.querySelector('.sum-time')); return parseFloat(d.fontSize) > parseFloat(t.fontSize) && d.fontWeight === '700' && t.fontWeight === '400'; }), w + 'px 4 詳情頁日期比時間大一點、日期粗體（第十四版）');
 
     ok(errs.length === 0, w + 'px no console errors ' + JSON.stringify(errs));
     await p.close();

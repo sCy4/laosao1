@@ -19,10 +19,10 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   // 1. 「我的」分頁從下一層頁面回到我的
   await fresh(); await act('pick', { id: 'u1' }); await go('#me');
   await p.click('[data-act="bankPage"]'); await W(300);
-  await p.click('nav.tabs [data-v="me"]'); await W(300);
-  ok((await js(() => location.hash)) === '#me' && (await main()).includes('過去的案件'), '在收款方式頁按「我的」→ 回到我的');
-  await p.click('[data-act="past"]'); await W(300); await p.click('nav.tabs [data-v="me"]'); await W(300);
-  ok((await js(() => location.hash)) === '#me', '在過去的案件頁按「我的」→ 回到我的');
+  await p.click('header [data-act="backMe"]'); await W(600);
+  ok((await js(() => location.hash)) === '#me' && (await main()).includes('過去的案件'), '在收款方式頁按返回 → 回到我的（第三十三版「我的」不是分頁了）');
+  await p.click('[data-act="past"]'); await W(300); await p.click('header [data-act="backMe"]'); await W(600);
+  ok((await js(() => location.hash)) === '#me', '在過去的案件頁按返回 → 回到我的');
 
   // 2. 學校信箱登入：新帳號
   await fresh(); await p.click('header [data-act="login"]'); await W();
@@ -69,7 +69,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   // 4. 發案頁精簡
   await go('#post');
   const post = await js(() => document.querySelector('form[data-form="post"]').innerText + '|' + Array.from(document.querySelectorAll('form[data-form="post"] [placeholder]')).map(e => e.placeholder).join(','));
-  ok(!post.includes('例如') && !post.includes('所有人都看得到') && !post.includes('會顯示在案件卡片上') && !post.includes('開工前都可以取消') && post.includes('不填就由替身自由出價。') && post.includes('替身可以接受你的標價，也可以自行出價，你再從出價裡挑人。'), '發案頁只剩必要說明');
+  ok(!post.includes('例如') && !post.includes('所有人都看得到') && !post.includes('會顯示在案件卡片上') && !post.includes('開工前都可以取消') && post.includes('不填＝替身自由出價') && post.includes('等有人接受你的標價或自行出價後，你再從中選擇你的替身。'), '發案頁只剩必要說明');
   // 5. 其他精簡抽查
   await go('#me'); const mm = await main();
   ok(!mm.includes('也可以在這裡標記合作過的人') && !mm.includes('你收藏的案件'), '我的頁的說明字變短');

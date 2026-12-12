@@ -63,31 +63,31 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   ok(await js(() => document.querySelector('[data-act="acceptPrice"]').textContent === '接受本體標價'), '4 還沒出價時仍是「接受本體標價」');
 
   // 5. 待你處理的紅字橫條也有一條分隔線
-  await fresh('u1'); await go('#mine');
+  await fresh('u1'); await go('#task-t3'); await go('#mine');  /* 第二十五版：有未讀留言的 t3 也算待你處理，先打開讀過，才有一般的橫條可以比 */
   ok(await js(() => { const t = document.querySelector('.tc-bar.todo'), n = document.querySelector('.tc-bar:not(.todo)'), a = getComputedStyle(t), c = getComputedStyle(n);
     return a.borderTopWidth === '1px' && a.borderTopColor === c.borderTopColor && a.borderTopColor !== 'rgba(0, 0, 0, 0)'; }), '5 待你處理的紅字橫條上面有和其他卡片一樣的分隔線');
 
   // 介面 2：待辦寫出期限
   const bars = await js(() => Object.fromEntries(Array.from(document.querySelectorAll('.tc-bar.todo')).map(x => [x.closest('.card.task').querySelector('[data-act="open"]').dataset.id, (() => { const g = x.querySelector('.grow').cloneNode(true); g.querySelectorAll('.vh').forEach(v => v.remove()); return g.textContent.trim(); })()])));
-  ok(/^2 人出價，請選替身（還剩 \d+ (分鐘|小時|天)）$/.test(bars.t1 || '') && /^請驗收（\d+ (小時|天)後自動驗收）$/.test(bars.t4 || '') && bars.t8 === '請付款 NT$ 350' && /^本體選了你，請確認（還剩 \d+ (小時|天)）$/.test(bars.t11 || ''), '介面 2：待辦寫期限 ' + JSON.stringify(bars));
+  ok(/^2 人出價，請選替身（距開工 \d+ (分鐘|小時|天)）$/.test(bars.t1 || '') && /^請驗收並付款（還剩 \d+ (小時|天)）$/.test(bars.t4 || '') && /^請驗收並付款（還剩 \d+ (小時|天)）$/.test(bars.t8 || '') && /^本體選了你！請確認（還剩 \d+ (小時|天)）$/.test(bars.t11 || ''), '介面 2：待辦寫期限 ' + JSON.stringify(bars));
   await ff(1440); await go('#mine');
-  ok(await js(() => { const g = document.querySelector('[data-act="open"][data-id="t8"]').closest('.card.task').querySelector('.tc-bar .grow').cloneNode(true); g.querySelectorAll('.vh').forEach(v => v.remove()); return g.textContent.trim() === '請付款 NT$ 350（已過 1 天）'; }), '介面 2：驗收超過 1 天還沒付款，寫「（已過 1 天）」');
+  ok(await js(() => { const g = document.querySelector('[data-act="open"][data-id="t8"]').closest('.card.task').querySelector('.tc-bar .grow').cloneNode(true); g.querySelectorAll('.vh').forEach(v => v.remove()); return /^請驗收並付款（還剩 \d+ (小時|天)）$/.test(g.textContent.trim()); }), '介面 2：驗收與付款寫離標上賴帳還剩多久（第二十二版：確認打掃完成和付款合成一步，不再有「請付款」這一句）');
 
   // 6. 標記全站都有書籤符號；黑名單和可信賴、自訂內容同一種樣子；出價清單不寫「你的標記」
   await fresh('u1'); await go('#task-t1');  /* 示範資料：王小明把林柏翰（u3）標成自訂內容 */
-  ok(await js(() => { const o = document.querySelector('[data-oid="o2"]').closest('.offer'), c = o.querySelector('.tagchip.tg-custom');
-    return !!c && !!c.querySelector('svg') && c.querySelector('.tg-lbl').textContent === '打掃很仔細，但遲到 20 分鐘' && !Array.from(o.querySelectorAll('.muted')).some(e => e.textContent.includes('你的標記')); }), '6 出價清單：書籤符號＋標記內容，不寫「你的標記」');
+  ok(await js(() => { const o = document.querySelector('[data-oid="o2"]').closest('.offer'), c = o.querySelector('.taglink.tg-custom');
+    return !!c && !!c.querySelector('svg') && c.querySelector('.tg-lbl').textContent.replace('你的標記：', '') === '打掃很仔細，但遲到 20 分鐘' && !Array.from(o.querySelectorAll('.muted')).some(e => e.textContent.includes('你的標記')); }), '6 出價清單：書籤符號＋標記內容，不寫「你的標記」');
   await act('setTag', { uid: 'u2', type: 'black' }); await act('setTag', { uid: 'u3', type: 'trust' });
-  const chips = await js(() => Array.from(document.querySelectorAll('.offer .tagchip')).map(c => { const s = getComputedStyle(c); return [c.className, s.backgroundColor, s.color]; }));
+  const chips = await js(() => Array.from(document.querySelectorAll('.offer .taglink')).map(c => { const s = getComputedStyle(c); return [c.className, s.backgroundColor, s.color]; }));
   const todoRed = await js(() => { document.body.insertAdjacentHTML('beforeend', '<div class="card task" id="x"><div class="tc-bar bottom todo">x</div></div>'); const s = getComputedStyle(document.querySelector('#x .tc-bar')); const r = [s.backgroundColor, s.color]; document.getElementById('x').remove(); return r; });
   const blk = chips.find(c => c[0].includes('tg-black')), tru = chips.find(c => c[0].includes('tg-trust'));
   ok(!!blk && blk[1] === 'rgb(255, 218, 214)' && !!tru && tru[1] === 'rgb(200, 240, 207)' && blk[1] !== todoRed[0] && blk[2] !== todoRed[1], '6 黑名單是淺紅底深色字（和可信賴的淺綠底同一種樣子），和待你處理的白底紅字不同 ' + JSON.stringify([blk, tru, todoRed]));
-  await fresh('u1'); await act('setTag', { uid: 'u3', type: 'black' }); await go('#browse'); await p.click('[data-act="toggleBlack"]'); await W();
+  await fresh('u1'); await act('setTag', { uid: 'u3', type: 'black' }); await go('#browse');
   ok(await js(() => { const g = document.querySelector('[data-id="t2"]').closest('.card.task').querySelector('.tagchip.tg-black'); return !!g && !!g.querySelector('svg'); }), '6 接案頁卡片的黑名單也是書籤符號');
   await fresh('u4'); await act('setTag', { uid: 'u1', type: 'trust' }); await go('#task-t1');
-  ok(await js(() => { const n = document.querySelector('.banner.tagnote'); return !!n && n.innerText.includes('這位本體') && !!n.querySelector('.tagchip.tg-trust svg'); }), '6 瀏覽別人的案件時，提醒你標記過這位本體（書籤符號）');
+  ok(await js(() => { const n = document.querySelector('.tagnote'); return !!n && n.innerText.startsWith('該案本體是你標記過的人') && !!n.querySelector('.taglink.tg-trust svg'); }), '6 瀏覽別人的案件時（第二十三版：「該案本體是你標記過的人」），提醒你標記過這位本體（書籤符號；第二十九版和資訊卡同一顆標記按鈕）');
   await go('#tags');
-  ok(await js(() => Array.from(document.querySelectorAll('.tagbtn')).every(x => !!x.querySelector('svg'))), '6 標記過的人頁：每個標記都有書籤符號');
+  ok(await js(() => { const l = Array.from(document.querySelectorAll('.card.mini.tp .taglink')); return l.length > 0 && l.every(x => !!x.querySelector('svg')); }), '6 標記過的人頁：每個標記都有書籤符號（第二十九版和資訊卡同一顆按鈕）');
 
   // 8. 取消「替身 24 小時沒確認就自動撤銷」：本體想等就等，開工時還沒確認才自動取消
   await fresh('u1'); await patch("const t=s.tasks.find(x=>x.id==='t1');const n=Date.now()+s.clockOffset;t.start=Math.ceil((n+3*86400e3)/60e3)*60e3;t.end=t.start+7200e3;");
@@ -104,8 +104,8 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   // 9、10 價格：選中後寫「選中的出價」和原標價；確認接案後是「成交價」；瀏覽的人只看本體標價
   await fresh('u1'); await go('#task-t1'); await js(() => document.querySelector('[data-act="choose"][data-oid="o1"]').click()); await W(); await okDlg();
   const sp = await js(() => { const s = document.querySelector('.sum-price'), o = s.querySelector('.sum-orig'), pr = s.querySelector('.price'); return { t: s.innerText.replace(/\n/g, ' '), above: !!o && o.getBoundingClientRect().bottom <= pr.getBoundingClientRect().top + 1, small: o ? getComputedStyle(o).fontSize : '' }; });
-  ok(/選中的出價/.test(sp.t) && /原標價 NT\$ 400/.test(sp.t) && /NT\$ 420/.test(sp.t) && sp.above && sp.small === '12px', '9、10 等替身確認接案：「選中的出價」，上方小字「原標價 NT$ 400」 → ' + sp.t);
-  ok(await js(() => document.querySelector('.card.next h2').textContent === '等替身確認接案'), '10 卡片標題「等替身確認接案」');
+  ok(/成交價/.test(sp.t) && !/選中的出價/.test(sp.t) && /原標價 NT\$ 400/.test(sp.t) && /NT\$ 420/.test(sp.t) && sp.above && sp.small === '12px', '9、10 等替身確認：第二十八版也叫「成交價」，上方小字「原標價 NT$ 400」 → ' + sp.t);
+  ok(await js(() => document.querySelector('.card.next h2').textContent === '等待替身確認'), '10 卡片標題「等待替身確認」（第二十八版）');
   await act('pick', { id: 'u4' }); await go('#task-t1');
   ok(await js(() => { const s = document.querySelector('.sum-price').innerText; return s.includes('本體標價') && s.includes('400') && !s.includes('420') && !document.querySelector('.sum-orig'); }), '瀏覽的人只看得到本體標價，看不到選中的出價');
   await act('pick', { id: 'u2' }); await go('#task-t1'); await js(() => document.querySelector('[data-act="acceptMatch"]').click()); await W(300);
@@ -130,7 +130,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   ok(!(await notes('u1')).some(x => x.includes('請盡快選替身')), '建議 5：開工前 5 小時以前不提醒');
   await ff(40);
   const r5 = (await notes('u1')).filter(x => x.includes('請盡快選替身'));
-  ok(r5.length === 1 && /^\d+ (小時|分鐘)後開工，請盡快選替身，開工時還沒確定替身，案件會自動取消$/.test(r5[0]), '建議 5：開工前 5 小時提醒本體 → ' + r5[0]);
+  ok(r5.length === 1 && /^距開工 \d+ (小時|分鐘)，請盡快選替身，開工時還沒確定替身，案件會自動取消$/.test(r5[0]), '建議 5：開工前 5 小時提醒本體 → ' + r5[0]);
   ok(!(await notes('u4')).some(x => x.includes('請盡快選替身')), '建議 5：沒人出價的案件不提醒');
   await ff(60);
   ok((await notes('u1')).filter(x => x.includes('請盡快選替身')).length === 1, '建議 5：只提醒一次');

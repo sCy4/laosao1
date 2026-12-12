@@ -49,15 +49,15 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
 
   // 付款：替身有兩種方式（t4：陳怡君有銀行轉帳和 LINE Pay）
   await fresh('u1'); await go('#task-t4');
-  await p.click('[data-act="confirmDone"]'); await W(); await okDlg();
-  let pc = await js(() => document.querySelector('.card.next').innerText);
-  ok(pc.includes('銀行轉帳') && pc.includes('LINE Pay') && pc.includes('選一種付款方式') && (await js(() => !!document.querySelector('.card.next img.qr'))), '本體看到兩種收款方式，要選用哪一種付款');
+  await p.click('.card.next [data-act="confirmDone"]'); await W();  /* 第二十二版：按「確認打掃完成：去付款」，付款在下方彈窗 */
+  let pc = await js(() => document.querySelector('.sheet').innerText);
+  ok(pc.includes('銀行轉帳') && pc.includes('LINE Pay') && pc.includes('選一種付款方式') && (await js(() => !!document.querySelector('.sheet img.qr'))), '本體看到兩種收款方式，要選用哪一種付款');
   await p.click('form[data-form="pay"] button[type="submit"]'); await W();
   ok((await js(() => document.querySelector('.ferr').textContent)) === '請選擇付款方式', '沒選付款方式 → 提示');
   await js(() => document.querySelector('form[data-form="pay"] input[value="linepay"]').click()); await W();
-  ok((await js(() => getComputedStyle(document.querySelector('#l5').closest('.pway-b')).display)) === 'none' && (await js(() => getComputedStyle(document.querySelector('.card.next img.qr').closest('.pway-b')).display)) !== 'none', '選 LINE Pay：展開收款碼，不用填末五碼');
+  ok((await js(() => getComputedStyle(document.querySelector('#l5').closest('.pway-b')).display)) === 'none' && (await js(() => getComputedStyle(document.querySelector('.sheet img.qr').closest('.pway-b')).display)) !== 'none', '選 LINE Pay：展開收款碼，不用填末五碼');
   await js(() => document.querySelector('form[data-form="pay"] input[value="bank"]').click()); await W();
-  ok((await js(() => getComputedStyle(document.querySelector('#l5').closest('.pway-b')).display)) !== 'none' && (await js(() => getComputedStyle(document.querySelector('.card.next img.qr').closest('.pway-b')).display)) === 'none', '選銀行轉帳：展開帳號和末五碼，收款碼收起來');
+  ok((await js(() => getComputedStyle(document.querySelector('#l5').closest('.pway-b')).display)) !== 'none' && (await js(() => getComputedStyle(document.querySelector('.sheet img.qr').closest('.pway-b')).display)) === 'none', '選銀行轉帳：展開帳號和末五碼，收款碼收起來');
   await p.click('form[data-form="pay"] button[type="submit"]'); await W();
   ok((await js(() => document.querySelector('.ferr').textContent)) === '請輸入 5 位數字', '沒填末五碼 → 提示');
   await js(() => document.querySelector('form[data-form="pay"] input[value="linepay"]').click());
@@ -70,9 +70,9 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   ok((await main()).includes('案件已完成（用 LINE Pay 付款）。'), '完成後顯示「用 LINE Pay 付款」');
 
   // 付款：替身只有 LINE Pay（t8：林柏翰）
-  await fresh('u1'); await go('#task-t8');
-  pc = await js(() => document.querySelector('.card.next').innerText);
-  ok(!pc.includes('選一種付款方式') && !(await js(() => !!document.querySelector('#l5'))) && (await js(() => !!document.querySelector('.card.next img.qr'))), '替身只有 LINE Pay：直接顯示收款碼，不用選、不用填末五碼');
+  await fresh('u1'); await go('#task-t8'); await p.click('.card.next [data-act="confirmDone"]'); await W();
+  pc = await js(() => document.querySelector('.sheet').innerText);
+  ok(!pc.includes('選一種付款方式') && !(await js(() => !!document.querySelector('#l5'))) && (await js(() => !!document.querySelector('.sheet img.qr'))), '替身只有 LINE Pay：直接顯示收款碼，不用選、不用填末五碼');
   await p.click('form[data-form="pay"] button[type="submit"]'); await W();
   ok((await st()).tasks.find(t => t.id === 't8').payment.method === 'LINE Pay', '按「我已付款」完成');
 

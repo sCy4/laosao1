@@ -34,7 +34,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
       });
       ok(f.bg === 'rgb(255, 255, 255)' && f.sw <= w && f.small.length === 0, w + 'px ' + h + '：淺色底、沒有左右捲動、字不小於 12px ' + (f.small.length ? JSON.stringify(f.small) : ''));
     }
-    await go('#mine');
+    await go('#task-t3'); await go('#mine');  /* 第二十五版：有未讀留言的 t3 也算待你處理，先打開讀過，才有一般的橫條可以比 */
     if (w === 390) await p.screenshot({ path: OUT + '/k-mine-390.png', fullPage: true });
 
     // 元件的樣子
@@ -86,15 +86,15 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
     // 使用者要求：出過價的案件，「已出價 NT$…」寫在卡片底部的橫條，不再標在標價上面
     await act('pick', { id: 'u3' }); await go('#browse');
     ok(await js(() => { const c = document.querySelector('[data-act="open"][data-id="t1"]').closest('.card.task'), bar = c.querySelector('.tc-bar');
-      return !!bar && /^已出價 NT\$ \d+，等本體選人$/.test(bar.textContent) && !c.querySelector('.s-bid'); }), w + 'px 出過價的案件：底部橫條寫「已出價 NT$…，等本體選人」');
+      return !!bar && /^已出價 NT\$ \d+，等待本體選人$/.test(bar.textContent) && !c.querySelector('.s-bid'); }), w + 'px 出過價的案件：底部橫條寫「已出價 NT$…，等待本體選人」（第三十二版「等」統一成「等待」）');
     // 使用者要求：篩選可以只看某幾個星期幾開工的案件；套用後搜尋框下面出現可以移除的小標籤
     await act('openFilter'); await W(200);
     const dayOf = await js(() => { const s = JSON.parse(localStorage.getItem('swaptime-proto-v1')), t = s.tasks.find(x => x.id === 't1'); return new Date(t.start).getDay(); });
     await js(d => { document.querySelector('#fday' + d).click(); document.querySelector('form[data-form="filter"] button[type="submit"]').click(); }, dayOf); await W(250);
     ok(await js(d => { const s = JSON.parse(localStorage.getItem('swaptime-proto-v1')); const ids = Array.from(document.querySelectorAll('#blist [data-act="open"]')).map(e => e.dataset.id);
-      return ids.length > 0 && ids.every(id => new Date(s.tasks.find(t => t.id === id).start).getDay() === d) && document.querySelectorAll('.fchip').length === 1 && document.querySelector('.toolbar .tool .badge').textContent === '1'; }, dayOf), w + 'px 篩選星期：只剩那一天開工的案件，下面出現一個篩選小標籤');
+      return ids.length > 0 && ids.every(id => new Date(s.tasks.find(t => t.id === id).start).getDay() === d) && document.querySelectorAll('.fchip').length === 1 && document.querySelector('.toolbar .ftbtn').classList.contains('active'); }, dayOf), w + 'px 篩選星期：只剩那一天開工的案件，下面出現一個篩選小標籤');
     await p.click('.fchip'); await W(250);
-    ok(await js(() => !document.querySelector('.fchip') && !document.querySelector('.toolbar .tool .badge')), w + 'px 按篩選小標籤的 ✕ 就移除那個篩選');
+    ok(await js(() => !document.querySelector('.fchip') && !document.querySelector('.toolbar .ftbtn').classList.contains('active')), w + 'px 按篩選小標籤的 ✕ 就移除那個篩選');
     ok(errs.length === 0, w + 'px no console errors ' + JSON.stringify(errs));
     await p.close();
   }
