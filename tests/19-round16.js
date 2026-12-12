@@ -24,9 +24,9 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
 
   // 3. 標記的說明
   await go('#task-t11'); await p.click('.card.mini .taglink'); await W();
-  ok((await txt('.tagmenu .tm-note')) === '標記只有你看得到。之後與他互動時會顯示。', '3 標記替身的說明（第十七版使用者決定保留「他」）');
+  ok((await txt('.tagmenu .tm-note')) === '只有你能看到標記，他出現時會顯示。', '3 標記替身的說明（第十七版使用者決定保留「他」；第三十一版使用者改寫）');
   await act('pick', { id: 'u1' }); await go('#task-t11'); await p.click('.card.mini .taglink'); await W();
-  ok((await txt('.tagmenu .tm-note')) === '標記只有你看得到。之後與他互動時會顯示。', '3 標記本體的說明');
+  ok((await txt('.tagmenu .tm-note')) === '只有你能看到標記，他出現時會顯示。', '3 標記本體的說明');
 
   // 4. 替身確認接案後退出：案件取消
   await fresh('u1'); await go('#task-t11'); await act('acceptMatch', { id: 't11' });

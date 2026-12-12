@@ -28,7 +28,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
     ok(await js(() => { const c = document.querySelector('.card.next'); return c.querySelector('h2').textContent === '本體選了你！' && c.querySelector('.np-lead').textContent === '確認接案？'; }), w + 'px 2 標題「本體選了你！」、副標題「確認接案？」');
     // 3. 等待開工只有標題
     await go('#task-t3');
-    ok(await js(() => { const c = document.querySelector('.card.next'); return c.querySelector('h2').textContent === '等待開工' && c.innerText.trim() === '等待開工'; }), w + 'px 3 等待開工卡不寫開工時間');
+    ok(await js(() => { const c = document.querySelector('.card.next'); return c.querySelector('h2').textContent === '等待開工' && c.innerText.replace(/\s+/g, ' ').trim() === '等待開工 別忘了出現。' && !/\d\d:\d\d|開工時間/.test(c.innerText); }), w + 'px 3 等待開工卡不寫開工時間（第三十一版多了提示字「別忘了出現。」）');
     // 4. 收工卡的「案件失敗：打掃未完成」，要寫原因
     await fresh('u4'); await go('#task-t6');
     ok(await js(() => { const b = document.querySelector('.card.next [data-act="failTask"]'), d = document.querySelector('.card.next [data-act="requestPay"]'); return !!b && b.classList.contains('ghost') && !!b.closest('.btns') && b.closest('.btns') === d.closest('.btns') && !document.querySelector('details.trouble'); }), w + 'px 4 收工卡有「案件失敗：打掃未完成」（第二十九版：外框、和打掃完成放一組），「案件遇到問題？」不再有');

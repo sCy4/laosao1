@@ -82,7 +82,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   const todoRed = await js(() => { document.body.insertAdjacentHTML('beforeend', '<div class="card task" id="x"><div class="tc-bar bottom todo">x</div></div>'); const s = getComputedStyle(document.querySelector('#x .tc-bar')); const r = [s.backgroundColor, s.color]; document.getElementById('x').remove(); return r; });
   const blk = chips.find(c => c[0].includes('tg-black')), tru = chips.find(c => c[0].includes('tg-trust'));
   ok(!!blk && blk[1] === 'rgb(255, 218, 214)' && !!tru && tru[1] === 'rgb(200, 240, 207)' && blk[1] !== todoRed[0] && blk[2] !== todoRed[1], '6 黑名單是淺紅底深色字（和可信賴的淺綠底同一種樣子），和待你處理的白底紅字不同 ' + JSON.stringify([blk, tru, todoRed]));
-  await fresh('u1'); await act('setTag', { uid: 'u3', type: 'black' }); await go('#browse'); await p.click('[data-act="toggleBlack"]'); await W();
+  await fresh('u1'); await act('setTag', { uid: 'u3', type: 'black' }); await go('#browse');
   ok(await js(() => { const g = document.querySelector('[data-id="t2"]').closest('.card.task').querySelector('.tagchip.tg-black'); return !!g && !!g.querySelector('svg'); }), '6 接案頁卡片的黑名單也是書籤符號');
   await fresh('u4'); await act('setTag', { uid: 'u1', type: 'trust' }); await go('#task-t1');
   ok(await js(() => { const n = document.querySelector('.tagnote'); return !!n && n.innerText.startsWith('該案本體是你標記過的人') && !!n.querySelector('.taglink.tg-trust svg'); }), '6 瀏覽別人的案件時（第二十三版：「該案本體是你標記過的人」），提醒你標記過這位本體（書籤符號；第二十九版和資訊卡同一顆標記按鈕）');

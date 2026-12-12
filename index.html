@@ -909,6 +909,8 @@ form[data-form="post"] .two+p.small{margin-top:-12px}
 .tagchip.tg-trust{background:#c8f0cf;color:#00531f}
 .tagchip.tg-black{background:var(--md-error-container);color:var(--md-on-error-container)}
 .tagchip.tg-custom{background:var(--tag-custom);color:var(--on-tag-custom)}
+.tc-tag{display:flex;margin-top:6px;min-width:0;order:3;flex-basis:100%}  /* 第三十一版：案件卡片上標記過的本體，自己一行、在左邊文字的最下面 */
+.tc-tag .tagchip{max-width:100%}
 .tagnote{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border:1px solid var(--md-outline-variant);border-radius:12px;background:var(--md-surface);font-size:14px;line-height:20px;color:var(--md-on-surface)}
 #cmt-sec{scroll-margin-top:72px}  /* 從留言通知捲到留言板時，不被標題欄擋住 */
 .tagmenu{border:1px solid var(--md-outline-variant);border-radius:12px;background:var(--md-surface-container-lowest);box-shadow:var(--md-elev-2);padding:8px 0}
@@ -1285,7 +1287,7 @@ try{const raw=localStorage.getItem(KEY); if(raw) S=JSON.parse(raw);}catch(e){S=n
 if(!S||S.v!==21) S=seed();
 if(!S.notes)S.notes=[];
 if(!S.favs)S.favs={};
-function freshUI(){const kept=loadFilter()||{f:fdef(),sort:'start',dir:'asc'};return {tab:'browse',view:'list',detailId:null,mineRole:null,meSub:'main',cdraft:{},cimg:{},endDraft:null,showBlack:false,expanded:{},tagMenu:null,tagCustom:false,pf:pfdef(),histSeg:'all',q:'',sort:kept.sort,dir:kept.dir,f:kept.f,modal:null,pending:null,top:false,routed:false};}
+function freshUI(){const kept=loadFilter()||{f:fdef(),sort:'start',dir:'asc'};return {tab:'browse',view:'list',detailId:null,mineRole:null,meSub:'main',cdraft:{},cimg:{},endDraft:null,expanded:{},tagMenu:null,tagCustom:false,pf:pfdef(),histSeg:'all',q:'',sort:kept.sort,dir:kept.dir,f:kept.f,modal:null,pending:null,top:false,routed:false};}
 let ui=freshUI();
 let warned=false;
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){if(!warned){warned=true;toast('照片太多，瀏覽器存不下；重新整理後新照片會消失');}}}
@@ -1357,7 +1359,7 @@ function barText(t,id){
   if(s==='assigned'&&r!=='viewer'){
     if(now()<t.start)return when(t);
     if(r==='worker')return '打掃完成後請按「打掃完成」';
-    return now()<t.end?'打掃中':'已過結束時間，替身還沒按完成';
+    return now()<t.end?'打掃中':'等待替身交代結果';  /* 第三十一版：和詳情頁的卡片標題一樣 */
   }
   if(s==='cancelled'){const k=endShort(t,r);return '已取消'+(k?'・'+k:'');}
   if(r!=='viewer'){
@@ -1572,7 +1574,8 @@ function taskCard(t,opt){
     '<div class="tc-row"><div class="tc-main">'+
       '<div class="tc-place">'+esc(t.building)+'</div>'+(boss?'<div class="tc-who">本體 '+esc(boss.name)+'</div>':'')+
       (t.gender==='不限'?'':'<div class="tc-g">'+genderText(t.gender)+'</div>')+
-    '</div><div class="tc-side"><div class="tc-bottom">'+(opt.own&&isBlackPoster(t)?tagChip(tagOf(t.poster)):'')+
+      (S.me&&!own&&tagOf(t.poster)?'<div class="tc-tag">'+tagChip(tagOf(t.poster))+'</div>':'')+  /* 第三十一版：標記過的本體，標記放在左邊文字最下面（放右邊像價格的備註）；黑名單也照樣顯示 */
+    '</div><div class="tc-side"><div class="tc-bottom">'+
       '<span class="price">'+(price?ntd(price):'<span class="muted">自由出價</span>')+'</span></div></div></div></div>'+
     bar+'</div>';  /* 第二十四版：拿掉卡片底部的賴帳（被標上時還沒開工的案件都取消了，也不能再發案） */
 }
@@ -1615,13 +1618,10 @@ function matchBrowse(t,f){
   if(q&&(t.building+' '+t.meet+' '+t.note).toLowerCase().indexOf(q)<0)return false;
   return true;
 }
-/* 你標記為黑名單的本體：接案頁預設不顯示這些本體的案件 */
-function isBlackPoster(t){if(!S.me||t.poster===S.me)return false;const g=tagOf(t.poster);return !!g&&g.type==='black';}
-function browseVisible(t){return ui.showBlack||!isBlackPoster(t);}
-function fdHits(){const f=ui.fd||ui.f;return S.tasks.filter(t=>t.status==='open'&&matchBrowse(t,f)&&browseVisible(t)).length;}  /* 篩選視窗底下的「x 個符合的案件」（還沒按套用也算） */
+/* 第三十一版：不再隱藏黑名單本體的案件，卡片上有標記，讓使用者自己判斷 */
+function fdHits(){const f=ui.fd||ui.f;return S.tasks.filter(t=>t.status==='open'&&matchBrowse(t,f)).length;}  /* 篩選視窗底下的「x 個符合的案件」（還沒按套用也算） */
 function browseList(){
-  const match=S.tasks.filter(t=>t.status==='open'&&matchBrowse(t)),hid=match.filter(isBlackPoster).length;
-  const list=match.filter(browseVisible);
+  const list=S.tasks.filter(t=>t.status==='open'&&matchBrowse(t));
   const s=ui.sort,sg=ui.dir==='asc'?1:-1;
   list.sort((a,b)=>{
     if(s==='price'){
@@ -1632,11 +1632,10 @@ function browseList(){
     if(s==='created')return sg*(a.createdAt-b.createdAt)||a.start-b.start;
     return sg*(a.start-b.start);
   });
-  const total=S.tasks.filter(t=>t.status==='open'&&browseVisible(t)).length;
-  const blackLine=hid?'<div class="small muted">'+(ui.showBlack?'正在顯示黑名單本體的案件。<button class="link-btn" data-act="toggleBlack">隱藏</button>':'已隱藏 '+hid+' 個黑名單本體的案件。<button class="link-btn" data-act="toggleBlack">顯示</button>')+'</div>':'';
+  const total=S.tasks.filter(t=>t.status==='open').length;
   return '<div class="bl-head"><button class="sortbtn" data-act="openSort" aria-haspopup="dialog" aria-label="排序，目前是'+sortText()+'">'+IC.sort+'<span>'+sortText()+'</span></button>'+
     '<span class="small muted bl-count">'+(list.length===total?total+' 件':'符合 '+list.length+' 件（共 '+total+' 件）')+'</span></div>'+
-    (filterCount()?'<div class="fchips" role="group" aria-label="目前套用的篩選">'+filterChips()+'</div>':'')+blackLine+
+    (filterCount()?'<div class="fchips" role="group" aria-label="目前套用的篩選">'+filterChips()+'</div>':'')+
   (list.length?list.map(t=>taskCard(t,{own:true})).join(''):'<div class="empty"><b>沒有符合條件的案件</b><button class="btn ghost sm" data-act="resetAll">清除搜尋和篩選</button></div>');
 }
 /* 目前套用的篩選，每一種一個小標籤，按 ✕ 就移除那一種 */
@@ -1780,13 +1779,11 @@ function bankView(){
       '<div class="field"><label for="b-code">銀行</label><select id="b-code" name="code"><option value="">請選擇銀行</option>'+Object.keys(BANKS).map(k=>'<option value="'+k+'"'+(k===b.code?' selected':'')+'>'+k+' '+BANKS[k]+'</option>').join('')+'</select></div>'+
       '<div class="field"><label for="b-acct">帳號</label><input id="b-acct" name="acct" inputmode="numeric" value="'+esc(b.acct)+'"></div>'+
       '<div class="field"><label for="b-name">戶名</label><input id="b-name" name="bname" value="'+esc(b.name)+'"></div>'+
-      '<button class="btn block" type="submit">儲存</button>'+
-      (m.bank?'<button class="btn quiet" type="button" data-act="removeBank">移除</button>':'')+'</form>':'')+
+      pair(m.bank?'<button class="btn ghost block" type="button" data-act="removeBank">移除</button>':'','<button class="btn block" type="submit">儲存</button>')+'</form>':'')+  /* 第三十一版：移除在左、儲存在右 */
     accHead('linepay','LINE Pay',lp?'已設定':'',open==='linepay')+
     (open==='linepay'?'<div class="acc-b stack">'+
       (lp?'<img class="qr" src="'+lp.qr+'" alt="你的 LINE Pay 收款碼" data-act="viewImg">':'')+
-      '<label class="btn block'+(lp?' ghost':'')+'" for="lp-f">'+(lp?'換一張收款碼':'上傳收款碼')+'<input class="vh" id="lp-f" type="file" accept="image/*" data-upload="linepay"></label>'+
-      (lp?'<button class="btn quiet" type="button" data-act="removeLinePay">移除</button>':'')+'</div>':'')+
+      pair(lp?'<button class="btn ghost block" type="button" data-act="removeLinePay">移除</button>':'','<label class="btn block" for="lp-f">'+(lp?'換一張收款碼':'上傳收款碼')+'<input class="vh" id="lp-f" type="file" accept="image/*" data-upload="linepay"></label>')+'</div>':'')+
   '</div>';
 }
 function profileView(){
@@ -1843,7 +1840,7 @@ function meView(){
   '<li>開工前，本體和替身都可以取消。</li><li>本體選了替身之後，替身要在開工前確認接案，開工時還沒確認，案件會自動取消。本體選擇 1 小時後，可以重新選擇替身。</li><li>開工時間結束 24 小時後，替身還沒按「打掃完成」，會自動算打掃完成。</li><li>替身打掃完成後，本體要在 7 天內付款或回報打掃未完成，不然會被標上「賴帳」：還沒開工的案件都會自動取消，而且不能再發案（接案不受影響）；付款並由替身確認收款後就會拿掉。</li><li>本體認為打掃未完成時，要等開工時間結束 24 小時後，才能選「打掃未完成：拒絕付款」，並寫下原因、附上照片。</li>'+
   '<li>付款要雙方都確認：本體按「我已付款」，替身按「我已收款」。</li><li>打掃證明和留言板的照片只有雙方看得到，案件完成或取消 7 天後自動刪除。</li>'+
   '<li>平台不經手款項，本體驗收後直接付款給替身。</li>'+
-  '<li>可以標記合作過的人（可信賴、黑名單或自訂內容），只有你自己看得到。案件大廳不會顯示你標記為黑名單的本體的案件。</li>'+
+  '<li>可以標記合作過的人（可信賴、黑名單或自訂內容），只有你自己看得到。之後在案件大廳的案件卡片和案件裡，都會看到你的標記。</li>'+
   '<li>平台以信任為基礎，不處理糾紛。遇到問題請先在留言板溝通。</li></ul></details>'+
   '<button class="btn ghost block" data-act="logout">登出</button>';
 }
@@ -1952,18 +1949,19 @@ function tagChip(g){
    按了跳出浮動選單（不再在原位往下展開），選單第一行寫完整的標記內容，看得到全部的字 */
 function tagLine(uid,who){
   const g=tagOf(uid),open=ui.tagMenu===uid;
-  const note='標記只有你看得到。之後與他互動時會顯示。';  /* 第十七版使用者決定保留「他」：被標記的人之後可能是替身也可能是本體 */
+  const note='只有你能看到標記，他出現時會顯示。';  /* 第三十一版使用者的原句（第十七版起這裡保留「他」：被標記的人之後可能是替身也可能是本體） */
   return '<span class="tagline"><span class="tagwrap">'+
     '<button class="taglink'+(g?' tagged tg-'+g.type:'')+'" data-act="tagMenu" data-uid="'+uid+'" aria-haspopup="menu" aria-expanded="'+open+'" aria-label="'+(g?'更改標記，目前是「'+esc(tagText(g))+'」':'標記這位'+(who||''))+'">'+
       IC.bookmark+'<span class="tg-lbl">'+(g?'<span class="vh">你的標記：</span>'+esc(tagText(g)):'標記')+'</span></button>'+
     (open?tagMenuHTML(uid,g,note):'')+'</span></span>';
 }
 function tagMenuHTML(uid,g,note){
-  return '<div class="tagmenu" role="menu">'+(g?'<p class="tm-full tg-'+g.type+'">'+IC.bookmark+'<span>'+esc(tagText(g))+'</span></p>':'')+(note?'<p class="tm-note small muted">'+note+'</p>':'')+
+  return '<div class="tagmenu" role="menu">'+(g?'<p class="tm-full tg-'+g.type+'">'+IC.bookmark+'<span>'+esc(tagText(g))+'</span></p>':'')+
       '<button role="menuitemradio" aria-checked="'+(!!g&&g.type==='trust')+'" data-act="setTag" data-uid="'+uid+'" data-type="trust"><span class="tm-dot trust"></span>可信賴'+(g&&g.type==='trust'?'<span class="tm-check">✓</span>':'')+'</button>'+
       '<button role="menuitemradio" aria-checked="'+(!!g&&g.type==='black')+'" data-act="setTag" data-uid="'+uid+'" data-type="black"><span class="tm-dot black"></span>黑名單'+(g&&g.type==='black'?'<span class="tm-check">✓</span>':'')+'</button>'+
       (ui.tagCustom?'<form data-form="tag" data-uid="'+uid+'" class="tm-custom" data-errafter novalidate><input name="text" maxlength="30" placeholder="輸入自訂內容" aria-label="自訂標記內容" value="'+esc(g&&g.type==='custom'?g.text:'')+'"><button class="btn sm" type="submit">儲存</button></form>'
         :'<button role="menuitemradio" aria-checked="'+(!!g&&g.type==='custom')+'" data-act="tagCustom" data-uid="'+uid+'"><span class="tm-dot custom"></span>'+(g&&g.type==='custom'?'更改自訂內容…':'自訂內容…')+'</button>')+
+      (note?'<p class="tm-note small muted">'+note+'</p>':'')+  /* 第三十一版：說明移到最下面（撤銷標記上面） */
       (g?'<button role="menuitem" class="tm-remove" data-act="untag" data-uid="'+uid+'">撤銷標記</button>':'')+
     '</div>';
 }
@@ -2107,12 +2105,12 @@ function nextStep(t,r){
   }
   if(t.status==='assigned'){
     const begun=now()>=t.start,over=now()>=t.end,autoAt=fmtTime(autoDoneAt(t));
-    if(r==='worker'&&!begun)return card('等待開工','',false);  /* 第二十六版；第二十七版不寫開工時間（摘要卡已經有） */
+    if(r==='worker'&&!begun)return card('等待開工','',false,'別忘了出現。');  /* 第三十一版：卡片最下面的提示字（使用者的原句是「別忘了出現」） */  /* 第二十六版；第二十七版不寫開工時間（摘要卡已經有） */
     if(r==='worker')return card('收工','<p class="np-lead">打掃完成了嗎？</p>'+photoBlock(t,true)+
       pair('<button class="btn ghost block" data-act="failTask" data-id="'+t.id+'">案件失敗：打掃未完成</button>','<button class="btn block" data-act="requestPay" data-id="'+t.id+'">打掃完成</button>')+
       (over?'<p class="small muted">將在 '+span(autoDoneAt(t)-now())+'後默認為打掃完成。</p>':''),true);  /* 第二十七版：「案件失敗：打掃未完成」從「案件遇到問題？」移到這裡 */
     /* 第三十版：打掃中「打掃中…／完成後將通知你。」；過了結束時間「等待替身交代結果／打掃已結束。」 */
-    if(r==='poster')return card(over?'等待替身交代結果':begun?'打掃中…':'待開工','<p class="small muted">'+(over?'打掃已結束。':'完成後將通知你。')+'</p>',false);
+    if(r==='poster')return card(over?'等待替身交代結果':begun?'打掃中…':'等待開工','<p class="small muted">'+(over?'打掃已結束。':'完成後將通知你。')+'</p>',false);
     return '';
   }
   if(payStage(t)){
@@ -2203,7 +2201,8 @@ function detailView(){
   const debt=debtor(t.poster)&&t.poster===S.me?'<div class="banner bad debtnote">'+NOPOST+'</div>':'';  /* 第二十四版：只有本體自己看得到（還沒開工的案件都已取消；已經開工的不讓替身知道，給本體改過的機會） */
   if(early)out.push(summaryCard(t),debt,ns.replace('class="card next','class="card next early'));
   else out.push(ns,summaryCard(t),debt);
-  if(r==='viewer'){const g=tagOf(t.poster);if(g)out.push('<div class="tagnote"><span>該案本體是你標記過的人</span>'+tagLine(t.poster,'本體')+'</div>');  /* 第二十三版：白底外框（灰底留給「你的下一步」）；第二十九版：標記和其他地方一樣在右邊，按了看完整內容 */}
+  const posterCard=w&&r==='worker'&&t.status!=='pending';  /* 替身確認接案後才有本體資訊卡 */
+  if(S.me&&r!=='poster'&&!posterCard){const g=tagOf(t.poster);if(g)out.push('<div class="tagnote"><span>該案本體是你標記過的人</span>'+tagLine(t.poster,'本體')+'</div>');  /* 第二十三版：白底外框（灰底留給「你的下一步」）；第二十九版：標記和其他地方一樣在右邊，按了看完整內容；第三十一版：出過價、被選中（本體選了你！）的替身也看得到，確認接案後改在本體資訊卡 */}
   out.push(commentSection(t,r));
   if(w&&r!=='viewer'&&(t.status!=='pending'||r==='poster'))out.push(r==='poster'?personCard('替身',w,false):personCard('本體',p,false,!!t.defaulted));  /* 本體資訊卡的「賴帳」只在讓本體被標上的那件案件；第二十八版：本體選了替身、等替身確認時就顯示替身資訊卡 */
   out.push(exitArea(t,r));
@@ -2324,7 +2323,7 @@ function introSheet(step){
    學號直接從信箱取得並鎖定；第一次登入的人要先填姓名和性別。原型不會真的寄信，驗證碼直接顯示在畫面上。 */
 function openLogin(why){ui.login={step:'email',sid:''};ui.modal={type:'login',why:why||''};}
 function loginAs(id){S.me=id;const x=u(id);
-  Object.assign(ui,{modal:null,pending:null,login:null,mineRole:null,cdraft:{},cimg:{},endDraft:null,showBlack:false,expanded:{},tagMenu:null,tagCustom:false,pf:loadDraft(id)||pfdef()});
+  Object.assign(ui,{modal:null,pending:null,login:null,mineRole:null,cdraft:{},cimg:{},endDraft:null,expanded:{},tagMenu:null,tagCustom:false,pf:loadDraft(id)||pfdef()});
   if(ui.view==='detail')markSeen(T(ui.detailId));
   save();toast('已用'+x.name+'登入');}
 function sendCode(){const L=ui.login;L.code=String(Math.floor(100000+Math.random()*900000));L.sentAt=now();}
@@ -2634,7 +2633,7 @@ const A={
       t.status='cancelled';t.cancelKind='unpaid';t.cancelAt=now();t.cancelReason='替身表示沒收到款項，結束了案件';
       notify(t.poster,me().name+'結束了案件：沒收到款項',t.id);save();
       const g=tagOf(p.id);
-      if(!(g&&g.type==='black'))ask('要把'+p.name+'加入黑名單嗎？','只有你自己看得到。之後在案件大廳，會自動避開這位本體的案件。','加入黑名單',()=>{
+      if(!(g&&g.type==='black'))ask('要把'+p.name+'加入黑名單嗎？','只有你自己看得到。之後這位本體的案件卡片上會顯示「黑名單」。','加入黑名單',()=>{
         setTagOf(p.id,'black');save();toast('已把'+p.name+'加入黑名單');},false,'先不要');
       else toast('已結束案件');},true);},
   viewImg(d,el){ui.modal={type:'photo',src:el.getAttribute('src'),back:ui.modal&&ui.modal.type==='pay'?ui.modal:null};},
@@ -2649,7 +2648,6 @@ const A={
     else plain();
     return false;},
   rmCimg(d){const a=ui.cimg[d.id]||[];a.splice(Number(d.i),1);},
-  toggleBlack(){ui.showBlack=!ui.showBlack;},
   copy(d){try{navigator.clipboard.writeText(d.v).then(()=>toast('已複製帳號'),()=>toast('無法複製，請手動選取帳號'));}catch(e){toast('無法複製，請手動選取帳號');}return false;}
 };
 

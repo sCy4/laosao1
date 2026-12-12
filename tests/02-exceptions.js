@@ -58,15 +58,12 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   ok((await notes('u2')).some(x => x.includes('案件到了開工時間還沒選替身')), '出過價的替身也收到通知');
   await go('#cancelled'); ok((await main()).includes('已取消・沒有確定替身'), '已取消卡片寫原因：' + (await main()).match(/已取消・\S+/)?.[0]);
 
-  // D. 接案頁避開黑名單本體
+  // D. 黑名單本體的案件（第三十一版使用者決定：不再隱藏，卡片上有標記，讓使用者自己判斷）
   await fresh('u1'); await act('setTag', { uid: 'u3', type: 'black' }); await go('#browse');
   let ids = await js(() => Array.from(document.querySelectorAll('#blist [data-act="open"]')).map(e => e.dataset.id));
-  ok(!ids.includes('t2') && !ids.includes('t7') && (await main()).includes('已隱藏 2 個黑名單本體的案件'), '黑名單本體的案件預設隱藏 ' + ids);  /* 第二十四版：t7 也改成林柏翰的案件 */
-  await p.click('[data-act="toggleBlack"]'); await W();
-  ids = await js(() => Array.from(document.querySelectorAll('#blist [data-act="open"]')).map(e => e.dataset.id));
+  ok(ids.includes('t2') && ids.includes('t7') && !(await main()).includes('已隱藏') && await js(() => !document.querySelector('[data-act="toggleBlack"]')), '黑名單本體的案件照樣顯示，沒有「已隱藏」和顯示按鈕 ' + ids);
   // 第七版：使用者要求標記全站都用書籤符號＋標記內容（和資訊卡的標記同一種樣子），所以卡片上寫「黑名單」（前面是書籤符號，螢幕閱讀器唸「你的標記：黑名單」）
-  ok(ids.includes('t2') && await js(() => { const c = document.querySelector('[data-act="open"][data-id="t2"]').closest('.card.task'), g = c.querySelector('.tagchip.tg-black'); return !!g && !!g.querySelector('svg') && g.textContent === '你的標記：黑名單'; }), '按「顯示」後出現，並標示書籤符號＋「黑名單」');
-  await p.click('[data-act="toggleBlack"]'); await W();
+  ok(ids.includes('t2') && await js(() => { const c = document.querySelector('[data-act="open"][data-id="t2"]').closest('.card.task'), g = c.querySelector('.tagchip.tg-black'); return !!g && !!g.querySelector('svg') && g.textContent === '你的標記：黑名單'; }), '卡片標示書籤符號＋「黑名單」');
 
   // E. 替身：結束案件：無法完成（t6：張書瑋是替身、已開工）
   await fresh('u4'); await go('#task-t6');

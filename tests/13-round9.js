@@ -64,7 +64,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
 
     // 用詞：「接案頁」改叫「案件大廳」
     await go('#me');
-    ok(await js(() => document.querySelector('.rules').textContent.includes('案件大廳不會顯示') && !document.body.innerText.includes('接案頁')), w + 'px 使用規則寫「案件大廳」');
+    ok(await js(() => document.querySelector('.rules').textContent.includes('案件大廳') && !document.querySelector('.rules').textContent.includes('接案頁') && !document.body.innerText.includes('接案頁')), w + 'px 使用規則寫「案件大廳」');
 
     // 2. 替身的「退出案件」收在「案件遇到問題？」裡
     await go('#task-t3');
