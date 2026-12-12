@@ -15,18 +15,11 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
     await p.goto(B + '#browse'); await js(() => { localStorage.clear(); localStorage.setItem('swaptime-intro-v1', '1'); }); await p.reload(); await W(300);
     await act('pick', { id: 'u1' }); await go('#browse');
 
-    // 3. 發案畫面從下面滑上來：底下留一份原本畫面的複本，新畫面蓋上去；關掉時發案畫面往下滑走
-    const open = await js(() => new Promise(res => { document.querySelector('.fab').click(); setTimeout(() => {
-      const g = document.querySelector('.k-ghost.under'), h = document.querySelector('header.top.full'), m = document.querySelector('main.full');
-      res({ ghost: !!g && !!g.querySelector('.card.task') && !g.querySelector('[id]'), anim: !!h && getComputedStyle(h).animationName === 'kSlideUp' && getComputedStyle(m).animationName === 'kSlideUp', moving: !!m && m.getBoundingClientRect().top > 100 }); }, 40); }));
-    ok(open.ghost && open.anim && open.moving, w + 'px 3 按「發案」：發案畫面從下面滑上來，底下是原本的案件大廳 ' + JSON.stringify(open));
-    await W(500);
-    ok(await js(() => !document.querySelector('.k-ghost') && document.querySelector('main.full').getBoundingClientRect().top >= 63 && document.querySelector('main.full').getBoundingClientRect().top < 70), w + 'px 3 滑完之後複本拿掉，發案畫面停在原位');
-    ok(await js(() => { const m = document.querySelector('main.full'); return getComputedStyle(m).backgroundColor === 'rgb(255, 255, 255)' && getComputedStyle(m).position === 'relative'; }), w + 'px 3 發案畫面是不透明的白底（不會透出底下的畫面）');
-    const close = await js(() => new Promise(res => { document.querySelector('[data-act="closePost"]').click(); setTimeout(() => {
-      const g = document.querySelector('.k-ghost.over'); res({ ghost: !!g && !!g.querySelector('form[data-form="post"]'), anim: !!g && getComputedStyle(g).animationName === 'kSlideDown' }); }, 40); }));
-    await W(600);
-    ok(close.ghost && close.anim && await js(() => location.hash === '#browse' && !document.querySelector('.k-ghost')), w + 'px 3 按 ✕：發案畫面往下滑走，回到案件大廳 ' + JSON.stringify(close));
+    // 3. 第三十三版（使用者決定）：發案改成分頁，和其他分頁一樣換頁沒有特效（第十版的滑上來、滑下去和底下的複本都拿掉）
+    const open = await js(() => new Promise(res => { document.querySelector('nav.tabs [data-v="post"]').click(); setTimeout(() => {
+      const m = document.querySelector('main'); res({ ghost: !!document.querySelector('.k-ghost'), anim: getComputedStyle(m).animationName, top: Math.round(m.getBoundingClientRect().top), form: !!document.querySelector('form[data-form="post"]'), tabs: !!document.querySelector('nav.tabs') }); }, 40); }));
+    ok(!open.ghost && open.anim === 'none' && open.top >= 63 && open.top < 70 && open.form && open.tabs, w + 'px 3 按「發案」分頁：直接換頁，沒有滑動和複本 ' + JSON.stringify(open));
+    await go('#browse');
 
     // 4. 標記「自訂內容」：第十版是淡黃色；第十一版使用者改成淡藍色。仍要和提示框（淡紫、淺藍紫）、本體標籤（琥珀）不一樣
     await go('#task-t1');  /* 示範資料：王小明把林柏翰標成自訂內容 */
@@ -47,14 +40,6 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
     ok(await js(() => { const b = document.querySelector('[data-act="acceptPrice"]'), r = b.getBoundingClientRect(), n = document.querySelector('nav.tabs').getBoundingClientRect(); return r.bottom <= n.top; }), w + 'px 5 加了進度條之後，出價的按鈕仍在第一屏');
 
     ok(errs.length === 0, w + 'px no console errors ' + JSON.stringify(errs));
-    await p.close();
-  }
-  // 手機設定「減少動態效果」時不滑動
-  {
-    const p = await (await b.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' })).newPage();
-    await p.goto(B + '#browse'); await p.evaluate(() => { localStorage.clear(); localStorage.setItem('swaptime-intro-v1', '1'); }); await p.reload(); await p.waitForTimeout(300);
-    const r = await p.evaluate(() => new Promise(res => { document.querySelector('.fab').click(); setTimeout(() => res(!document.querySelector('.k-ghost') && getComputedStyle(document.querySelector('header.top')).animationName === 'none'), 30); }));
-    ok(r, '減少動態效果：發案畫面直接出現，不滑動');
     await p.close();
   }
   console.log(fails ? fails + ' FAILED' : 'ALL PASSED');

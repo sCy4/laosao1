@@ -34,7 +34,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
     ok(n.above && n.bg === 'rgb(230, 232, 238)' && n.sh === 'none', w + 'px 2 你的下一步在摘要卡上面、灰底 ' + JSON.stringify(n));
     // 3. 發案按鈕：主色實心
     await go('#browse');
-    ok(await js(() => { const f = getComputedStyle(document.querySelector('.fab')); return f.backgroundColor === 'rgb(0, 99, 156)' && f.color === 'rgb(255, 255, 255)'; }), w + 'px 3 發案按鈕是主色實心');
+    ok(await js(() => { const t = document.querySelector('nav.tabs [data-v="post"]'), bs = Array.from(document.querySelectorAll('nav.tabs button')); return !document.querySelector('.fab') && bs.indexOf(t) === 1; }), w + 'px 3 發案在下方分頁的中間（第三十三版：右下角的發案按鈕改成分頁）');
     // 4. 付款進度（t8：王小明是本體，待驗收與付款）。第二十二版：付款改在下方彈窗；彈窗蓋住摘要卡，所以彈窗裡寫金額
     await go('#task-t8');
     await p.click('.card.next [data-act="confirmDone"]'); await W();

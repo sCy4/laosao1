@@ -66,11 +66,12 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
 
   // 4. 賴帳的人不能發案（張書瑋，示範資料裡被標上賴帳）
   await fresh('u4'); await go('#browse');
-  ok(await js(() => !!document.querySelector('.fab')), '4 案件大廳仍有發案按鈕');
-  await p.click('.fab'); await W();
-  const sh = await txt('.sheet');
-  ok(sh.includes('目前不能發案') && sh.includes(NOPOST) && sh.includes('查看逾期的案件') && sh.includes('關閉') && (await js(() => location.hash)) === '#browse', '4 按發案：跳出「目前不能發案」，不會打開發案畫面');
-  await p.click('.sheet [data-act="ok"]'); await W(300);
+  // 第三十三版：發案改成分頁，賴帳的人按「發案」分頁看到的是「目前不能發案」的說明（原本是跳出視窗）
+  ok(await js(() => !!document.querySelector('nav.tabs [data-v="post"]')), '4 下方分頁仍有發案');
+  await p.click('nav.tabs [data-v="post"]'); await W();
+  const sh = await txt('main');
+  ok(sh.includes('目前不能發案') && sh.includes(NOPOST) && sh.includes('查看逾期的案件') && !(await js(() => !!document.querySelector('form[data-form="post"]'))), '4 按發案：寫「目前不能發案」，沒有發案表單');
+  await p.click('main [data-act="open"]'); await W(300);
   ok((await js(() => location.hash)) === '#task-t12', '4 「查看逾期的案件」打開讓你被標上賴帳的案件');
   await go('#post');
   ok((await txt('main')).includes('目前不能發案') && !(await js(() => !!document.querySelector('form[data-form="post"]'))), '4 直接打開發案網址：沒有發案表單');
@@ -98,18 +99,18 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   // 付款、替身確認收款後就可以再發案
   await fresh('u4'); await go('#task-t12'); await p.click('.card.next [data-act="confirmDone"]'); await W();
   await js(() => { const r = document.querySelector('.sheet input[name=method][value=linepay]') || document.querySelector('.sheet input[name=method]'); r.checked = true; }); await p.click('.sheet form[data-form="pay"] button[type="submit"]'); await W();
-  await go('#browse'); await p.click('.fab'); await W(400);
-  ok((await js(() => location.hash)) === '#browse' && (await txt('.sheet')).includes('目前不能發案'), '4 只按了我已付款還不行（替身還沒確認收款）');
-  await act('close'); await act('pick', { id: 'u2' }); await go('#task-t12'); await p.click('[data-act="received"]'); await W(); await p.click('.sheet [data-act="ok"]'); await W();
+  await go('#browse'); await p.click('nav.tabs [data-v="post"]'); await W(400);
+  ok((await txt('main')).includes('目前不能發案'), '4 只按了我已付款還不行（替身還沒確認收款）');
+  await act('pick', { id: 'u2' }); await go('#task-t12'); await p.click('[data-act="received"]'); await W(); await p.click('.sheet [data-act="ok"]'); await W();
   ok((await notes('u4')).includes('替身已確認收款，案件完成，「賴帳」標記已經拿掉，可以再發案了'), '4 標記拿掉時通知「可以再發案了」');
-  await act('pick', { id: 'u4' }); await go('#browse'); await p.click('.fab'); await W(600);
+  await act('pick', { id: 'u4' }); await go('#browse'); await p.click('nav.tabs [data-v="post"]'); await W(600);
   ok((await js(() => location.hash)) === '#post' && (await js(() => !!document.querySelector('form[data-form="post"]'))), '4 標記拿掉後可以發案');
   // 新被標上賴帳：通知寫不能發案（t4：王小明是本體）
   await fresh('u1'); await ff(7 * 1440 + 60); await go('#browse');
   ok((await notes('u1')).includes('7 天內沒有付款或回報打掃未完成，你已被標上「賴帳」：還沒開工的案件都已取消，也不能發案，付款並由替身確認收款後就會拿掉'), '4 標上賴帳的通知寫不能發案');
-  await p.click('.fab'); await W();
-  ok((await txt('.sheet')).includes('目前不能發案'), '4 新被標上賴帳的人也不能發案');
-  await act('close'); await go('#me');
+  await p.click('nav.tabs [data-v="post"]'); await W();
+  ok((await txt('main')).includes('目前不能發案'), '4 新被標上賴帳的人也不能發案');
+  await go('#me');
   ok(await js(() => /不能再發案（接案不受影響）/.test(document.querySelector('.rules').textContent)), '4 使用規則寫賴帳不能發案');
 
   ok(errs.length === 0, 'no console errors ' + JSON.stringify(errs));

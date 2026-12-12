@@ -24,11 +24,12 @@ const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++
   ok((await hash()) === '' && (await txt()).includes('案件大廳'), 'guest lands on 案件大廳');
   ok(await p.isVisible('header [data-act="login"]'), 'header shows 登入 for guest');
   const tabs = await p.$$eval('nav.tabs button span:not(.badge)', els => els.map(e => e.textContent));
-  ok(JSON.stringify(tabs) === JSON.stringify(['案件大廳','我的案件','我的']) && await p.isVisible('.fab'), 'tabs = ' + tabs.join('/') + '，右下角有「發案」按鈕');
+  // 第三十三版（使用者決定）：「發案」改回分頁、放在中間，「我的」移到標題欄右上角（右下角的發案按鈕拿掉）
+  ok(JSON.stringify(tabs) === JSON.stringify(['案件大廳','發案','我的案件']) && !(await p.$('.fab')), 'tabs = ' + tabs.join('/') + '，沒有右下角的發案按鈕');
   await shot('01-guest-browse');
 
   // guest -> 發案 : route + login modal, then login resumes on 發案
-  await click('.fab');
+  await click('nav.tabs [data-v="post"]');
   ok((await hash()) === '#post', 'guest tap 發案 -> #post');
   ok(await p.isVisible('.sheet form[data-form="loginEmail"]'), 'login modal opens (school email)');
   ok((await p.innerText('.sheet')).includes('登入後才能發案'), 'login modal explains why');
@@ -38,8 +39,7 @@ const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++
   await p.fill('#lg-code', code); await p.waitForTimeout(200);
   ok((await txt()).includes('發布案件'), 'after login (school email + code), lands on 發案 form');
 
-  // 我的案子（第九版：發案畫面是全螢幕、沒有下方分頁，先按左上 ✕ 關掉）
-  await click('header [data-act="closePost"]'); await W(500);
+  // 我的案子（第三十三版：發案是分頁，直接換分頁）
   await click('nav.tabs [data-v="mine"]');
   ok((await hash()) === '#mine', '#mine');
   const mine = await txt();
@@ -99,8 +99,8 @@ const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++
   ok((await hash()) === '#browse', 'back from notification task -> #browse');
 
   // 我的 -> 歷史紀錄 -> card -> back -> 歷史紀錄
-  await click('nav.tabs [data-v="me"]');
-  ok((await hash()) === '#me' && (await txt()).includes('收款方式'), '我的 tab page');
+  await click('header [data-act="mePage"]');
+  ok((await hash()) === '#me' && (await txt()).includes('收款方式'), '我的（第三十三版：標題欄右上角）');
   await shot('08-me', true);
   await click('[data-act="past"]');
   ok((await hash()) === '#past', '#past');
@@ -132,7 +132,7 @@ const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++
   await click('[data-act="openDemo"]'); await click('[data-act="nowReset"]'); await click('.sheet [data-act="close"]');
 
   // post a task -> detail -> back -> 我的案子 / 我發的（第十版：發案按鈕只在案件大廳）
-  await click('nav.tabs [data-v="browse"]'); await click('.fab'); await W(300);
+  await click('nav.tabs [data-v="post"]'); await W(300);
   await p.fill('#p-b', '第一宿舍'); await p.fill('#p-meet', '第一宿舍大廳'); await p.fill('#p-budget', '250');
   await click('form[data-form="post"] button[type="submit"]'); await W(300);
   ok((await p.$eval('.sheet', e => e.innerText)).includes('確認發布？') && !(await p.$eval('.sheet', e => e.innerText)).includes('發布後不能修改'), 'confirm sheet before posting（第十四版拿掉「發布後不能修改」）');
@@ -148,7 +148,7 @@ const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++
   ok((await hash()) === '#mine', 'after 拒絕 -> back to #mine');
 
   // logout -> browse ; guest hits #me via URL -> gate
-  await click('nav.tabs [data-v="me"]'); await click('[data-act="logout"]'); await W(300);
+  await click('header [data-act="mePage"]'); await click('[data-act="logout"]'); await W(300);
   ok((await hash()) === '#browse' && await p.isVisible('header [data-act="login"]'), 'logout -> #browse as guest');
   await p.goto(BASE + '#me'); await W(300);
   ok((await txt()).includes('登入後才能管理'), 'guest opening #me sees login prompt page');

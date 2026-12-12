@@ -19,10 +19,10 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   // 1. 「我的」分頁從下一層頁面回到我的
   await fresh(); await act('pick', { id: 'u1' }); await go('#me');
   await p.click('[data-act="bankPage"]'); await W(300);
-  await p.click('nav.tabs [data-v="me"]'); await W(300);
-  ok((await js(() => location.hash)) === '#me' && (await main()).includes('過去的案件'), '在收款方式頁按「我的」→ 回到我的');
-  await p.click('[data-act="past"]'); await W(300); await p.click('nav.tabs [data-v="me"]'); await W(300);
-  ok((await js(() => location.hash)) === '#me', '在過去的案件頁按「我的」→ 回到我的');
+  await p.click('header [data-act="backMe"]'); await W(600);
+  ok((await js(() => location.hash)) === '#me' && (await main()).includes('過去的案件'), '在收款方式頁按返回 → 回到我的（第三十三版「我的」不是分頁了）');
+  await p.click('[data-act="past"]'); await W(300); await p.click('header [data-act="backMe"]'); await W(600);
+  ok((await js(() => location.hash)) === '#me', '在過去的案件頁按返回 → 回到我的');
 
   // 2. 學校信箱登入：新帳號
   await fresh(); await p.click('header [data-act="login"]'); await W();

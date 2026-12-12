@@ -504,32 +504,11 @@ body:has(header.top.scrolled)::before{background:var(--md-surface-container)}
 @media (max-width:360px){header.top{padding:8px 16px 8px 12px}.hd-brand .brand{font-size:20px}header.top .icon-btn{width:40px;height:40px}}
 .icon-btn{width:40px;height:40px;color:var(--md-on-surface-variant)}
 header.top .icon-btn{color:var(--md-on-surface-variant)}
-.hd-act .bell{margin-right:-4px}  /* 鈴鐺、登入和下面卡片的右邊對齊（原本太靠右） */
+.hd-act .bell+.icon-btn,.hd-act>.icon-btn:last-child{margin-right:-4px}  /* 最右邊的圖示（第三十三版是「我的」）、登入和下面卡片的右邊對齊 */
+.hd-act{gap:0}  /* 第三十三版：鈴鐺和「我的」兩個圖示並排 */
 .nbadge.hdr{top:6px;right:auto;left:21px;min-width:16px;height:16px;padding:0 4px;border:0;border-radius:8px;font-size:12px;line-height:16px}
 header.top.sub{justify-content:flex-start;padding:8px 4px}
 @media (max-width:360px){header.top.sub{padding:8px 4px}}
-/* 發案畫面（M3 full-screen dialog）：左上 ✕、標題「發案」，沒有下方分頁 */
-.hd-title{margin-left:4px;font-size:22px;line-height:28px;font-weight:400;color:var(--md-on-surface)}
-main.full{padding-bottom:32px;position:relative;z-index:1;background:var(--md-surface);min-height:calc(100vh - 64px)}
-.k-ghost{position:fixed;inset:0;overflow:hidden;pointer-events:none;background:var(--md-surface)}
-.k-ghost.under{z-index:0}
-.k-ghost.over{z-index:19;animation:kSlideDown .25s var(--md-ease-accel,cubic-bezier(.3,0,.8,.15)) forwards}
-.k-ghost-app{max-width:480px;margin:0 auto;min-height:100%;display:flex;flex-direction:column}
-header.top.full.slide-up,main.full.slide-up{animation:kSlideUp .3s var(--md-ease-decel) backwards}
-@keyframes kSlideUp{from{transform:translateY(100vh)}}
-@keyframes kSlideDown{to{transform:translateY(100vh)}}
-@media (prefers-reduced-motion:reduce){header.top.full.slide-up,main.full.slide-up,.k-ghost.over{animation:none}}
-/* 發案按鈕（M3 extended FAB）：右下角、下方分頁上面；對齊 480px 欄位的右邊 */
-.fab{position:fixed;z-index:7;right:max(16px,calc(50vw - 224px));bottom:calc(96px + env(safe-area-inset-bottom,0px));overflow:hidden;display:inline-flex;align-items:center;gap:12px;height:56px;padding:0 20px 0 16px;border:0;border-radius:16px;
-  background:var(--md-primary-container);color:var(--md-on-primary-container);font:inherit;font-size:14px;line-height:20px;font-weight:500;letter-spacing:.1px;box-shadow:var(--md-elev-3);cursor:pointer}
-@media (hover:hover){.fab:hover{background-image:linear-gradient(var(--st-p-hover),var(--st-p-hover))}}
-.fab:focus-visible{outline:3px solid var(--md-secondary);outline-offset:2px}
-.fab svg{flex:none}
-.fab span{max-width:4em;overflow:hidden;white-space:nowrap;transition:max-width .2s var(--md-ease),opacity .15s linear}
-.fab.mini{gap:0;padding:0 16px}
-.fab.mini span{max-width:0;opacity:0}
-@media (prefers-reduced-motion:reduce){.fab span{transition:none}}
-main.has-fab{padding-bottom:176px}  /* 最下面的卡片和示範工具不會被發案按鈕蓋住 */
 /* 案件詳情的「⋮」選單（M3 menu） */
 .morewrap{position:relative;flex:none}
 .moremenu{position:absolute;right:4px;top:calc(100% + 2px);z-index:8;min-width:168px;display:flex;flex-direction:column;padding:8px 0;border-radius:4px;background:var(--md-surface-container);box-shadow:var(--md-elev-2);animation:kMenu .15s var(--md-ease-decel)}
@@ -1098,10 +1077,6 @@ nav.tabs .upd-dot.tab{position:absolute;top:12px;left:calc(50% - 26px);width:10p
 .card.next,.card.next.act{background:var(--md-surface-container-high);border-color:transparent;box-shadow:none;--field-bg:var(--md-surface-container-high)}
 .card.next .chosen{background:var(--md-surface-container-lowest)}
 /* 3. 發案按鈕更明顯：主色實心 */
-.fab{background:var(--md-primary);color:var(--md-on-primary);font-size:16px;font-weight:700;height:60px;padding:0 24px 0 18px;border-radius:18px}
-.fab svg{width:26px;height:26px}
-.fab.mini{padding:0 17px}
-@media (hover:hover){.fab:hover{background-image:linear-gradient(rgba(255,255,255,.08),rgba(255,255,255,.08))}}
 /* 4. 付款進度：兩格的進度條 */
 .steps.pay{grid-template-columns:repeat(2,1fr);margin:4px 0 4px}
 /* 1. 學號・性別・系級盡量不換行：放不下才用「…」 */
@@ -1202,6 +1177,7 @@ const IC={
   lobby:'<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><g transform="translate(12 12) scale(1.118) translate(-12 -11.5)"><path class="i-o" d="m12 5.69 5 4.5V18h-2v-6H9v6H7v-7.81l5-4.5M12 3 2 12h3v8h6v-6h2v6h6v-8h3L12 3z"/><path class="i-f" d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></g></svg>',  /* 案件大廳：房子（Material 的 home，第二十四版使用者要求像社群平台的「主頁」） */
   add:'<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>',
   x:'<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>',
+  postTab:'<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><g transform="translate(12 12) scale(.95) translate(-12 -12)"><path class="i-o" d="M13 7h-2v4H7v2h4v4h2v-4h4v-2h-4V7zm-1-5C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/><path class="i-f" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm5 11h-4v4h-2v-4H7v-2h4V7h2v4h4v2z"/></g></svg>',  /* 第三十三版：發案分頁的圖示（Material add_circle，選中時實心） */
   user:'<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><g transform="translate(12 12) scale(1.125) translate(-12 -12)"><path class="i-o" d="M12 5.9a2.1 2.1 0 1 1 0 4.2 2.1 2.1 0 0 1 0-4.2m0 9c2.97 0 6.1 1.46 6.1 2.1v1.1H5.9V17c0-.64 3.13-2.1 6.1-2.1M12 4C9.79 4 8 5.79 8 8s1.79 4 4 4 4-1.79 4-4-1.79-4-4-4zm0 9c-2.67 0-8 1.34-8 4v3h16v-3c0-2.66-5.33-4-8-4z"/><path class="i-f" d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></g></svg>',
   pen:'<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM5.92 19H5v-.92l9.06-9.06.92.92L5.92 19zM20.71 5.63l-2.34-2.34a.996.996 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83a.996.996 0 0 0 0-1.41z"/></svg>',
   clock:'<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/></svg>',
@@ -1289,7 +1265,7 @@ try{const raw=localStorage.getItem(KEY); if(raw) S=JSON.parse(raw);}catch(e){S=n
 if(!S||S.v!==21) S=seed();
 if(!S.notes)S.notes=[];
 if(!S.favs)S.favs={};
-function freshUI(){const kept=loadFilter()||{f:fdef(),sort:'start',dir:'asc'};return {tab:'browse',view:'list',detailId:null,mineRole:null,meSub:'main',cdraft:{},cimg:{},endDraft:null,expanded:{},tagMenu:null,tagCustom:false,pf:pfdef(),histSeg:'all',q:'',sort:kept.sort,dir:kept.dir,f:kept.f,modal:null,pending:null,top:false,routed:false};}
+function freshUI(){const kept=loadFilter()||{f:fdef(),sort:'start',dir:'asc'};return {tab:'browse',lastTab:'browse',view:'list',detailId:null,mineRole:null,meSub:'main',cdraft:{},cimg:{},endDraft:null,expanded:{},tagMenu:null,tagCustom:false,pf:pfdef(),histSeg:'all',q:'',sort:kept.sort,dir:kept.dir,f:kept.f,modal:null,pending:null,top:false,routed:false};}
 let ui=freshUI();
 let warned=false;
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){if(!warned){warned=true;toast('照片太多，瀏覽器存不下；重新整理後新照片會消失');}}}
@@ -1465,7 +1441,7 @@ function markSeen(t){
 }
 function applyRoute(){
   const r=parseHash(curHash());
-  if(ui.view==='list'&&ui.tab!=='post')ui.lastTab=ui.tab;
+  if(ui.view==='list'&&ui.tab!=='me')ui.lastTab=ui.tab;  /* 第三十三版：記住最後在哪個主分頁（案件大廳、發案、我的案件），從「我的」返回時回去 */
   ui.modal=null;ui.pending=null;ui.dlg=null;ui.tagMenu=null;ui.tagCustom=false;ui.moreMenu=false;
   if(r.view==='detail'){
     const t=T(r.id);
@@ -1506,44 +1482,31 @@ window.addEventListener('hashchange',()=>{
 /* ---------- 畫面 ---------- */
 function headerView(){
   const m=me(),n=m?unreadNotes():0;
-  /* 仿 Google Play：四個主分頁的標題欄是刊頭（左邊品牌名和時間，右邊鈴鐺；未登入時是「登入」）；
+  /* 仿 Google Play：主分頁（案件大廳、發案、我的案件）的標題欄是刊頭（左邊品牌名和時間，右邊鈴鐺；未登入時是「登入」）；
      下一層頁面（案件詳情、「我的」底下的頁面）是工具列：左邊返回鍵、沒有品牌名；案件詳情右邊是「⋮」，選單裡有分享和收藏。
      標題欄固定一排；示範工具不放這裡，放在每一頁內容的最下面。螢幕太窄時時間會用「…」省略，不會換行 */
-  if(ui.view==='list'&&ui.tab==='post')return '<header class="top sub full"><button class="icon-btn" data-act="closePost" aria-label="關閉發案">'+IC.x+'</button><span class="hd-title" aria-hidden="true">發案</span><span class="grow"></span></header>';
-  const detail=ui.view==='detail',sub=ui.view==='list'&&ui.tab==='me'&&S.me&&ui.meSub&&ui.meSub!=='main';
+  /* 第三十三版：「我的」不再是分頁，改成標題欄右上角的圖示；「我的」和它底下的頁面都是下一層頁面（工具列） */
+  const detail=ui.view==='detail',sub=ui.view==='list'&&ui.tab==='me',meMain=sub&&(!S.me||!ui.meSub||ui.meSub==='main');
   if(detail||sub){
     const t=detail?T(ui.detailId):null,fav=t&&S.me&&isFav(t.id);
     const more=t?'<span class="morewrap"><button class="icon-btn" data-act="moreMenu" aria-haspopup="menu" aria-expanded="'+!!ui.moreMenu+'" aria-label="更多">'+IC.more+'</button>'+
       (ui.moreMenu?'<div class="moremenu" role="menu"><button role="menuitem" data-act="share" data-id="'+t.id+'">'+IC.share+'<span>分享</span></button>'+
         (S.me?'<button role="menuitem" class="'+(fav?'on':'')+'" data-act="fav" data-id="'+t.id+'">'+IC.star+'<span>'+(fav?'取消收藏':'收藏')+'</span></button>':'')+'</div>':'')+'</span>':'';
-    return '<header class="top sub"><button class="icon-btn" data-act="'+(detail?'back':'backMe')+'" aria-label="'+(detail?'返回':'返回我的')+'">'+IC.back+'</button><span class="grow"></span>'+more+'</header>';
+    return '<header class="top sub"><button class="icon-btn" data-act="'+(detail?'back':meMain?'backMain':'backMe')+'" aria-label="'+(detail||meMain?'返回':'返回我的')+'">'+IC.back+'</button><span class="grow"></span>'+more+'</header>';
   }
   return '<header class="top">'+
   '<div class="hd-brand"><div class="brand">替身掃者</div>'+(S.clockOffset?'<div class="clock"><span class="sim">模擬</span>'+fmtTime(now())+'</div>':'')+'</div>'+
-  '<div class="hd-act">'+(m?'<button class="icon-btn bell" data-act="openNotes" aria-label="通知'+(n?'，'+n+' 則未讀':'')+'">'+IC.bell+(n?'<span class="nbadge hdr">'+n+'</span>':'')+'</button>':'<button class="btn sm" data-act="login">登入</button>')+'</div></header>';
+  '<div class="hd-act">'+(m?'<button class="icon-btn bell" data-act="openNotes" aria-label="通知'+(n?'，'+n+' 則未讀':'')+'">'+IC.bell+(n?'<span class="nbadge hdr">'+n+'</span>':'')+'</button><button class="icon-btn me-btn" data-act="mePage" aria-label="我的">'+IC.user+'</button>':'<button class="btn sm" data-act="login">登入</button>')+'</div></header>';
 }
 function tabsView(){
   const m=me();
-  /* 2026-11：「發案」改成右下角的按鈕（fabView），下方分頁剩三個；「接案」改名「案件大廳」 */
-  const tabs=[['browse','案件大廳',IC.lobby],['mine','我的案件',IC.clip],['me','我的',IC.user]];
+  /* 第三十三版（使用者決定）：「發案」改回分頁、放在中間（右下角的按鈕拿掉），「我的」移到標題欄右上角 */
+  const tabs=[['browse','案件大廳',IC.lobby],['post','發案',IC.postTab],['mine','我的案件',IC.clip]];
+  const cur=ui.tab==='me'?ui.lastTab:ui.tab;  /* 在「我的」時，保留從哪個分頁進來的高亮（和案件詳情一樣） */
   const badge=m?{mine:S.tasks.filter(t=>todoAny(t,m.id)).length}:{},upd=m?{mine:S.tasks.filter(t=>changed(t,m.id)).length}:{};
   const al=k=>{const a=[];if(badge[k])a.push(badge[k]+' 件需要你處理');if(upd[k])a.push(upd[k]+' 件狀態有更新');return a.length?' aria-label="'+tabs.find(x=>x[0]===k)[1]+'，'+a.join('，')+'"':'';};
-  return '<nav class="tabs n3">'+tabs.map(([k,l,ic])=>'<button class="'+(ui.tab===k?'on':'')+'" data-act="tab" data-v="'+k+'"'+(ui.tab===k&&ui.view==='list'?' aria-current="page"':'')+al(k)+'>'+ic+'<span>'+l+'</span>'+(badge[k]?'<span class="badge">'+badge[k]+'</span>':'')+(upd[k]&&!badge[k]?'<span class="upd-dot tab" aria-hidden="true"></span>':'')+'</button>').join('')+'</nav>';
+  return '<nav class="tabs n3">'+tabs.map(([k,l,ic])=>'<button class="'+(cur===k?'on':'')+'" data-act="tab" data-v="'+k+'"'+(ui.tab===k&&ui.view==='list'?' aria-current="page"':'')+al(k)+'>'+ic+'<span>'+l+'</span>'+(badge[k]?'<span class="badge">'+badge[k]+'</span>':'')+(upd[k]&&!badge[k]?'<span class="upd-dot tab" aria-hidden="true"></span>':'')+'</button>').join('')+'</nav>';
 }
-/* 發案畫面打開、關掉時的滑動（M3 full-screen dialog）：把目前的畫面複製一份固定在原地，
-   打開時新畫面從下面滑上來蓋住它；關掉時複本（發案畫面）往下滑走，露出底下的頁面。0.3 秒後拿掉複本。手機設定「減少動態效果」時不滑 */
-function ghost(kind){
-  try{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;}catch(x){}
-  const app=document.getElementById('app'),g=document.createElement('div');
-  g.className='k-ghost '+kind;  /* 不能叫 ghost：外框按鈕已經用了 .btn.ghost */g.setAttribute('aria-hidden','true');g.inert=true;
-  g.innerHTML='<div class="k-ghost-app">'+app.innerHTML+'</div>';
-  g.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));  /* 複本裡不能有重複的 id */
-  g.querySelectorAll('.slide-up,.fx-in,.k-in').forEach(e=>e.classList.remove('slide-up','fx-in','k-in'));g.querySelectorAll('.k-ripple').forEach(e=>e.remove());  /* 複本不重播動畫 */
-  const y=window.scrollY;document.body.appendChild(g);g.scrollTop=y;
-  setTimeout(()=>g.remove(),kind==='over'?260:320);
-}
-/* 發案：案件大廳右下角的按鈕（M3 extended FAB），按了打開全螢幕的發案畫面（從下面滑上來） */
-function fabView(){return '<button class="fab" data-act="newPost">'+IC.add+'<span>發案</span></button>';}
 function gateView(tab){
   const g=GATE[tab];
   return '<h1 class="vh">'+g[0]+'</h1><div class="empty"><b>'+g[1]+'</b><button class="btn" data-act="login" data-why="'+g[1]+'">登入</button></div>';
@@ -1828,7 +1791,7 @@ function meView(){
   const b=m.bank,fn=favList().length;
   const cnt=n=>'<b class="cnt">'+n+'</b>';
   const row=(act,title,sub)=>'<button class="card linkrow" data-act="'+act+'"><span class="grow"><b>'+title+'</b>'+(sub?'<span class="small muted">'+sub+'</span>':'')+'</span><span class="chev" aria-hidden="true">›</span></button>';
-  return '<h1 class="vh">我的</h1>'+
+  return '<div class="sec-head"><h1>我的</h1></div>'+  /* 第三十三版：「我的」變成下一層頁面，和收款方式等頁面一樣有大標題 */
   '<section class="card me-card" aria-label="個人資料">'+idBlock(m,true,true)+'<button class="me-edit" data-act="editProfile">編輯</button></section>'+
   (debtor(m.id)?'<div class="banner bad">'+NOPOST+'</div>':'')+
   /* 第十九版的順序：個人資料、收款方式（兩張黏在一起）→ 過去的案件、收藏的案件、標記過的人 */
@@ -2449,10 +2412,6 @@ document.addEventListener('input',e=>{const i=e.target;if(i.matches&&i.matches('
 /* 上方應用程式列：往下捲時換底色（M3 的捲動狀態） */
 function topScrolled(){const h=document.querySelector('header.top');if(h)h.classList.toggle('scrolled',window.scrollY>0);}
 window.addEventListener('scroll',topScrolled,{passive:true});
-/* 發案按鈕：往下捲時縮成只有「＋」，往上捲或回到最上面時再展開（M3 extended FAB 的做法，少蓋住一點卡片） */
-let fabY=0,fabMini=false;
-function fabScroll(){const y=window.scrollY;if(Math.abs(y-fabY)<8&&y>56)return;fabMini=y>fabY&&y>56;fabY=y;const f=document.querySelector('.fab');if(f)f.classList.toggle('mini',fabMini);}
-window.addEventListener('scroll',fabScroll,{passive:true});
 /* 底部分頁的膠囊、分段按鈕的勾勾：只在「換了」的那一次播放動畫，其他原因重畫畫面時不重播 */
 let kPrev=null;
 function kMotion(){
@@ -2466,7 +2425,7 @@ function kMotion(){
 /* 按下時的水波紋（Material 的按壓回饋）：圓形圖示按鈕從中間擴散，其他從手指的位置擴散 */
 document.addEventListener('pointerdown',e=>{
   if(e.button>0)return;
-  const el=e.target.closest&&e.target.closest('.tc-open,.fab,.seg button,.btn,.icon-btn,.tool,.note,.acct-row,.card.linkrow,.opt-row,.acc-h,.moremenu>button,.chip,.checks label,.tagmenu>button,.dd');
+  const el=e.target.closest&&e.target.closest('.tc-open,.seg button,.btn,.icon-btn,.tool,.note,.acct-row,.card.linkrow,.opt-row,.acc-h,.moremenu>button,.chip,.checks label,.tagmenu>button,.dd');
   if(!el||el.disabled)return;
   try{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;}catch(x){}
   const r=el.getBoundingClientRect(),round=el.matches('.icon-btn,.tool,.dd');
@@ -2489,8 +2448,7 @@ function render(){
   else body=({browse:browseView,post:postView,mine:mineView,me:meView}[ui.tab]||browseView)();
   /* 示範工具只在原型裡用，放在每一頁內容的最下面，不佔標題欄 */
   const keepM=app.querySelector('.m-layer .sheet'),keepD=app.querySelector('.d-layer .sheet'),topM=keepM?keepM.scrollTop:0,topD=keepD?keepD.scrollTop:0;
-  const full=ui.view==='list'&&ui.tab==='post',fab=ui.view==='list'&&ui.tab==='browse';  /* 發案按鈕只在案件大廳（2026-11 使用者決定我的案件不放） */
-  app.innerHTML=headerView()+'<main'+(full?' class="full"':fab?' class="has-fab"':'')+'>'+body+'<div class="demo-entry"><button class="btn ghost sm" data-act="openDemo">示範工具</button><span class="small muted">原型才有，正式版不會出現</span></div></main>'+(full?'':tabsView())+(fab?fabView():'')+modalView()+dlgView();
+  app.innerHTML=headerView()+'<main>'+body+'<div class="demo-entry"><button class="btn ghost sm" data-act="openDemo">示範工具</button><span class="small muted">原型才有，正式版不會出現</span></div></main>'+tabsView()+modalView()+dlgView();
   const k={p:[ui.view,ui.tab,ui.detailId,ui.meSub,ui.mineRole,ui.pastKind,ui.histSeg].join('|'),
     m:ui.modal?[ui.modal.type,ui.modal.step||0,ui.modal.title||''].join('|'):'',d:ui.dlg?ui.dlg.kind+'|'+ui.dlg.target:''};
   const pk=fxKeys||{p:k.p,m:'',d:''};  /* 第一次畫面不播換頁動畫，但第一次進入的介紹視窗會播 */
@@ -2498,9 +2456,7 @@ function render(){
   if(ms&&k.m!==pk.m)ms.classList.add('fx-in');else if(ms&&topM)ms.scrollTop=topM;  /* 同一個視窗重畫時，停在原本捲到的位置 */
   if(ds&&k.d!==pk.d)ds.classList.add('fx-in');else if(ds&&topD)ds.scrollTop=topD;
   fxKeys=k;
-  if(ui.top){window.scrollTo(0,0);ui.top=false;fabMini=false;fabY=0;}
-  if(ui.slideUp){ui.slideUp=false;document.querySelectorAll('header.top.full, main.full').forEach(e=>e.classList.add('slide-up'));}
-  {const f=document.querySelector('.fab');if(f&&fabMini&&window.scrollY>56)f.classList.add('mini');}
+  if(ui.top){window.scrollTo(0,0);ui.top=false;}
   if(ui.toCmt){ui.toCmt=false;const c=document.getElementById('cmt-sec');if(c)c.scrollIntoView({block:'start'});}  /* 從留言通知進來：直接看到留言板 */
   kMotion();topScrolled();kFields();
   fixNotes();
@@ -2539,9 +2495,9 @@ const A={
     go(TAB_HASH[d.v]||'#browse');
     if(!S.me&&GATE[d.v])openLogin(GATE[d.v][1]);
   },
-  newPost(){if(S.me&&debtor(S.me)){const d=debtTask(S.me);return ask('目前不能發案',NOPOST,d?'查看逾期的案件':'知道了',()=>{if(d)go('#task-'+d.id);},false,'關閉');}
-    if(!(ui.view==='list'&&ui.tab==='post')){ghost('under');ui.slideUp=true;}go('#post');if(!S.me)openLogin(GATE.post[1]);},
-  closePost(){ghost('over');return goBack(TAB_HASH[ui.lastTab]||'#browse');},
+  newPost(){return A.tab({v:'post'});},  /* 第三十三版：發案是分頁（我的案件「你目前沒有當本體的案件」的按鈕也是換到這個分頁） */
+  mePage(){go('#me');},  /* 標題欄右上角的「我的」 */
+  backMain(){return goBack(TAB_HASH[ui.lastTab]||'#browse');},
   openFilter(){ui.fd=JSON.parse(JSON.stringify(ui.f));ui.modal={type:'filter'};},
   resetFilter(){ui.fd=fdef();ui.dlg=null;},
   resetAll(){ui.f=fdef();ui.q='';ui.modal=null;},
