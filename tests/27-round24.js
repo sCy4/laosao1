@@ -32,7 +32,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
     // 6. 篩選視窗
     await go('#browse'); await act('openFilter'); await W(250);
     const fl = await js(() => Array.from(document.querySelectorAll('form[data-form="filter"] .field > .lbl')).map(l => l.textContent));
-    ok(fl.join('/') === '星期/日期/時段/本體標價（NT$）/替身性別', w + 'px 6 篩選視窗的順序和名稱：' + fl.join('/'));
+    ok(fl.join('/') === '本體標價（NT$）/星期/日期/時段/替身性別', w + 'px 6 篩選視窗的順序和名稱（第三十版本體標價移到最上面）：' + fl.join('/'));
     const cards = await js(() => document.querySelectorAll('#blist .card.task').length);
     const ft = async () => js(() => { const s = document.querySelector('.sheet'), f = s.querySelector('.f-foot'), r = f.getBoundingClientRect(), sr = s.getBoundingClientRect(), b = Array.from(f.querySelectorAll('button')).map(x => x.textContent);
       return { text: f.querySelector('#f-hits').textContent, btn: b.join('/'), bottom: Math.abs(r.bottom - sr.bottom) < 2, shadow: getComputedStyle(f).boxShadow !== 'none', sticky: getComputedStyle(f).position === 'sticky' }; });

@@ -111,7 +111,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
 
   // G. 賴帳（第二十一版取代 3 天自動驗收；t4：王小明是本體，陳怡君是替身，替身 2 小時前按完成）
   await fresh('u1'); await go('#task-t4');
-  ok((await main()).includes('沒有付款或回報打掃未完成，你會被標上「賴帳」'), '驗收與付款卡寫多久後會被標上賴帳');
+  ok(/請在 \d+ (分鐘|小時|天)內完成驗收。/.test(await main()), '驗收與付款卡寫期限（第三十版使用者改成「請在 7 天內完成驗收」）');
   await ff(2880);
   ok((await notes('u1')).some(x => x === '替身打掃完成 2 天了，請盡快驗收並付款'), '2 天後提醒本體');
   await ff(4 * 1440);

@@ -2111,7 +2111,8 @@ function nextStep(t,r){
     if(r==='worker')return card('收工','<p class="np-lead">打掃完成了嗎？</p>'+photoBlock(t,true)+
       pair('<button class="btn ghost block" data-act="failTask" data-id="'+t.id+'">案件失敗：打掃未完成</button>','<button class="btn block" data-act="requestPay" data-id="'+t.id+'">打掃完成</button>')+
       (over?'<p class="small muted">將在 '+span(autoDoneAt(t)-now())+'後默認為打掃完成。</p>':''),true);  /* 第二十七版：「案件失敗：打掃未完成」從「案件遇到問題？」移到這裡 */
-    if(r==='poster')return card(begun?'打掃中':'待開工','<p class="small muted">'+(over?'已過結束時間，替身還沒按「打掃完成」。':'替身完成後會通知你驗收。')+'</p>',false);
+    /* 第三十版：打掃中「打掃中…／完成後將通知你。」；過了結束時間「等待替身交代結果／打掃已結束。」 */
+    if(r==='poster')return card(over?'等待替身交代結果':begun?'打掃中…':'待開工','<p class="small muted">'+(over?'打掃已結束。':'完成後將通知你。')+'</p>',false);
     return '';
   }
   if(payStage(t)){
@@ -2121,9 +2122,9 @@ function nextStep(t,r){
     if(r==='poster'){
       const noAt=autoDoneAt(t),early=now()<noAt;
       const due=t.defaulted?'<div class="banner bad">你已被標上「賴帳」，不能發案。付款並由替身確認收款後就會拿掉。</div>'
-        :'<p class="small muted">還剩 '+left+'，沒有付款或回報打掃未完成，你會被標上「賴帳」：還沒開工的案件都會取消，也不能再發案。</p>';
+        :'<p class="small muted">請在 '+left+'內完成驗收。</p>';  /* 第三十版（使用者的原句是「請在 7 天內完成驗收」，天數照剩下的時間寫） */
       const noBtn=t.defaulted?'':'<button class="btn ghost block" data-act="openNotDone" data-id="'+t.id+'"'+(early?' disabled':'')+'>打掃未完成：拒絕付款</button>';
-      const noTip=!t.defaulted&&early?'<p class="small muted">開工時間結束 24 小時後，也就是 '+fmtTime(noAt)+' 之後，才能按「打掃未完成：拒絕付款」。</p>':'';
+      const noTip=!t.defaulted&&early?'<p class="small muted">'+span(noAt-now())+'後你才可以按下「打掃未完成：拒絕付款」，請留意狀態更新。</p>':'';  /* 第三十版（使用者的原句是「18 小時後你才可以按下打掃未完成…」） */
       /* 替身把收款方式全部移除了：不能付款，等替身設定好（設定後會通知你，賴帳的期限也從那時起算） */
       const warn=hasW?'':'<div class="banner warn">替身還沒設定收款方式，設定好之後你才能付款，到時會通知你。可以先在留言板提醒替身。</div>';
       return card('驗收與付款','<p class="np-lead">確認打掃完成？</p>'+photoBlock(t,false)+warn+
@@ -2382,8 +2383,8 @@ function modalView(){
   if(md.type==='bid'){
     const t=T(md.id),mine=offerOf(t,S.me);
     inner='<h2>'+(mine?'我的出價':'自行出價')+'</h2>'+
-      (mine?'<div class="banner info center">目前出價 <b class="price">NT$ '+money(mine.price)+'</b></div>':'')+
-      (t.budget?'<p class="small muted center">本體標價：NT$ '+money(t.budget)+'</p>':'')+
+      (t.budget?'<p class="small muted center">本體標價：NT$ '+money(t.budget)+'</p>':'')+  /* 第三十版：本體標價放最上面 */
+      (mine?'<div class="banner info center">你目前的出價 <b class="price">NT$ '+money(mine.price)+'</b></div>':'')+
       '<form data-form="offer" data-id="'+t.id+'" class="stack" novalidate><label class="pc-label" for="op">'+(mine?'新的出價':'你的出價')+'</label>'+
       '<div class="pc-input"><span>NT$</span><input id="op" name="price" type="number" inputmode="numeric" min="'+PRICE_MIN+'" max="'+PRICE_MAX+'" step="1" placeholder="輸入金額" value="'+(mine?mine.price:'')+'"></div>'+
       pair(mine?'<button class="btn ghost block" type="button" data-act="withdrawOffer" data-id="'+t.id+'">撤回出價</button>':'','<button class="btn block" type="submit">'+(mine?'更新出價':'送出出價')+'</button>')+'</form>';
@@ -2391,11 +2392,12 @@ function modalView(){
   if(md.type==='filter'){
     const f=ui.fd||ui.f,db=(k)=>'<button type="button" class="dt-btn" data-act="openDate" data-w="'+k+'">'+IC.cal+'<span>'+(f[k]?mdw(new Date(f[k]+'T00:00')):'不限')+'</span></button>',
       tb=(k)=>'<button type="button" class="dt-btn" data-act="openTime" data-w="'+k+'">'+IC.clock+'<span>'+(f[k]!==''?fromMin(Number(f[k])):'不限')+'</span></button>';
+    /* 第三十版：本體標價放最上面（使用者要求），接著星期、日期、時段、替身性別 */
     inner='<h2>篩選案件</h2><form data-form="filter" class="stack" novalidate>'+
+      '<div class="field"><span class="lbl">本體標價（NT$）</span><div class="range"><input type="number" name="pmin" inputmode="numeric" min="'+PRICE_MIN+'" max="'+PRICE_MAX+'" step="1" placeholder="最低" aria-label="最低本體標價" value="'+esc(f.pmin)+'"><span>到</span><input type="number" name="pmax" inputmode="numeric" min="'+PRICE_MIN+'" max="'+PRICE_MAX+'" step="1" placeholder="最高" aria-label="最高本體標價" value="'+esc(f.pmax)+'"></div>'+'</div>'+
       '<div class="field"><span class="lbl" id="fl-d">星期</span><div class="checks days" role="group" aria-labelledby="fl-d">'+[1,2,3,4,5,6,0].map(d=>'<label for="fday'+d+'"><input type="checkbox" id="fday'+d+'" name="d" value="'+d+'"'+((f.days||[]).indexOf(d)>=0?' checked':'')+'><span class="vh">星期</span>'+'日一二三四五六'[d]+'</label>').join('')+'</div>'+'</div>'+
       '<div class="field"><span class="lbl">日期</span><div class="range">'+db('from')+'<span>到</span>'+db('to')+'</div></div>'+
       '<div class="field"><span class="lbl">時段</span><div class="range">'+tb('tmin')+'<span>到</span>'+tb('tmax')+'</div>'+'</div>'+
-      '<div class="field"><span class="lbl">本體標價（NT$）</span><div class="range"><input type="number" name="pmin" inputmode="numeric" min="'+PRICE_MIN+'" max="'+PRICE_MAX+'" step="1" placeholder="最低" aria-label="最低本體標價" value="'+esc(f.pmin)+'"><span>到</span><input type="number" name="pmax" inputmode="numeric" min="'+PRICE_MIN+'" max="'+PRICE_MAX+'" step="1" placeholder="最高" aria-label="最高本體標價" value="'+esc(f.pmax)+'"></div>'+'</div>'+
       '<div class="field"><span class="lbl" id="fl-g">替身性別</span><div class="checks" role="group" aria-labelledby="fl-g">'+GENDERS.map((x,i)=>'<label for="fg'+i+'"><input type="checkbox" id="fg'+i+'" name="g" value="'+x+'"'+(f.genders.indexOf(x)>=0?' checked':'')+'>'+gLabel(x)+'</label>').join('')+'</div></div>'+
       '<div class="f-foot"><p class="small center" id="f-hits" aria-live="polite">'+fdHits()+' 個符合的案件</p><div class="two"><button type="button" class="btn ghost" data-act="resetFilter">重設</button><button class="btn" type="submit">套用</button></div></div></form>';
   }

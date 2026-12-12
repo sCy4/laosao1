@@ -30,10 +30,10 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
         order: !!(ph && y && n) && ph.getBoundingClientRect().bottom <= y.getBoundingClientRect().top && y.getBoundingClientRect().bottom <= n.getBoundingClientRect().top,
         nDis: n && n.disabled, text: c.innerText }; });
     ok(c.h === '驗收與付款' && c.y === '確認打掃完成：去付款' && c.yFilled && c.n === '打掃未完成：拒絕付款' && c.nOut && c.order, w + 'px 1 驗收與付款卡：打掃證明，下面兩個按鈕「確認打掃完成：去付款」（實心）、「打掃未完成：拒絕付款」（外框） ' + JSON.stringify(c).slice(0, 200));
-    ok(c.nDis && /開工時間結束 24 小時後，也就是 \d+月\d+日（[日一二三四五六]）\d\d:\d\d 之後，才能按「打掃未完成：拒絕付款」。/.test(c.text), w + 'px 1 替身提早按了打掃完成：「打掃未完成：拒絕付款」要等開工時間結束 24 小時後，寫明時間');
+    ok(c.nDis && /\d+ (分鐘|小時)後你才可以按下「打掃未完成：拒絕付款」，請留意狀態更新。/.test(c.text), w + 'px 1 替身提早按了打掃完成：「打掃未完成：拒絕付款」要等開工時間結束 24 小時後，寫明時間');
     await act('openNotDone', { id: 't4' });
     ok(!(await js(() => !!document.querySelector('.sheet form[data-form="notdone"]'))), w + 'px 1 時間還沒到，硬按也打不開');
-    ok((await txt('.card.next')).includes('沒有付款或回報打掃未完成，你會被標上「賴帳」'), w + 'px 1 卡片仍寫賴帳期限');
+    ok(/請在 \d+ (分鐘|小時|天)內完成驗收。/.test(await txt('.card.next')), w + 'px 1 卡片仍寫期限（第三十版：「請在 7 天內完成驗收」）');
     // 按「確認打掃完成：去付款」→ 下方彈窗付款，卡片上的打掃證明還在
     await p.click('.card.next [data-act="confirmDone"]'); await W(300);
     const sh = await js(() => { const s = document.querySelector('.sheet'); return { h: s.querySelector('h2').textContent, t: s.innerText, ways: s.querySelectorAll('.pway').length, photos: document.querySelectorAll('.card.next .photos img').length }; });
