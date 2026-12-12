@@ -40,7 +40,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   ok(sh.startsWith('自行出價') && sh.includes('本體標價：NT$ 400') && !(await js(() => !!document.querySelector('.sheet [data-act="close"]'))), '出價視窗標題「自行出價」，有標價時顯示，沒有「關閉」按鈕');
   await p.fill('#op', '350'); await p.click('form[data-form="offer"] button[type="submit"]'); await W();
   await p.click('[data-act="openBid"]'); await W();
-  ok(await js(() => document.querySelector('.sheet [data-act="withdrawOffer"]').classList.contains('quiet')), '「撤回出價」改成淡色文字按鈕');
+  ok(await js(() => document.querySelector('.sheet [data-act="withdrawOffer"]').classList.contains('ghost')), '「撤回出價」是外框按鈕（第二十九版：不鼓勵按的按鈕也改成外框，原本是淡色文字按鈕）');
   await act('close');
   await go('#task-t2'); await p.click('[data-act="openBid"]'); await W();
   ok(!(await js(() => document.querySelector('.sheet').innerText)).includes('本體標價'), '自由出價的案件，出價視窗不寫「本體標價：自由出價」');
@@ -55,8 +55,8 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   await fresh('u1'); await go('#task-t1');
   ok(await js(() => { const s = document.querySelector('.offer .offer-side'); return !!s && !!s.querySelector('.price') && !!s.querySelector('[data-act="choose"]'); }), '「選這位」在右邊價格下面');
   // 第二十八版（使用者要求：沒有標記時下面不要多一塊空白）：「選這位」改在價格右邊、和姓名同一排
-  const pos = await js(() => { const s = document.querySelector('.offer .offer-side'), pr = s.querySelector('.price').getBoundingClientRect(), bt = s.querySelector('[data-act="choose"]').getBoundingClientRect(), of = document.querySelector('.offer').getBoundingClientRect(); return { beside: bt.left >= pr.right - 1 && Math.abs((bt.top + bt.bottom) / 2 - (pr.top + pr.bottom) / 2) < 6, right: of.right - bt.right < 30 }; });
-  ok(pos.beside && pos.right, '按鈕在價格右邊、靠右（第二十八版）');
+  const pos = await js(() => { const s = document.querySelector('.offer .offer-side'), pr = s.querySelector('.price').getBoundingClientRect(), bt = s.querySelector('[data-act="choose"]').getBoundingClientRect(), of = document.querySelector('.offer').getBoundingClientRect(); return { beside: bt.top >= pr.bottom - 1 && Math.abs(bt.right - pr.right) < 2, right: of.right - bt.right < 2 }; });
+  ok(pos.beside && pos.right, '按鈕在價格下面、都靠最右邊（第二十九版：出價放最右邊，和本體標價對齊）');
 
   // 3. 收款方式：展開列表（陳怡君兩種都有）
   await fresh('u2'); await go('#bank');

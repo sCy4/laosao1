@@ -75,19 +75,19 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
 
   // 6. 標記全站都有書籤符號；黑名單和可信賴、自訂內容同一種樣子；出價清單不寫「你的標記」
   await fresh('u1'); await go('#task-t1');  /* 示範資料：王小明把林柏翰（u3）標成自訂內容 */
-  ok(await js(() => { const o = document.querySelector('[data-oid="o2"]').closest('.offer'), c = o.querySelector('.tagchip.tg-custom');
-    return !!c && !!c.querySelector('svg') && c.querySelector('.tg-lbl').textContent === '打掃很仔細，但遲到 20 分鐘' && !Array.from(o.querySelectorAll('.muted')).some(e => e.textContent.includes('你的標記')); }), '6 出價清單：書籤符號＋標記內容，不寫「你的標記」');
+  ok(await js(() => { const o = document.querySelector('[data-oid="o2"]').closest('.offer'), c = o.querySelector('.taglink.tg-custom');
+    return !!c && !!c.querySelector('svg') && c.querySelector('.tg-lbl').textContent.replace('你的標記：', '') === '打掃很仔細，但遲到 20 分鐘' && !Array.from(o.querySelectorAll('.muted')).some(e => e.textContent.includes('你的標記')); }), '6 出價清單：書籤符號＋標記內容，不寫「你的標記」');
   await act('setTag', { uid: 'u2', type: 'black' }); await act('setTag', { uid: 'u3', type: 'trust' });
-  const chips = await js(() => Array.from(document.querySelectorAll('.offer .tagchip')).map(c => { const s = getComputedStyle(c); return [c.className, s.backgroundColor, s.color]; }));
+  const chips = await js(() => Array.from(document.querySelectorAll('.offer .taglink')).map(c => { const s = getComputedStyle(c); return [c.className, s.backgroundColor, s.color]; }));
   const todoRed = await js(() => { document.body.insertAdjacentHTML('beforeend', '<div class="card task" id="x"><div class="tc-bar bottom todo">x</div></div>'); const s = getComputedStyle(document.querySelector('#x .tc-bar')); const r = [s.backgroundColor, s.color]; document.getElementById('x').remove(); return r; });
   const blk = chips.find(c => c[0].includes('tg-black')), tru = chips.find(c => c[0].includes('tg-trust'));
   ok(!!blk && blk[1] === 'rgb(255, 218, 214)' && !!tru && tru[1] === 'rgb(200, 240, 207)' && blk[1] !== todoRed[0] && blk[2] !== todoRed[1], '6 黑名單是淺紅底深色字（和可信賴的淺綠底同一種樣子），和待你處理的白底紅字不同 ' + JSON.stringify([blk, tru, todoRed]));
   await fresh('u1'); await act('setTag', { uid: 'u3', type: 'black' }); await go('#browse'); await p.click('[data-act="toggleBlack"]'); await W();
   ok(await js(() => { const g = document.querySelector('[data-id="t2"]').closest('.card.task').querySelector('.tagchip.tg-black'); return !!g && !!g.querySelector('svg'); }), '6 接案頁卡片的黑名單也是書籤符號');
   await fresh('u4'); await act('setTag', { uid: 'u1', type: 'trust' }); await go('#task-t1');
-  ok(await js(() => { const n = document.querySelector('.tagnote'); return !!n && n.innerText.startsWith('該案本體是你標記過的人') && !!n.querySelector('.tagchip.tg-trust svg'); }), '6 瀏覽別人的案件時（第二十三版：「該案本體是你標記過的人」），提醒你標記過這位本體（書籤符號）');
+  ok(await js(() => { const n = document.querySelector('.tagnote'); return !!n && n.innerText.startsWith('該案本體是你標記過的人') && !!n.querySelector('.taglink.tg-trust svg'); }), '6 瀏覽別人的案件時（第二十三版：「該案本體是你標記過的人」），提醒你標記過這位本體（書籤符號；第二十九版和資訊卡同一顆標記按鈕）');
   await go('#tags');
-  ok(await js(() => Array.from(document.querySelectorAll('.tagbtn')).every(x => !!x.querySelector('svg'))), '6 標記過的人頁：每個標記都有書籤符號');
+  ok(await js(() => { const l = Array.from(document.querySelectorAll('.card.mini.tp .taglink')); return l.length > 0 && l.every(x => !!x.querySelector('svg')); }), '6 標記過的人頁：每個標記都有書籤符號（第二十九版和資訊卡同一顆按鈕）');
 
   // 8. 取消「替身 24 小時沒確認就自動撤銷」：本體想等就等，開工時還沒確認才自動取消
   await fresh('u1'); await patch("const t=s.tasks.find(x=>x.id==='t1');const n=Date.now()+s.clockOffset;t.start=Math.ceil((n+3*86400e3)/60e3)*60e3;t.end=t.start+7200e3;");

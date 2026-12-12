@@ -31,7 +31,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
     ok(await js(() => { const c = document.querySelector('.card.next'); return c.querySelector('h2').textContent === '等待開工' && c.innerText.trim() === '等待開工'; }), w + 'px 3 等待開工卡不寫開工時間');
     // 4. 收工卡的「案件失敗：打掃未完成」，要寫原因
     await fresh('u4'); await go('#task-t6');
-    ok(await js(() => { const b = document.querySelector('.card.next [data-act="failTask"]'), d = document.querySelector('.card.next [data-act="requestPay"]'); return !!b && b.classList.contains('quiet') && b.getBoundingClientRect().top > d.getBoundingClientRect().bottom && !document.querySelector('details.trouble'); }), w + 'px 4 收工卡最下面有低調的「案件失敗：打掃未完成」，「案件遇到問題？」不再有');
+    ok(await js(() => { const b = document.querySelector('.card.next [data-act="failTask"]'), d = document.querySelector('.card.next [data-act="requestPay"]'); return !!b && b.classList.contains('ghost') && !!b.closest('.btns') && b.closest('.btns') === d.closest('.btns') && !document.querySelector('details.trouble'); }), w + 'px 4 收工卡有「案件失敗：打掃未完成」（第二十九版：外框、和打掃完成放一組），「案件遇到問題？」不再有');
     await p.click('.card.next [data-act="failTask"]'); await W();
     ok((await txt('.sheet h2')) === '案件失敗：打掃未完成' && await js(() => !!document.querySelector('.sheet #nd-text')), w + 'px 4 按了滑出寫原因的視窗');
     await p.screenshot({ path: path.resolve(__dirname, 'out', 'r27-fail-' + w + '.png') });

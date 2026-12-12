@@ -36,9 +36,9 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
 
     // 6. 瀏覽別人的案件：標記過的本體（t2：林柏翰的案件，王小明標記過林柏翰）
     await go('#task-t2');
-    const g = await js(() => { const n = document.querySelector('.tagnote'), s = n && n.firstElementChild, c = n && n.querySelector('.tagchip'), cs = n && getComputedStyle(n), nx = document.querySelector('.card.next');
-      return n && { first: s.textContent, below: c.getBoundingClientRect().top >= s.getBoundingClientRect().bottom, bg: cs.backgroundColor, border: cs.borderTopStyle + ' ' + cs.borderTopWidth, banner: n.classList.contains('banner'), chip: (() => { const x = c.cloneNode(true); x.querySelectorAll('.vh').forEach(v => v.remove()); return x.textContent.trim(); })(), nextBg: nx && getComputedStyle(nx).backgroundColor }; });
-    ok(!!g && g.first === '該案本體是你標記過的人' && g.below && g.chip === '打掃很仔細，但遲到 20 分鐘', w + 'px 6 標記小卡：「該案本體是你標記過的人」，標記換到下一行 ' + JSON.stringify(g));
+    const g = await js(() => { const n = document.querySelector('.tagnote'), s = n && n.firstElementChild, c = n && n.querySelector('.taglink'), cs = n && getComputedStyle(n), nx = document.querySelector('.card.next');
+      return n && { first: s.textContent, below: c.getBoundingClientRect().left >= s.getBoundingClientRect().right - 1, bg: cs.backgroundColor, border: cs.borderTopStyle + ' ' + cs.borderTopWidth, banner: n.classList.contains('banner'), chip: (() => { const x = c.cloneNode(true); x.querySelectorAll('.vh').forEach(v => v.remove()); return x.textContent.trim(); })(), nextBg: nx && getComputedStyle(nx).backgroundColor }; });
+    ok(!!g && g.first === '該案本體是你標記過的人' && g.below && g.chip === '打掃很仔細，但遲到 20 分鐘', w + 'px 6 標記小卡：「該案本體是你標記過的人」，標記在同一排右邊（第二十九版使用者要求全站標記都在右邊，原本換到下一行） ' + JSON.stringify(g));
     ok(!!g && g.bg === 'rgb(255, 255, 255)' && g.border === 'solid 1px' && !g.banner, w + 'px 6 標記小卡是白底外框，不是灰底（灰底留給「你的下一步」）');
     await p.screenshot({ path: path.resolve(__dirname, 'out', 'r23-tagnote-' + w + '.png'), fullPage: true });
 

@@ -31,11 +31,12 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
     // 4 兩個選項的卡片：主要按鈕藍色實心、次要按鈕透明加外框
     const look = async () => js(() => { const n = document.querySelector('.card.next'), bs = Array.from(n.querySelectorAll('.btn.block'));
       return bs.map(b => ({ t: b.textContent, bg: getComputedStyle(b).backgroundColor, bd: getComputedStyle(b).borderTopStyle, bc: getComputedStyle(b).borderTopColor })); });
-    const same = (l) => l.length === 2 && l[0].bg === 'rgb(0, 99, 156)' && l[1].bg === 'rgba(0, 0, 0, 0)' && l[1].bd === 'solid' && l[1].bc !== 'rgba(0, 0, 0, 0)';
+    // 第二十九版：次要按鈕放在左邊（程式裡排在前面），所以 l[0] 是次要、l[1] 是主要
+    const same = (l) => l.length === 2 && l[1].bg === 'rgb(0, 99, 156)' && l[0].bg === 'rgba(0, 0, 0, 0)' && l[0].bd === 'solid' && l[0].bc !== 'rgba(0, 0, 0, 0)';
     const l1 = await look(); ok(same(l1), w + 'px 4 確認接案／拒絕 ' + JSON.stringify(l1));
-    await fresh('u1'); await go('#task-t8'); const l2 = await look(); ok(same(l2) && l2[1].t === '打掃未完成：拒絕付款', w + 'px 4 確認打掃完成：去付款／打掃未完成：拒絕付款 ' + JSON.stringify(l2));
-    await fresh('u2'); await go('#task-t7'); const l3 = await look(); ok(same(l3) && l3[1].t === '自行出價', w + 'px 4 接受本體標價／自行出價 ' + JSON.stringify(l3));
-    ok(l1[1].bc === l2[1].bc && l2[1].bc === l3[1].bc, w + 'px 4 三張卡的外框顏色一樣');
+    await fresh('u1'); await go('#task-t8'); const l2 = await look(); ok(same(l2) && l2[0].t === '打掃未完成：拒絕付款', w + 'px 4 確認打掃完成：去付款／打掃未完成：拒絕付款 ' + JSON.stringify(l2));
+    await fresh('u2'); await go('#task-t7'); const l3 = await look(); ok(same(l3) && l3[0].t === '自行出價', w + 'px 4 接受本體標價／自行出價 ' + JSON.stringify(l3));
+    ok(l1[0].bc === l2[0].bc && l2[0].bc === l3[0].bc, w + 'px 4 三張卡的外框顏色一樣');
     await fresh('u2'); await go('#task-t11'); const l4 = await js(() => { const b = document.querySelector('[data-act="unchoose"]'); return getComputedStyle(b).borderTopStyle; });
     ok(l4 === 'solid', w + 'px 4 重新選擇替身也是外框按鈕');
     // 拒絕的確認視窗、通知、本體看到的提示
@@ -43,11 +44,11 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
     ok(await js(() => { const s = document.querySelector('.sheet').innerText; return s.includes('拒絕接案？') && !s.includes('婉拒'); }), w + 'px 3 確認視窗「拒絕接案？」');
     await p.click('[data-act="ok"]'); await W(300);
     const s3 = await st(); ok(s3.notes.some(n => n.to === 'u2' && n.text === '王小明拒絕了，請改選其他人'), w + 'px 3 本體收到「王小明拒絕了，請改選其他人」');
-    // 2 出價清單：沒有標記的出價者，學號下面沒有多一塊空白
+    // 2 出價清單：沒有標記的出價者，學號下面沒有多一塊空白（第二十九版：選這位改到出價下面、和學號同一排，仍沒有多出來的空白）
     await fresh('u1'); await go('#task-t1');
-    const o = await js(() => Array.from(document.querySelectorAll('.offer')).map(e => { const r = e.getBoundingClientRect(), id = e.querySelector('.idline').getBoundingClientRect(), tg = e.querySelector('.offer-tag'), bt = e.querySelector('[data-act="choose"]').getBoundingClientRect(), pr = e.querySelector('.price').getBoundingClientRect();
-      const last = tg ? tg.getBoundingClientRect().bottom : id.bottom; return { tag: !!tg, gap: Math.round(r.bottom - last - parseFloat(getComputedStyle(e).paddingBottom)), btnRow: Math.abs((bt.top + bt.bottom) / 2 - (pr.top + pr.bottom) / 2) < 6, noScroll: document.documentElement.scrollWidth <= innerWidth }; }));
-    ok(o.length === 2 && o.every(x => x.gap <= 2 && x.btnRow && x.noScroll) && o.some(x => !x.tag), w + 'px 2 出價清單：選這位和價格同一排，沒有標記時學號下面沒有空白 ' + JSON.stringify(o));
+    const o = await js(() => Array.from(document.querySelectorAll('.offer')).map(e => { const r = e.getBoundingClientRect(), id = e.querySelector('.idline').getBoundingClientRect(), tg = e.querySelector('.tagwrap'), bt = e.querySelector('[data-act="choose"]').getBoundingClientRect(), pr = e.querySelector('.price').getBoundingClientRect();
+      const last = Math.max(id.bottom, bt.bottom); return { tag: !!tg, gap: Math.round(r.bottom - last - parseFloat(getComputedStyle(e).paddingBottom)), btnRow: bt.top >= pr.bottom - 1 && Math.abs((bt.top + bt.bottom) / 2 - (id.top + id.bottom) / 2) < 6, noScroll: document.documentElement.scrollWidth <= innerWidth }; }));
+    ok(o.length === 2 && o.every(x => x.gap <= 2 && x.btnRow && x.noScroll) && o.some(x => !x.tag) && o.some(x => x.tag), w + 'px 2 出價清單：選這位在出價下面、和學號同一排，沒有標記時學號下面沒有空白 ' + JSON.stringify(o));
     await p.screenshot({ path: path.resolve(__dirname, 'out', 'r28-offers-' + w + '.png') });
   }
   ok(errs.length === 0, '沒有錯誤 ' + errs.join(' | '));

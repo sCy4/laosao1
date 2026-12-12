@@ -84,10 +84,10 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
 
     // 9. 替身的「打掃完成？」卡（t6：張書瑋是替身，已過結束時間）
     await fresh('u4'); await go('#task-t6');
-    const wc = await js(() => { const c = document.querySelector('.card.next'), hd = c.querySelector('.stack-s .row'); return { h: c.querySelector('h2').textContent, t: c.innerText, l: hd.children[0].textContent, r: hd.children[1].textContent, add: (c.querySelector('label.ph.add') || {}).textContent }; });
+    const wc = await js(() => { const c = document.querySelector('.card.next'), hd = c.querySelector('.stack-s .row'); return { h: c.querySelector('h2').textContent, t: c.innerText, l: hd.children[0].textContent, r: hd.children[1] ? hd.children[1].textContent : '', add: (c.querySelector('label.ph.add') || {}).textContent }; });
     ok(wc.h === '收工', w + 'px 9 卡片標題（第二十六版從「打掃完成？」改成「收工」）');
     ok(/將在 \d+ (分鐘|小時|天)後默認為打掃完成。/.test(wc.t) && !wc.t.includes('會自動算打掃完成'), w + 'px 9 「將在 x 小時後默認為打掃完成。」');
-    ok(wc.l === '附上證明' && wc.r === '選填' && wc.add === '＋ 新增相片', w + 'px 9 「附上證明」「選填」「＋ 新增相片」 ' + JSON.stringify([wc.l, wc.r, wc.add]));
+    ok(wc.l === '附上證明' && wc.r === '' && wc.add === '＋ 新增相片', w + 'px 9 「附上證明」（第二十九版拿掉「選填」）「＋ 新增相片」 ' + JSON.stringify([wc.l, wc.r, wc.add]));
     await p.setInputFiles('#f-ph', [1, 2, 3, 4, 5, 6, 7].map(i => ({ name: i + '.png', mimeType: 'image/png', buffer: PNG }))); await W(1500);
     ok((await task('t6')).photos.length === 6 && !(await js(() => !!document.querySelector('#f-ph'))) && (await txt('.card.next')).includes('已達六張上限'), w + 'px 9 最多 6 張：第 6 張後沒有「新增相片」，寫「已達六張上限」');
     await p.screenshot({ path: path.resolve(__dirname, 'out', 'r24-proof-' + w + '.png'), fullPage: true });

@@ -98,12 +98,6 @@ nav.tabs .badge{position:absolute;top:4px;left:calc(50% + 8px)}
 .when{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}
 .cal{border:1px solid var(--line);border-radius:12px;padding:10px}
 .tagwrap{position:relative;display:inline-flex}
-.tagbtn{appearance:none;display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:999px;padding:4px 8px;min-height:34px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;max-width:180px}
-.tagbtn .tg-lbl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.tagbtn.tg-trust{color:var(--good);border-color:var(--good);background:var(--good-soft)}
-.tagbtn.tg-black{color:var(--bad);border-color:var(--bad);background:var(--bad-soft)}
-.tagbtn.tg-custom{color:var(--info);border-color:var(--info);background:var(--info-soft)}
-.tagbtn:not(.tg-none) svg path{fill:currentColor}
 .tagmenu{position:absolute;right:0;top:calc(100% + 6px);z-index:8;min-width:200px;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.18);padding:6px;display:flex;flex-direction:column}
 .tagmenu>button{appearance:none;border:0;background:none;color:var(--ink);font:inherit;font-size:14px;text-align:left;padding:10px;border-radius:8px;display:flex;align-items:center;gap:8px;cursor:pointer}
 .tagmenu>button:hover{background:var(--bg)}
@@ -117,7 +111,6 @@ nav.tabs .badge{position:absolute;top:4px;left:calc(50% + 8px)}
 .tagline{margin-top:8px}
 .tagline .tagwrap{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;font-size:14px}
 .taglink{appearance:none;border:0;background:none;padding:6px 0;font:inherit;font-size:14px;font-weight:700;color:var(--ink);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
-.tagline .tagmenu{position:static;flex-basis:100%;max-width:340px;margin-top:2px;box-shadow:none}  /* 在原位往下展開，不浮在別的內容上 */
 .tm-note{margin:0;padding:6px 10px 8px;line-height:1.5;border-bottom:1px solid var(--line)}
 .tagmenu{scroll-margin:80px 0 96px}
 .card.mini{overflow:visible}
@@ -811,6 +804,12 @@ form[data-form="post"] .two+p.small{margin-top:-12px}
 .card.next.act{background:var(--md-surface-container-lowest);color:var(--md-on-surface);border-color:transparent;box-shadow:var(--md-elev-2)}
 .card.next .btn.ghost.block{border-color:var(--md-outline);padding:10px 24px}  /* 第二十八版：卡片裡的次要按鈕（拒絕、自行出價、修改出價、重新選擇替身、打掃未完成：拒絕付款）一律是透明底加外框，主要按鈕是藍色實心 */
 .card.next .btn.ghost.block:disabled{background:transparent;border-color:rgba(24,28,32,.12)}
+.btn.quiet{background:transparent;border:1px solid var(--md-outline);color:var(--md-primary);padding:9px 23px;text-decoration:none}  /* 第二十九版：不鼓勵按的按鈕也有外框，和其他次要按鈕一致 */
+.btns{display:flex;flex-wrap:wrap-reverse;justify-content:flex-end;gap:8px}  /* 第二十九版：次要在左、主要在右；放不下就換行，wrap-reverse 讓主要按鈕排在上面 */
+.btns>.btn,.btns>.btn.block,.card.next .btns>.btn.block+.btn.block{flex:1 1 auto;width:auto;margin:0;white-space:nowrap}
+.card.next .btns>.btn.ghost.block{padding:9px 16px}
+.btns>.btn{padding-left:16px;padding-right:16px}
+.exit .trouble .btn.ghost{align-self:center}
 .offer .btn.sm{background:var(--md-secondary-container);color:var(--md-on-secondary-container);box-shadow:none}  /* 「選這位」是淺色底按鈕（tonal）：一屏只留一個實心按鈕 */
 .offer-row{align-items:flex-start}
 .offer-side .price{margin-top:-2px}
@@ -883,19 +882,15 @@ form[data-form="post"] .two+p.small{margin-top:-12px}
 .idline{font-size:14px;color:var(--md-on-surface-variant)}
 /* 標記：對方資訊卡（和「等替身確認」卡片）右上角一顆書籤圖示的外框小按鈕（像 Google 地圖的「儲存」）；按了在原位往下展開說明和選項。
    標記後同一顆按鈕寫標記的內容（實心書籤＋標記的顏色），所以標記的資訊也在右上角。用 grid 排：左邊是名字和資料，右邊是按鈕，選單在下面整行 */
-.card.mini:has(.tagline),.chosen:has(.tagline){display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;row-gap:4px;align-items:start}
-.card.mini .tagline,.card.mini .tagline .tagwrap,.chosen .tagline,.chosen .tagline .tagwrap{display:contents}
+.card.mini:has(.tagline){display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;row-gap:4px;align-items:start}
+.tagline{display:contents}  /* 第二十九版：標記一律是右上角的按鈕，按了跳出浮動選單 */
 .card.mini:has(.tagline)>.row{grid-column:1/-1;grid-row:1}  /* 「本體／替身」是標題，自己一排 */
 .card.mini:has(.tagline)>.idblock{display:contents}
 .card.mini:has(.tagline) .id-name{grid-column:1;grid-row:2;align-self:center}  /* 名字和「標記」按鈕同一排 */
 .card.mini:has(.tagline) .idline{grid-column:1/-1;grid-row:3}  /* 學號那一行用整張卡的寬度 */
-.card.mini .taglink{grid-column:2;grid-row:2}
-.chosen:has(.tagline)>.idblock{display:contents}
-.chosen:has(.tagline) .id-name{grid-column:1;grid-row:1;align-self:center}
-.chosen:has(.tagline) .idline{grid-column:1/-1;grid-row:2}
-.chosen .taglink{grid-column:2;grid-row:1}
-.chosen:has(.tagline)>.row{grid-column:1/-1;margin-top:8px}
-.tagline .tagmenu{grid-column:1/-1;margin-top:8px}
+.card.mini .tagwrap{grid-column:2;grid-row:2}
+.card.mini.tp .id-name,.card.mini.tp .tagwrap{grid-row:1}  /* 標記過的人：沒有「本體／替身」標題，名字和標記在第一排 */
+.card.mini.tp .idline{grid-row:2}
 .taglink{position:relative;overflow:hidden;display:inline-flex;align-items:center;gap:6px;max-width:160px;min-height:32px;padding:0 12px 0 8px;border:1px solid var(--md-outline-variant);border-radius:8px;background:transparent;
   font-size:14px;line-height:20px;font-weight:500;color:var(--md-primary);text-decoration:none;cursor:pointer;transition:background-color .15s linear}
 .taglink svg{flex:none}
@@ -914,26 +909,26 @@ form[data-form="post"] .two+p.small{margin-top:-12px}
 .tagchip.tg-trust{background:#c8f0cf;color:#00531f}
 .tagchip.tg-black{background:var(--md-error-container);color:var(--md-on-error-container)}
 .tagchip.tg-custom{background:var(--tag-custom);color:var(--on-tag-custom)}
-.offer-tag{display:flex;margin-top:6px;min-width:0}
-.tagnote{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:12px 16px;border:1px solid var(--md-outline-variant);border-radius:12px;background:var(--md-surface);font-size:14px;line-height:20px;color:var(--md-on-surface)}
+.tagnote{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border:1px solid var(--md-outline-variant);border-radius:12px;background:var(--md-surface);font-size:14px;line-height:20px;color:var(--md-on-surface)}
 #cmt-sec{scroll-margin-top:72px}  /* 從留言通知捲到留言板時，不被標題欄擋住 */
 .tagmenu{border:1px solid var(--md-outline-variant);border-radius:12px;background:var(--md-surface-container-lowest);box-shadow:var(--md-elev-2);padding:8px 0}
-.tagline .tagmenu{box-shadow:none}
 .tagmenu>button{min-height:48px;padding:0 16px;border-radius:0;font-size:14px;font-weight:500}
 .tm-note{padding:4px 16px 12px;border-bottom:1px solid var(--md-outline-variant)}
 .tm-check{color:var(--md-primary)}
 .tm-remove{color:var(--md-error)!important;border-top:1px solid var(--md-outline-variant)!important;border-radius:0!important}
 .tm-custom{padding:8px 16px}
 .tm-custom input{min-height:40px;padding:8px 12px}
-/* 「標記的人」頁的標記按鈕（assist chip） */
-.card.mini>.row.between:has(.tagbtn){flex-wrap:wrap;align-items:flex-start}
-.card.mini>.row.between>.idblock{flex:1 1 150px}  /* 「標記過的人」頁：放不下時標記換到下一行，不擠學號 */
-.tagbtn{max-width:100%;height:32px;min-height:32px;padding:0 12px 0 8px;gap:6px;border:1px solid var(--md-outline-variant);border-radius:8px;background:transparent;color:var(--md-on-surface-variant);font-size:14px;font-weight:500}
-.tagbtn.tg-trust{color:#00531f;border-color:transparent;background:#c8f0cf}
-.tagbtn.tg-black{color:var(--md-on-error-container);border-color:transparent;background:var(--md-error-container)}
-.tagbtn.tg-custom{color:var(--on-tag-custom);border-color:transparent;background:var(--tag-custom)}
 .tm-dot.custom{background:var(--md-primary)}
-.tagbtn:not(.tg-none) .i-o{display:none}.tagbtn:not(.tg-none) .i-f{display:inline}
+/* 第二十九版：標記的浮動選單（M3 menu），貼在按鈕下面、靠右；第一行是完整的標記內容 */
+.tagwrap{position:relative;display:flex;justify-content:flex-end;min-width:0;max-width:100%;justify-self:end}
+.taglink{max-width:160px;min-width:0}  /* 全站一樣：最寬 160px，放不下用「…」，按了看完整內容 */
+.tagnote .tagwrap{flex:0 1 auto;max-width:55%}
+.tagmenu{position:absolute;right:0;top:calc(100% + 4px);z-index:30;width:max-content;min-width:220px;max-width:min(300px,calc(100vw - 48px));margin:0}
+.tm-full{display:flex;align-items:flex-start;gap:8px;margin:0 8px 4px;padding:8px 12px;border-radius:8px;font-size:14px;line-height:20px;font-weight:500;overflow-wrap:anywhere}
+.tm-full svg{flex:none;width:20px;height:20px}.tm-full .i-o{display:none}.tm-full .i-f{display:inline}
+.tm-full.tg-trust{background:#c8f0cf;color:#00531f}
+.tm-full.tg-black{background:var(--md-error-container);color:var(--md-on-error-container)}
+.tm-full.tg-custom{background:var(--tag-custom);color:var(--on-tag-custom)}
 /* 取消、退出、案件遇到問題？：最下面、最低調（text button） */
 .exit{gap:4px;margin-top:4px;padding:4px 0 16px}
 .trouble summary{display:inline-flex;align-items:center;gap:4px;min-height:40px;padding:0 12px;border-radius:20px;font-size:14px;font-weight:500;color:var(--md-on-surface-variant)}
@@ -1108,15 +1103,15 @@ nav.tabs .upd-dot.tab{position:absolute;top:12px;left:calc(50% - 26px);width:10p
 /* 1. 學號・性別・系級盡量不換行：放不下才用「…」 */
 .idline,.idblock.big .idline{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .idline .dot{margin:0 6px}
-.card.mini>.row.between>.idblock{flex:1 0 auto;max-width:100%}  /* 標記過的人：標記太長就換到下一行，不擠學號 */
-.offer-row{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;row-gap:2px;align-items:start}
-.offer-row>.grow,.offer-row .idblock{display:contents}
-.offer-row .id-name{grid-column:1;grid-row:1;align-self:center}
-.offer-row>.offer-side{grid-column:2;grid-row:1;flex-direction:row;align-items:center;gap:12px}  /* 第二十八版：價格和「選這位」放在姓名那一排，沒有標記時下面不會多一塊空白 */
-.offer-row .offer-side>.price{margin-top:0}
-.offer-row .idline{grid-column:1/-1;grid-row:2}
-.offer-row .offer-tag,.offer-row .offer-full{grid-column:1;grid-row:3}
-.offer-row .offer-tag+.offer-full{grid-row:4}
+.offer-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:12px;row-gap:4px;align-items:center}
+/* 第二十九版：第一排 姓名｜標記（靠右）｜出價（最右邊，和摘要卡的本體標價對齊）；第二排 學號｜選這位 */
+.offer-row>.grow,.offer-row .idblock,.offer-row>.offer-side{display:contents}
+.offer-row .id-name{grid-column:1;grid-row:1}
+.offer-row .tagwrap{grid-column:2;grid-row:1}
+.offer-row .offer-side>.price{grid-column:3;grid-row:1;margin-top:0;justify-self:end}
+.offer-row .idline{grid-column:1/3;grid-row:2}
+.offer-row .offer-side>.btn{grid-column:3;grid-row:2;justify-self:end}
+.offer-row .offer-full{grid-column:1/3;grid-row:3}
 /* 7. 通知：時間在第一行右邊，第二行是「案件」＋地點和日期時間 */
 .note-top{display:flex;align-items:baseline;gap:12px}
 .note-top .note-txt{flex:1;min-width:0}
@@ -1804,7 +1799,7 @@ function tagsView(){
   const mine=S.tags[S.me]||{},ids=Object.keys(mine).filter(id=>u(id)).sort((a,b)=>mine[b].at-mine[a].at);
   return '<div class="sec-head"><h1>標記過的人</h1><span class="small muted">共 '+ids.length+' 人</span></div>'+
   '<p class="small muted">只有你自己看得到。</p>'+
-  (ids.length?ids.map(id=>{const x=u(id);return '<section class="card mini"><div class="row between">'+idBlock(x)+tagButton(id)+'</div></section>';}).join('')
+  (ids.length?ids.map(id=>{const x=u(id);return '<section class="card mini tp">'+idBlock(x)+tagLine(id)+'</section>';}).join('')
     :empty('還沒有標記任何人','在案件詳情的本體或替身資訊卡上，按「標記」就能標記。'));
 }
 function historyList(id){return S.tasks.filter(t=>(t.poster===id||t.assignee===id)&&t.status==='closed');}
@@ -1953,26 +1948,22 @@ function tagChip(g){
   if(!g)return '';
   return '<span class="tagchip tg-'+g.type+'"><span class="vh">你的標記：</span>'+IC.bookmark+'<span class="tg-lbl">'+esc(tagText(g))+'</span></span>';
 }
-function tagButton(uid){
-  const g=tagOf(uid),open=ui.tagMenu===uid;
-  return '<span class="tagwrap"><button class="tagbtn tg-'+(g?g.type:'none')+'" data-act="tagMenu" data-uid="'+uid+'" aria-haspopup="menu" aria-expanded="'+open+'" aria-label="標記'+(g?'，目前是「'+esc(tagText(g))+'」':'')+'">'+
-    IC.bookmark+'<span class="tg-lbl">'+(g?esc(tagText(g)):'標記')+'</span></button>'+(open?tagMenuHTML(uid,g,''):'')+'</span>';
-}
-/* 資訊卡裡的標記：右上角一顆書籤圖示的按鈕「標記」，按了才出現說明和選項；標記後同一顆按鈕改成標記的內容（實心書籤＋標記顏色） */
+/* 標記按鈕（第二十九版全站同一個）：一律在右上角、同樣大小；沒標記時是外框「標記」，標記後是實心書籤＋標記內容（太長用「…」）。
+   按了跳出浮動選單（不再在原位往下展開），選單第一行寫完整的標記內容，看得到全部的字 */
 function tagLine(uid,who){
   const g=tagOf(uid),open=ui.tagMenu===uid;
   const note='標記只有你看得到。之後與他互動時會顯示。';  /* 第十七版使用者決定保留「他」：被標記的人之後可能是替身也可能是本體 */
-  return '<div class="tagline"><span class="tagwrap">'+
-    '<button class="taglink'+(g?' tagged tg-'+g.type:'')+'" data-act="tagMenu" data-uid="'+uid+'" aria-haspopup="menu" aria-expanded="'+open+'" aria-label="'+(g?'更改標記，目前是「'+esc(tagText(g))+'」':'標記這位'+who)+'">'+
+  return '<span class="tagline"><span class="tagwrap">'+
+    '<button class="taglink'+(g?' tagged tg-'+g.type:'')+'" data-act="tagMenu" data-uid="'+uid+'" aria-haspopup="menu" aria-expanded="'+open+'" aria-label="'+(g?'更改標記，目前是「'+esc(tagText(g))+'」':'標記這位'+(who||''))+'">'+
       IC.bookmark+'<span class="tg-lbl">'+(g?'<span class="vh">你的標記：</span>'+esc(tagText(g)):'標記')+'</span></button>'+
-    (open?tagMenuHTML(uid,g,note):'')+'</span></div>';
+    (open?tagMenuHTML(uid,g,note):'')+'</span></span>';
 }
 function tagMenuHTML(uid,g,note){
-  return '<div class="tagmenu" role="menu">'+(note?'<p class="tm-note small muted">'+note+'</p>':'')+
+  return '<div class="tagmenu" role="menu">'+(g?'<p class="tm-full tg-'+g.type+'">'+IC.bookmark+'<span>'+esc(tagText(g))+'</span></p>':'')+(note?'<p class="tm-note small muted">'+note+'</p>':'')+
       '<button role="menuitemradio" aria-checked="'+(!!g&&g.type==='trust')+'" data-act="setTag" data-uid="'+uid+'" data-type="trust"><span class="tm-dot trust"></span>可信賴'+(g&&g.type==='trust'?'<span class="tm-check">✓</span>':'')+'</button>'+
       '<button role="menuitemradio" aria-checked="'+(!!g&&g.type==='black')+'" data-act="setTag" data-uid="'+uid+'" data-type="black"><span class="tm-dot black"></span>黑名單'+(g&&g.type==='black'?'<span class="tm-check">✓</span>':'')+'</button>'+
       (ui.tagCustom?'<form data-form="tag" data-uid="'+uid+'" class="tm-custom" data-errafter novalidate><input name="text" maxlength="30" placeholder="輸入自訂內容" aria-label="自訂標記內容" value="'+esc(g&&g.type==='custom'?g.text:'')+'"><button class="btn sm" type="submit">儲存</button></form>'
-        :'<button role="menuitemradio" aria-checked="'+(!!g&&g.type==='custom')+'" data-act="tagCustom" data-uid="'+uid+'"><span class="tm-dot custom"></span>'+(g&&g.type==='custom'?'自訂：'+esc(g.text):'自訂內容…')+'</button>')+
+        :'<button role="menuitemradio" aria-checked="'+(!!g&&g.type==='custom')+'" data-act="tagCustom" data-uid="'+uid+'"><span class="tm-dot custom"></span>'+(g&&g.type==='custom'?'更改自訂內容…':'自訂內容…')+'</button>')+
       (g?'<button role="menuitem" class="tm-remove" data-act="untag" data-uid="'+uid+'">撤銷標記</button>':'')+
     '</div>';
 }
@@ -2008,7 +1999,8 @@ function personCard(title,x,self,debt){
 function offerRow(t,o,i,canChoose){
   const x=u(o.user),full=jobsFull(x.id),g=tagOf(x.id);
   /* 已接滿的替身：左邊標記下面註明，但不擋本體選（替身可能為了這件取消別的案件） */
-  return '<div class="offer"><div class="row between offer-row"><div class="grow">'+idBlock(x)+(g?'<div class="offer-tag">'+tagChip(g)+'</div>':'')+(full?'<div class="offer-full">已達到同時最多接 '+MAX_JOBS+' 件的限制</div>':'')+'</div>'+
+  /* 第二十九版：標記和姓名同一排、靠右；出價在最右邊，和摘要卡的本體標價對齊，「選這位」在出價下面 */
+  return '<div class="offer"><div class="row between offer-row"><div class="grow">'+idBlock(x)+(g?tagLine(x.id,'替身'):'')+(full?'<div class="offer-full">已達到同時最多接 '+MAX_JOBS+' 件的限制</div>':'')+'</div>'+
     '<div class="offer-side"><span class="price">'+ntd(o.price)+'</span>'+(canChoose?'<button class="btn sm" data-act="choose" data-id="'+t.id+'" data-oid="'+o.id+'">選這位</button>':'')+'</div></div></div>';
 }
 /* ---------- 案件詳情 ----------
@@ -2017,7 +2009,7 @@ function photoBlock(t,editable){
   const ph=t.photos||[];
   if(!editable&&!ph.length)return t.photosGone?'<p class="small muted">打掃證明已在案件'+endWord(t)+' 7 天後自動刪除。</p>':'';
   const del=endedAt(t)?'照片會在 '+fmtTime(photosGoneAt(t))+' 自動刪除，需要的話請點開照片下載。':'';
-  return '<div class="stack-s"><div class="row between"><b class="small">'+(editable?'附上證明':'打掃證明')+'</b><span class="small muted">'+(editable?'選填':ph.length+' 張')+'</span></div><div class="photos">'+
+  return '<div class="stack-s"><div class="row between"><b class="small">'+(editable?'附上證明':'打掃證明')+'</b>'+(editable?'':'<span class="small muted">'+ph.length+' 張</span>')+'</div><div class="photos">'+
   ph.map((p,i)=>'<div class="ph"><img src="'+p.src+'" alt="打掃證明 '+(i+1)+'" data-act="viewPhoto" data-id="'+t.id+'" data-i="'+i+'"><span class="ph-time">'+fmtShort(p.at)+'</span>'+
     (editable?'<button class="ph-x" data-act="rmPhoto" data-id="'+t.id+'" data-i="'+i+'" aria-label="刪除這張">×</button>':'')+'</div>').join('')+
   (editable&&ph.length<PROOF_MAX?'<label class="ph add" for="f-ph">＋ 新增相片<input class="vh" id="f-ph" type="file" accept="image/*" multiple data-upload="photos" data-id="'+t.id+'"></label>':'')+'</div>'+
@@ -2074,6 +2066,8 @@ function payBanner(t,r){
   return '<ol class="steps pay" aria-label="付款進度"><li class="'+(paid?'past':'cur')+'"><span class="dot"></span><span>'+a+'</span></li><li class="'+(paid?'cur':'')+'"><span class="dot"></span><span>'+b+'</span></li></ol>';
 }
 /* 「你的下一步」：一張卡、一個主要按鈕。輪到你做事時，卡片外框會變成主色。 */
+/* 第二十九版：兩個按鈕放同一排，次要按鈕（外框）在左、主要按鈕（實心）在右；放不下時主要按鈕在上、次要在下 */
+function pair(sec,pri){return sec?'<div class="btns">'+sec+pri+'</div>':pri;}
 function nextStep(t,r){
   const m=me(),w=t.assignee?u(t.assignee):null;
   const card=(title,body,act,hint)=>'<section class="card next'+(act?' act':'')+'">'+(title?'<h2>'+title+'</h2>':'')+body+(hint?'<p class="small muted card-hint">'+hint+'</p>':'')+'</section>';  /* hint：卡片最下面的提示字（第二十六版；第二十七版放進卡片裡，才看得出是說明哪一步） */
@@ -2088,8 +2082,8 @@ function nextStep(t,r){
     else if(!hasPay(m))b+='<p class="small muted">出價前要先設定收款方式。</p><button class="btn block" data-act="setupPay" data-id="'+t.id+'">設定收款方式</button>';
     else{
       b+=clashNote(t);
-      if(t.budget)b+='<button class="btn block" data-act="acceptPrice" data-id="'+t.id+'"'+(took?' disabled':'')+'>'+(took?'已接受本體標價':mine?'改接受本體標價':'接受本體標價')+'</button>';
-      b+='<button class="btn block'+(t.budget?' ghost':'')+'" data-act="openBid" data-id="'+t.id+'">'+(mine?'修改出價':'自行出價')+'</button>';
+      const bid='<button class="btn block'+(t.budget?' ghost':'')+'" data-act="openBid" data-id="'+t.id+'">'+(mine?'修改出價':'自行出價')+'</button>';
+      b+=t.budget?pair(bid,'<button class="btn block" data-act="acceptPrice" data-id="'+t.id+'"'+(took?' disabled':'')+'>'+(took?'已接受本體標價':mine?'改接受本體標價':'接受本體標價')+'</button>'):bid;
     }
     return card('接案',b,ok&&!mine,'本體將從所有出價者中選擇替身。');
   }
@@ -2098,7 +2092,7 @@ function nextStep(t,r){
     if(r==='worker'){
       const re=canUn?'本體現在可以重新選擇替身了。':'本體 1 小時後可以重新選擇替身（還剩 '+span(unAt-now())+'）。';
       return card('本體選了你！','<p class="np-lead">確認接案？</p>'+clashNote(t)+(jobsFull(S.me)?'<div class="banner warn">'+fullNote('確認接案')+'</div>':'')+
-        '<button class="btn block" data-act="acceptMatch" data-id="'+t.id+'"'+(jobsFull(S.me)?' disabled':'')+'>確認接案</button><button class="btn ghost block" data-act="declineMatch" data-id="'+t.id+'">拒絕</button>',true,'如果太久沒有確認，本體可能會重新選擇替身。');
+        pair('<button class="btn ghost block" data-act="declineMatch" data-id="'+t.id+'">拒絕</button>','<button class="btn block" data-act="acceptMatch" data-id="'+t.id+'"'+(jobsFull(S.me)?' disabled':'')+'>確認接案</button>'),true,'如果太久沒有確認，本體可能會重新選擇替身。');
     }
     if(r==='poster'){
       const re=canUn?'你現在可以重新選擇替身。':'你在 1 小時後可以重新選擇替身（還剩 '+span(unAt-now())+'）。';
@@ -2109,14 +2103,14 @@ function nextStep(t,r){
     const mine=m?offerOf(t,m.id):null;
     return card('',(mine?'<div class="row between pc-row"><span class="muted">你的出價</span><span class="price">'+ntd(mine.price)+'</span></div>':'')+
       '<p class="small muted center">本體已選其他人，正在等對方確認接案。對方拒絕或本體重新選擇替身的話，案件會重新召喚替身。</p>'+
-      (mine?'<button class="btn quiet" data-act="withdrawPending" data-id="'+t.id+'">撤回出價</button>':''),false);  /* 沒被選上的替身，不想等也可以撤回 */
+      (mine?'<button class="btn ghost block" data-act="withdrawPending" data-id="'+t.id+'">撤回出價</button>':''),false);  /* 沒被選上的替身，不想等也可以撤回 */
   }
   if(t.status==='assigned'){
     const begun=now()>=t.start,over=now()>=t.end,autoAt=fmtTime(autoDoneAt(t));
     if(r==='worker'&&!begun)return card('等待開工','',false);  /* 第二十六版；第二十七版不寫開工時間（摘要卡已經有） */
     if(r==='worker')return card('收工','<p class="np-lead">打掃完成了嗎？</p>'+photoBlock(t,true)+
-      '<button class="btn block" data-act="requestPay" data-id="'+t.id+'">打掃完成</button>'+
-      (over?'<p class="small muted">將在 '+span(autoDoneAt(t)-now())+'後默認為打掃完成。</p>':'')+'<button class="btn quiet" data-act="failTask" data-id="'+t.id+'">案件失敗：打掃未完成</button>',true);  /* 第二十七版：「案件失敗：打掃未完成」從「案件遇到問題？」移到這裡 */
+      pair('<button class="btn ghost block" data-act="failTask" data-id="'+t.id+'">案件失敗：打掃未完成</button>','<button class="btn block" data-act="requestPay" data-id="'+t.id+'">打掃完成</button>')+
+      (over?'<p class="small muted">將在 '+span(autoDoneAt(t)-now())+'後默認為打掃完成。</p>':''),true);  /* 第二十七版：「案件失敗：打掃未完成」從「案件遇到問題？」移到這裡 */
     if(r==='poster')return card(begun?'打掃中':'待開工','<p class="small muted">'+(over?'已過結束時間，替身還沒按「打掃完成」。':'替身完成後會通知你驗收。')+'</p>',false);
     return '';
   }
@@ -2128,17 +2122,17 @@ function nextStep(t,r){
       const noAt=autoDoneAt(t),early=now()<noAt;
       const due=t.defaulted?'<div class="banner bad">你已被標上「賴帳」，不能發案。付款並由替身確認收款後就會拿掉。</div>'
         :'<p class="small muted">還剩 '+left+'，沒有付款或回報打掃未完成，你會被標上「賴帳」：還沒開工的案件都會取消，也不能再發案。</p>';
-      const noBtn=t.defaulted?'':'<button class="btn ghost block" data-act="openNotDone" data-id="'+t.id+'"'+(early?' disabled':'')+'>打掃未完成：拒絕付款</button>'+
-        (early?'<p class="small muted">開工時間結束 24 小時後，也就是 '+fmtTime(noAt)+' 之後，才能按「打掃未完成：拒絕付款」。</p>':'');
+      const noBtn=t.defaulted?'':'<button class="btn ghost block" data-act="openNotDone" data-id="'+t.id+'"'+(early?' disabled':'')+'>打掃未完成：拒絕付款</button>';
+      const noTip=!t.defaulted&&early?'<p class="small muted">開工時間結束 24 小時後，也就是 '+fmtTime(noAt)+' 之後，才能按「打掃未完成：拒絕付款」。</p>':'';
       /* 替身把收款方式全部移除了：不能付款，等替身設定好（設定後會通知你，賴帳的期限也從那時起算） */
       const warn=hasW?'':'<div class="banner warn">替身還沒設定收款方式，設定好之後你才能付款，到時會通知你。可以先在留言板提醒替身。</div>';
       return card('驗收與付款','<p class="np-lead">確認打掃完成？</p>'+photoBlock(t,false)+warn+
-        '<button class="btn block" data-act="confirmDone" data-id="'+t.id+'"'+(hasW?'':' disabled')+'>確認打掃完成：去付款</button>'+noBtn+due,hasW);
+        pair(noBtn,'<button class="btn block" data-act="confirmDone" data-id="'+t.id+'"'+(hasW?'':' disabled')+'>確認打掃完成：去付款</button>')+noTip+due,hasW);
     }
     if(r==='worker'&&!hasW)return card('設定收款方式','<p class="small">你還沒設定收款方式，設定好之後本體才能付款。</p>'+
       '<button class="btn block" data-act="setupPay" data-id="'+t.id+'">設定收款方式</button>'+photoBlock(t,false),true);
     if(r==='worker')return card('等待本體驗收',(t.defaulted?'<div class="banner bad">本體 7 天內沒有付款，已被標上「賴帳」。本體之後付款會通知你。</div>'
-      :'<p class="small muted">'+(t.autoDone?'你沒有按打掃完成，已自動算打掃完成。':'')+'本體應在 7 天內完成驗收並付款。</p>')+photoBlock(t,false)+(t.defaulted?'':'<button class="btn quiet" data-act="failTask" data-id="'+t.id+'">案件失敗：打掃未完成</button>'),false);
+      :'<p class="small muted">'+(t.autoDone?'你沒有按打掃完成，已自動算打掃完成。':'')+'本體應在 7 天內完成驗收並付款。</p>')+photoBlock(t,false)+(t.defaulted?'':'<button class="btn ghost block" data-act="failTask" data-id="'+t.id+'">案件失敗：打掃未完成</button>'),false);
     return '';
   }
   if(t.status==='paid'){
@@ -2175,7 +2169,7 @@ function nextStep(t,r){
 /* 取消或退出：放在最下面，樣式淡一點。
    開工前的取消、退出是正常選項；開工後的「結束案件」不鼓勵使用，只在條件到了才出現，並收在「案件遇到問題？」裡 */
 function exitArea(t,r){
-  const s=t.status,n=now(),q=(act,label)=>'<button class="btn quiet" data-act="'+act+'" data-id="'+t.id+'">'+label+'</button>',tip=x=>'<p class="small muted center">'+x+'</p>';
+  const s=t.status,n=now(),q=(act,label)=>'<button class="btn ghost" data-act="'+act+'" data-id="'+t.id+'">'+label+'</button>',tip=x=>'<p class="small muted center">'+x+'</p>';
   if(n<t.start){
     /* 本體的「取消案件」也收在「案件遇到問題？」裡（2026-11 使用者要求），正常流程的按鈕比較顯眼 */
     if(r==='poster'&&(s==='open'||s==='pending'||s==='assigned'))return '<div class="exit"><details class="trouble"><summary>案件遇到問題？</summary>'+
@@ -2208,7 +2202,7 @@ function detailView(){
   const debt=debtor(t.poster)&&t.poster===S.me?'<div class="banner bad debtnote">'+NOPOST+'</div>':'';  /* 第二十四版：只有本體自己看得到（還沒開工的案件都已取消；已經開工的不讓替身知道，給本體改過的機會） */
   if(early)out.push(summaryCard(t),debt,ns.replace('class="card next','class="card next early'));
   else out.push(ns,summaryCard(t),debt);
-  if(r==='viewer'){const g=tagOf(t.poster);if(g)out.push('<div class="tagnote"><span>該案本體是你標記過的人</span>'+tagChip(g)+'</div>');  /* 第二十三版：白底外框（灰底留給「你的下一步」），標記換到下一行 */}
+  if(r==='viewer'){const g=tagOf(t.poster);if(g)out.push('<div class="tagnote"><span>該案本體是你標記過的人</span>'+tagLine(t.poster,'本體')+'</div>');  /* 第二十三版：白底外框（灰底留給「你的下一步」）；第二十九版：標記和其他地方一樣在右邊，按了看完整內容 */}
   out.push(commentSection(t,r));
   if(w&&r!=='viewer'&&(t.status!=='pending'||r==='poster'))out.push(r==='poster'?personCard('替身',w,false):personCard('本體',p,false,!!t.defaulted));  /* 本體資訊卡的「賴帳」只在讓本體被標上的那件案件；第二十八版：本體選了替身、等替身確認時就顯示替身資訊卡 */
   out.push(exitArea(t,r));
@@ -2392,8 +2386,7 @@ function modalView(){
       (t.budget?'<p class="small muted center">本體標價：NT$ '+money(t.budget)+'</p>':'')+
       '<form data-form="offer" data-id="'+t.id+'" class="stack" novalidate><label class="pc-label" for="op">'+(mine?'新的出價':'你的出價')+'</label>'+
       '<div class="pc-input"><span>NT$</span><input id="op" name="price" type="number" inputmode="numeric" min="'+PRICE_MIN+'" max="'+PRICE_MAX+'" step="1" placeholder="輸入金額" value="'+(mine?mine.price:'')+'"></div>'+
-      '<button class="btn block" type="submit">'+(mine?'更新出價':'送出出價')+'</button>'+
-      (mine?'<button class="btn quiet" type="button" data-act="withdrawOffer" data-id="'+t.id+'">撤回出價</button>':'')+'</form>';
+      pair(mine?'<button class="btn ghost block" type="button" data-act="withdrawOffer" data-id="'+t.id+'">撤回出價</button>':'','<button class="btn block" type="submit">'+(mine?'更新出價':'送出出價')+'</button>')+'</form>';
   }
   if(md.type==='filter'){
     const f=ui.fd||ui.f,db=(k)=>'<button type="button" class="dt-btn" data-act="openDate" data-w="'+k+'">'+IC.cal+'<span>'+(f[k]?mdw(new Date(f[k]+'T00:00')):'不限')+'</span></button>',

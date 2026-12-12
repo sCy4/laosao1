@@ -71,13 +71,13 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
     await act('close');
     // 11、12. 待替身確認接案（陳怡君選了王小明）
     await act('pick', { id: 'u2' }); await go('#task-t11');
-    const k = await js(() => { const c = document.querySelector('.card.next'), box = c.querySelector('.pickbox'), pr = box.querySelector(':scope > .price'), tag = box.querySelector('.taglink'), id = box.querySelector('.idline'), nm = box.querySelector('.id-name');
-      const P = pr.getBoundingClientRect(), Tg = tag.getBoundingClientRect(), I = id.getBoundingClientRect(), N = nm.getBoundingClientRect();
-      return { title: c.querySelector('h2').textContent, text: c.innerText, bg: getComputedStyle(box).backgroundColor, priceRight: P.left > N.right && Math.abs(P.top - N.top) < 8, tagBelow: Tg.top >= I.bottom - 1,
-        size: parseFloat(getComputedStyle(pr).fontSize), sumSize: parseFloat(getComputedStyle(document.querySelector('.sum-price .price')).fontSize), offerSize: 22 }; });
-    ok(k.title === '待替身確認接案', w + 'px 11 卡片標題「待替身確認接案」');
-    ok(k.bg === 'rgba(0, 0, 0, 0)' && k.priceRight && k.tagBelow, w + 'px 11 沒有灰底、出價在右上角、標記在學號下面');
-    ok(!/出價|確認期限|開工時/.test(k.text) && k.size > 16 && k.size <= k.sumSize, w + 'px 11 不寫「出價」，價格 ' + k.size + 'px（摘要 ' + k.sumSize + 'px）');
+    // 第二十八版（使用者要求）：卡片改名「等待替身確認」、不寫金額，選中的替身改放在摘要卡下面的替身資訊卡；第二十九版標記在右上角、和姓名同一排
+    const k = await js(() => { const c = document.querySelector('.card.next'), box = document.querySelector('.card.mini'), tag = box.querySelector('.taglink'), nm = box.querySelector('.id-name');
+      const Tg = tag.getBoundingClientRect(), N = nm.getBoundingClientRect();
+      return { title: c.querySelector('h2').textContent, text: c.innerText, noBox: !c.querySelector('.pickbox'), tagRow: Tg.left > N.right && Math.abs((Tg.top + Tg.bottom) / 2 - (N.top + N.bottom) / 2) < 4 }; });
+    ok(k.title === '等待替身確認', w + 'px 11 卡片標題「等待替身確認」（第二十八版）');
+    ok(k.noBox && k.tagRow, w + 'px 11 選中的替身在替身資訊卡，標記和姓名同一排（第二十八、二十九版）');
+    ok(!/NT\$|出價|確認期限|開工時/.test(k.text), w + 'px 11 卡片不寫金額、不寫「出價」');
     ok(/你在 1 小時後可以重新選擇替身（還剩 \d+ (分鐘|小時)）。|你現在可以重新選擇替身。/.test(k.text) && /重新選擇替身$/.test(k.text.trim()), w + 'px 12 說明和按鈕');
     await p.screenshot({ path: path.resolve(__dirname, 'out', 'r14-pending-' + w + '.png') });
     ok(await js(() => document.documentElement.scrollWidth <= innerWidth), w + 'px 沒有左右捲動');

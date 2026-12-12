@@ -21,8 +21,8 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
 
   // 1. 林柏翰已經有 3 件待開工或打掃中
   await fresh('u1'); await patch(fill3); await go('#task-t1');
-  ok(await js(() => { const row = Array.from(document.querySelectorAll('.offer')).find(r => r.innerText.includes('林柏翰')), f = row.querySelector('.offer-full'), tag = row.querySelector('.offer-tag');
-    return f && f.textContent === '已達到同時最多接 3 件的限制' && f.getBoundingClientRect().top >= tag.getBoundingClientRect().bottom - 1 && !!row.querySelector('[data-act="choose"]'); }), '1 出價清單：標記下面註明已達到上限，仍有「選這位」');
+  ok(await js(() => { const row = Array.from(document.querySelectorAll('.offer')).find(r => r.innerText.includes('林柏翰')), f = row.querySelector('.offer-full'), tag = row.querySelector('.tagwrap');
+    return f && f.textContent === '已達到同時最多接 3 件的限制' && f.getBoundingClientRect().top >= tag.getBoundingClientRect().bottom - 1 && !!row.querySelector('[data-act="choose"]'); }), '1 出價清單：標記下面註明已達到上限，仍有「選這位」（第二十九版標記在姓名那一排）');
   await p.click('[data-act="choose"][data-oid="o2"]'); await W();
   ok((await txt('.sheet h2')) === '你確定仍要選林柏翰嗎？' && (await txt('.sheet')).includes('你選擇的替身不能再接案，因為已達到同時最多接 3 件的限制。') && (await txt('.sheet [data-act="ok"]')) === '仍要選擇', '1 選已接滿的替身：再問一次');
   await p.click('.sheet [data-act="ok"]'); await W();
