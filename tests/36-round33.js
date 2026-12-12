@@ -33,7 +33,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
     ok(await js(() => /^#task-t/.test(location.hash)), w + 'px 發布後打開新案件');
     // 我的：右上角
     await go('#browse'); await p.click('header [data-act="mePage"]'); await W(300);
-    ok(await js(() => location.hash === '#me' && document.querySelector('main h1').textContent === '我的' && document.querySelector('nav.tabs [data-v="browse"]').classList.contains('on')), w + 'px 從案件大廳按「我的」：下方仍是案件大廳亮著');
+    ok(await js(() => location.hash === '#me' && document.querySelector('main h1.vh').textContent === '我的' && !document.querySelector('main .sec-head') && document.querySelector('nav.tabs [data-v="browse"]').classList.contains('on')), w + 'px 從案件大廳按「我的」：下方仍是案件大廳亮著');
     await p.click('[data-act="bankPage"]'); await W(300); await p.click('header [data-act="backMe"]'); await W(600);
     ok(await js(() => location.hash === '#me'), w + 'px 收款方式返回我的');
     await p.click('header [data-act="backMain"]'); await W(600);

@@ -49,7 +49,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
     const me = await js(() => { const b = document.querySelector('header [data-act="openNotes"]').getBoundingClientRect(), m = document.querySelector('header [data-act="mePage"]').getBoundingClientRect(); return { right: m.left >= b.right - 1, inside: m.right <= innerWidth - 8 }; });
     ok(me.right && me.inside, w + 'px 「我的」在鈴鐺右邊 ' + JSON.stringify(me));
     await p.click('header [data-act="mePage"]'); await W(300);
-    ok(await js(() => location.hash === '#me' && !!document.querySelector('header [data-act="backMain"]') && !document.querySelector('header .brand') && document.querySelector('main h1').textContent === '我的' && document.querySelector('nav.tabs [data-v="mine"]').classList.contains('on')), w + 'px 我的：返回鍵、大標題「我的」、下方分頁保留原本的高亮');
+    ok(await js(() => location.hash === '#me' && !!document.querySelector('header [data-act="backMain"]') && !document.querySelector('header .brand') && !document.querySelector('main .sec-head') && document.querySelector('main h1.vh').textContent === '我的' && document.querySelector('nav.tabs [data-v="mine"]').classList.contains('on')), w + 'px 我的：返回鍵、不顯示標題（第三十四版）、下方分頁保留原本的高亮');
     await p.click('header [data-act="backMain"]'); await W(600);
     ok(await js(() => location.hash === '#mine'), w + 'px 從我的返回原本的分頁');
     await go('#me'); await p.reload(); await W(400); await p.click('header [data-act="backMain"]'); await W(700);

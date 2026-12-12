@@ -498,6 +498,7 @@ body::before{background:var(--md-surface)}
 header.top{min-height:64px;padding:8px 16px;gap:4px;background:var(--md-surface);border-bottom:0;box-shadow:none;transition:background-color .2s var(--md-ease)}
 header.top.scrolled{background:var(--md-surface-container)}
 body:has(header.top.scrolled)::before{background:var(--md-surface-container)}
+.hd-brand .brand{display:block;max-width:100%;appearance:none;border:0;background:none;padding:0;margin:0;text-align:left;cursor:pointer;white-space:nowrap}
 .brand,.hd-brand .brand{font-family:var(--font-display);font-size:22px;line-height:28px;font-weight:500;letter-spacing:0;color:var(--md-on-surface)}
 .clock{font-size:12px;line-height:16px;letter-spacing:.4px;color:var(--md-on-surface-variant)}
 .clock .sim{border-radius:4px;background:var(--md-tertiary-container);color:var(--md-on-tertiary-container);font-weight:500}
@@ -1495,7 +1496,7 @@ function headerView(){
     return '<header class="top sub"><button class="icon-btn" data-act="'+(detail?'back':meMain?'backMain':'backMe')+'" aria-label="'+(detail||meMain?'返回':'返回我的')+'">'+IC.back+'</button><span class="grow"></span>'+more+'</header>';
   }
   return '<header class="top">'+
-  '<div class="hd-brand"><div class="brand">替身掃者</div>'+(S.clockOffset?'<div class="clock"><span class="sim">模擬</span>'+fmtTime(now())+'</div>':'')+'</div>'+
+  '<div class="hd-brand"><button class="brand" data-act="home" aria-label="替身掃者，回到案件大廳">替身掃者</button>'+(S.clockOffset?'<div class="clock"><span class="sim">模擬</span>'+fmtTime(now())+'</div>':'')+'</div>'+
   '<div class="hd-act">'+(m?'<button class="icon-btn bell" data-act="openNotes" aria-label="通知'+(n?'，'+n+' 則未讀':'')+'">'+IC.bell+(n?'<span class="nbadge hdr">'+n+'</span>':'')+'</button><button class="icon-btn me-btn" data-act="mePage" aria-label="我的">'+IC.user+'</button>':'<button class="btn sm" data-act="login">登入</button>')+'</div></header>';
 }
 function tabsView(){
@@ -1601,7 +1602,7 @@ function browseList(){
   return '<div class="bl-head"><button class="sortbtn" data-act="openSort" aria-haspopup="dialog" aria-label="排序，目前是'+sortText()+'">'+IC.sort+'<span>'+sortText()+'</span></button>'+
     '<span class="small muted bl-count">'+(list.length===total?total+' 件':'符合 '+list.length+' 件（共 '+total+' 件）')+'</span></div>'+
     (filterCount()?'<div class="fchips" role="group" aria-label="目前套用的篩選">'+filterChips()+'</div>':'')+
-  (list.length?list.map(t=>taskCard(t,{own:true})).join(''):'<div class="empty"><b>沒有符合條件的案件</b><button class="btn ghost sm" data-act="resetAll">清除搜尋和篩選</button></div>');
+  (list.length?list.map(t=>taskCard(t,{own:true})).join(''):(filterCount()||ui.q.trim())?'<div class="empty"><b>沒有符合條件的案件</b><button class="btn ghost sm" data-act="resetAll">清除搜尋和篩選</button></div>':'<div class="empty"><b>目前沒有案件</b></div>');  /* 第三十四版：沒有設定篩選、搜尋時，不顯示用不到的「清除搜尋和篩選」 */
 }
 /* 目前套用的篩選，每一種一個小標籤，按 ✕ 就移除那一種 */
 function filterChips(){
@@ -1699,7 +1700,6 @@ function postView(){
     '<div class="field"><span class="lbl">日期</span><button type="button" class="dt-btn" data-act="openDate">'+IC.cal+'<span>'+mdw(d)+'</span></button></div>'+
     '<div class="two"><div class="field"><span class="lbl">開工時間</span><button type="button" class="dt-btn" data-act="openTime" data-w="start">'+IC.clock+'<span>'+pf.start+'</span></button></div>'+
     '<div class="field"><span class="lbl">結束時間</span><button type="button" class="dt-btn" data-act="openTime" data-w="end">'+IC.clock+'<span>'+pf.end+'</span></button></div></div>'+
-    '<p class="small muted">共 '+durLabel(toMin(pf.end)-toMin(pf.start))+'</p>'+
     '<div class="field"><label for="p-b">地點</label><input id="p-b" name="building" maxlength="30" value="'+esc(pf.building)+'"></div>'+
     '<div class="field"><label for="p-meet">集合位置</label><input id="p-meet" name="meet" maxlength="40" value="'+esc(pf.meet)+'"></div>'+
     '<div class="field"><span class="lbl" id="p-g">替身性別</span><div class="checks" role="radiogroup" aria-labelledby="p-g">'+gopts.map(([x,l],i)=>'<label for="p-g'+i+'" class="'+(x==='限男生'?'gm':x==='限女生'?'gf':'')+'" aria-label="'+x+'"><input type="radio" id="p-g'+i+'" name="gender" value="'+x+'"'+(pf.gender===x?' checked':'')+'>'+l+'</label>').join('')+'</div></div>'+
@@ -1791,7 +1791,7 @@ function meView(){
   const b=m.bank,fn=favList().length;
   const cnt=n=>'<b class="cnt">'+n+'</b>';
   const row=(act,title,sub)=>'<button class="card linkrow" data-act="'+act+'"><span class="grow"><b>'+title+'</b>'+(sub?'<span class="small muted">'+sub+'</span>':'')+'</span><span class="chev" aria-hidden="true">›</span></button>';
-  return '<div class="sec-head"><h1>我的</h1></div>'+  /* 第三十三版：「我的」變成下一層頁面，和收款方式等頁面一樣有大標題 */
+  return '<h1 class="vh">我的</h1>'+  /* 第三十四版：不顯示標題（只留給螢幕閱讀器） */
   '<section class="card me-card" aria-label="個人資料">'+idBlock(m,true,true)+'<button class="me-edit" data-act="editProfile">編輯</button></section>'+
   (debtor(m.id)?'<div class="banner bad">'+NOPOST+'</div>':'')+
   /* 第十九版的順序：個人資料、收款方式（兩張黏在一起）→ 過去的案件、收藏的案件、標記過的人 */
@@ -2496,7 +2496,8 @@ const A={
     if(!S.me&&GATE[d.v])openLogin(GATE[d.v][1]);
   },
   newPost(){return A.tab({v:'post'});},  /* 第三十三版：發案是分頁（我的案件「你目前沒有當本體的案件」的按鈕也是換到這個分頁） */
-  mePage(){go('#me');},  /* 標題欄右上角的「我的」 */
+  mePage(){go('#me');},
+  home(){if(ui.view==='list'&&ui.tab==='browse'){window.scrollTo(0,0);return false;}go('#browse');},  /* 第三十四版：按品牌名「替身掃者」回到案件大廳 */  /* 標題欄右上角的「我的」 */
   backMain(){return goBack(TAB_HASH[ui.lastTab]||'#browse');},
   openFilter(){ui.fd=JSON.parse(JSON.stringify(ui.f));ui.modal={type:'filter'};},
   resetFilter(){ui.fd=fdef();ui.dlg=null;},
