@@ -891,9 +891,6 @@ form[data-form="post"]>.field>.lbl,form[data-form="post"]>p.small{padding-left:1
 .tagchip.tg-black{background:var(--md-error-container);color:var(--md-on-error-container)}
 .tagchip.tg-custom{background:var(--tag-custom);color:var(--on-tag-custom)}
 .row-badge{flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 6px;margin-right:4px;border-radius:10px;background:var(--md-error);color:var(--md-on-error);font-size:12px;line-height:16px;font-weight:500}  /* 第三十五版：過去的案件，剛結束還沒看過的件數 */
-.card.task.flash{animation:kFlash 1.6s var(--md-ease)}
-@keyframes kFlash{0%,40%{box-shadow:0 0 0 3px var(--md-primary)}100%{box-shadow:0 0 0 3px transparent}}
-@media (prefers-reduced-motion:reduce){.card.task.flash{animation:none;box-shadow:0 0 0 3px var(--md-primary)}}
 .tc-tag{display:flex;margin-top:6px;min-width:0;order:3;flex-basis:100%}  /* 第三十一版：案件卡片上標記過的本體，自己一行、在左邊文字的最下面 */
 .tc-tag .tagchip{max-width:100%}
 .tagnote{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border:1px solid var(--md-outline-variant);border-radius:12px;background:var(--md-surface);font-size:14px;line-height:20px;color:var(--md-on-surface)}
@@ -1170,7 +1167,7 @@ const BANKS={'004':'臺灣銀行','013':'國泰世華','700':'中華郵政','808
 /* 狀態名稱：全站只用這一套（用詞表見 CLAUDE.md） */
 const ST={open:{label:'召喚替身',cls:'s-open'},pending:{label:'等待替身確認',cls:'s-wait'},assigned:{label:'等待開工',cls:'s-assigned'},done:{label:'等待驗收',cls:'s-wait'},confirmed:{label:'等待付款',cls:'s-wait'},paid:{label:'等待確認收款',cls:'s-wait'},closed:{label:'已完成',cls:'s-good'},cancelled:{label:'已取消',cls:'s-off'}};
 const STEPS=['召喚替身','進行中','驗收與付款','完成'];  /* 第二十一版：驗收和付款合併成一步 */
-const SORTS=[['created','desc','刊登時間：新到舊'],['created','asc','刊登時間：舊到新'],['price','desc','標價：高到低'],['price','asc','標價：低到高'],['start','asc','開工時間：近到遠'],['start','desc','開工時間：遠到近']];
+const SORTS=[['created','desc','發布時間：新到舊'],['created','asc','發布時間：舊到新'],['price','desc','標價：高到低'],['price','asc','標價：低到高'],['start','asc','開工時間：近到遠'],['start','desc','開工時間：遠到近']];
 const IDX={open:0,pending:0,assigned:1,done:2,confirmed:2,paid:2,closed:3};
 const YEARS=['大一','大二','大三','大四','大五以上','碩一','碩二','博士班'];
 /* 圖示：Material Icons（24px）。底部分頁和收藏星號有兩個形狀：i-o 是平常的外框圖示，i-f 是選中時的實心圖示 */
@@ -1448,13 +1445,15 @@ function applyRoute(){
   if(ui.view==='list'&&ui.tab!=='me')ui.lastTab=ui.tab;  /* 第三十三版：記住最後在哪個主分頁（所有案件、發案、我的案件），從「我的」返回時回去 */
   ui.modal=null;ui.pending=null;ui.dlg=null;ui.tagMenu=null;ui.tagCustom=false;ui.moreMenu=false;
   if(r.view==='detail'){
-    const t=T(r.id);
+    const t=T(r.id);ui.pastNew=null;
     if(!ui.routed&&t&&S.me&&role(t,S.me)!=='viewer')ui.tab='mine';
     ui.view='detail';ui.detailId=r.id;markSeen(t);
   }else{
     ui.view='list';ui.tab=r.tab;ui.cmtNew=null;
     if(r.tab==='me'){ui.meSub=r.sub;ui.payOpen=null;if(r.kind)ui.pastKind=r.kind;if(r.sub==='tags')ui.tagMenu=null;
-      if(r.sub==='past'&&!r.kind&&S.me){const f=markPastSeen();if(f){ui.pastKind=f.status==='closed'?'history':'cancelled';ui.histSeg='all';ui.pastFocus=f.id;}}}  /* 第三十五版：點進過去的案件就算看過，切到最近結束的那一件 */
+      if(r.sub==='past'&&!r.kind&&S.me){const l=markPastSeen(),f=l[0];if(f){ui.pastKind=f.status==='closed'?'history':'cancelled';ui.histSeg='all';ui.pastFocus=f.id;ui.pastNew=l.map(t=>t.id);}}
+      else if(r.sub!=='past')ui.pastNew=null;}
+    else ui.pastNew=null;  /* 第三十五版：點進過去的案件就算看過，切到最近結束的那一件 */
   }
   ui.routed=true;
 }
@@ -1535,7 +1534,7 @@ function taskCard(t,opt){
   const price=t.price||t.budget;
   const roleTag=!S.me?'':own?'我是本體':(t.assignee===S.me||!!offerOf(t,S.me))?'我是替身':'';
   let bar='';
-  const up=!td&&changed(t,S.me);  /* 狀態有更新：橫條前面一個黃點 */
+  const up=!td&&(changed(t,S.me)||(ui.meSub==='past'&&ui.view==='list'&&(ui.pastNew||[]).indexOf(t.id)>=0));  /* 第三十六版：過去的案件裡剛結束的那幾件，這次打開時橫條前面有藍點（和其他「有更新」一樣） */  /* 狀態有更新：橫條前面一個黃點 */
   if(opt.bar||myBid)bar='<div class="tc-bar bottom'+(td?' todo':'')+(up?' upd':'')+'">'+(td?'<span class="tc-dot" aria-hidden="true"></span>':'')+(up?'<span class="upd-dot" aria-hidden="true"></span>':'')+'<span class="grow">'+(td?'<span class="vh">需要你處理：</span>':'')+(up?'<span class="vh">狀態有更新：</span>':'')+(nu?nu+' 則未讀留言':esc(barText(t,S.me)).replace(/（[^（）]*）$/,'<span class="nw">$&</span>'))+'</span></div>';  /* 有未讀留言時，橫條先寫幾則未讀（讀過就回到原本的句子） */  /* 「（還剩 2 天）」不從中間斷行 */
   const rk=own?'is-poster':roleTag?'is-worker':'',boss=t.assignee===S.me&&S.me&&t.status!=='pending'?u(t.poster):null;
   return '<div class="card task'+(rk?' '+rk:'')+'">'+(roleTag?'<span class="tc-tab">'+roleTag+'</span>':'')+
@@ -1636,7 +1635,7 @@ function sortSheet(){
    還沒看過的件數用紅色數字寫在「過去的案件」那一列，點進去就算看過，並自動切到、捲到最近結束的那一件 */
 function changedEnd(t,id){const s=(t.stSeen||{})[id];return s!==undefined&&s<(t.stN||0);}
 function unseenEnded(id){return id?historyList(id).concat(cancelledList(id)).filter(t=>ended(t)&&changedEnd(t,id)):[];}
-function markPastSeen(){const id=S.me,l=unseenEnded(id);if(!l.length)return null;l.forEach(t=>{t.stSeen[id]=t.stN;});save();return l.sort((a,b)=>endedAt(b)-endedAt(a))[0];}
+function markPastSeen(){const id=S.me,l=unseenEnded(id);if(!l.length)return [];l.forEach(t=>{t.stSeen[id]=t.stN;});save();return l.sort((a,b)=>endedAt(b)-endedAt(a));}  /* 最近結束的排第一 */
 function pastRow(act){const n=unseenEnded(S.me).length;return '<button class="card linkrow" data-act="'+act+'"><span class="grow"><b>過去的案件</b></span>'+(n?'<span class="row-badge" aria-label="'+n+' 件剛結束的案件">'+n+'</span>':'')+'<span class="chev" aria-hidden="true">›</span></button>';}
 function mineGroups(id){
   return {
@@ -1711,8 +1710,8 @@ function postView(){
     '<div class="field"><span class="lbl" id="p-g">替身性別</span><div class="checks" role="radiogroup" aria-labelledby="p-g">'+gopts.map(([x,l],i)=>'<label for="p-g'+i+'" class="'+(x==='限男生'?'gm':x==='限女生'?'gf':'')+'" aria-label="'+x+'"><input type="radio" id="p-g'+i+'" name="gender" value="'+x+'"'+(pf.gender===x?' checked':'')+'>'+l+'</label>').join('')+'</div></div>'+
     '<div class="field"><label for="p-budget">標價（NT$） '+opt+'</label><input id="p-budget" name="budget" type="number" inputmode="numeric" min="'+PRICE_MIN+'" max="'+PRICE_MAX+'" step="1" value="'+esc(pf.budget)+'"><span class="small muted">不填 = 自由出價</span></div>'+
     '<div class="field"><label for="p-note">備註 '+opt+'</label><textarea id="p-note" name="note" rows="4" maxlength="300">'+esc(pf.note)+'</textarea></div>'+
-    '<p class="small muted">在同學採納了你的標價或自行出價後，你可以從中選出自己的替身。</p>'+
     '<button class="btn block" type="submit">發布案件</button>'+
+    '<p class="small muted">在同學採納了你的標價或自行出價後，你可以從中選出自己的替身。</p>'+  /* 第三十六版：說明放在按鈕下面，和其他卡片一致 */
   '</form>';
 }
 
@@ -2463,7 +2462,7 @@ function render(){
   if(ds&&k.d!==pk.d)ds.classList.add('fx-in');else if(ds&&topD)ds.scrollTop=topD;
   fxKeys=k;
   if(ui.top){window.scrollTo(0,0);ui.top=false;}
-  if(ui.pastFocus){const c=document.querySelector('main [data-act="open"][data-id="'+ui.pastFocus+'"]');ui.pastFocus=null;if(c){const card=c.closest('.card.task');card.classList.add('flash');card.scrollIntoView({block:'center'});}}  /* 最近結束的那一件閃一下 */
+  if(ui.pastFocus){const c=document.querySelector('main [data-act="open"][data-id="'+ui.pastFocus+'"]');ui.pastFocus=null;if(c)c.closest('.card.task').scrollIntoView({block:'nearest'});}  /* 第三十六版：捲到最近結束的那一件（不再閃一下，使用者覺得突兀） */
   if(ui.toCmt){ui.toCmt=false;const c=document.getElementById('cmt-sec');if(c)c.scrollIntoView({block:'start'});}  /* 從留言通知進來：直接看到留言板 */
   kMotion();topScrolled();kFields();
   fixNotes();
