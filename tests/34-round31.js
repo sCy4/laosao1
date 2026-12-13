@@ -32,7 +32,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
     await fresh('u2'); await act('setTag', { uid: 'u3', type: 'black' }); await act('setTag', { uid: 'u1', type: 'custom' }); await go('#browse');
     const cards = await js(() => Array.from(document.querySelectorAll('#blist .card.task')).map(c => { const g = c.querySelector('.tc-tag .tagchip'), pl = c.querySelector('.tc-place').getBoundingClientRect(), pr = c.querySelector('.price').getBoundingClientRect(); if (!g) return { id: c.querySelector('[data-act="open"]').dataset.id, tag: null };
       const r = g.getBoundingClientRect(); return { id: c.querySelector('[data-act="open"]').dataset.id, tag: g.className.replace('tagchip ', ''), left: Math.abs(r.left - pl.left) < 1, below: r.top >= pl.bottom - 1, notRight: r.right < pr.left }; }));
-    ok(cards.length === 3 && cards.every(c => c.tag && c.left && c.below && c.notRight) && cards.filter(c => c.tag === 'tg-black').length === 2 && !(await js(() => document.querySelector('main').innerText)).includes('已隱藏'), w + 'px 2 案件大廳：黑名單不隱藏，標記在左邊文字最下面 ' + JSON.stringify(cards));
+    ok(cards.length === 3 && cards.every(c => c.tag && c.left && c.below && c.notRight) && cards.filter(c => c.tag === 'tg-black').length === 2 && !(await js(() => document.querySelector('main').innerText)).includes('已隱藏'), w + 'px 2 所有案件：黑名單不隱藏，標記在左邊文字最下面 ' + JSON.stringify(cards));
     await go('#task-t1'); await go('#mine');
     ok(await js(() => { const c = document.querySelector('[data-act="open"][data-id="t1"]'); return !!c && !!c.closest('.card.task').querySelector('.tc-tag .tagchip.tg-custom'); }), w + 'px 2 我的案件的卡片也有標記');
     await fresh('u1'); await go('#mine'); await p.click('.seg button:last-child'); await W();

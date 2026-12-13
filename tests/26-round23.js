@@ -93,7 +93,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   ok((await txt('main')).includes('張書瑋') && !(await js(() => !!document.querySelector('main .debtchip'))), '4 替身資訊卡：不顯示「賴帳」');
   await act('setTag', { uid: 'u4', type: 'trust' }); await go('#tags');
   ok((await txt('main')).includes('張書瑋') && !(await js(() => !!document.querySelector('main .debtchip'))), '4 標記過的人：不顯示「賴帳」');
-  // 讓本體被標上的那件案件：替身看到的本體資訊卡有「賴帳」（第二十四版：案件大廳不會再有賴帳本體的案件，見 27）
+  // 讓本體被標上的那件案件：替身看到的本體資訊卡有「賴帳」（第二十四版：所有案件不會再有賴帳本體的案件，見 27）
   await fresh('u2'); await go('#task-t12');
   ok(await js(() => Array.from(document.querySelectorAll('.card.mini')).some(c => c.innerText.startsWith('本體') && !!c.querySelector('.id-name .debtchip'))), '4 替身看到的本體資訊卡：名字旁有「賴帳」');
   // 付款、替身確認收款後就可以再發案

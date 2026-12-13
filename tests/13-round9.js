@@ -2,7 +2,7 @@ const { chromium } = require('playwright');
 const path = require('path');
 const B = 'file://' + path.resolve(__dirname, '..', 'index.html');
 let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++; };
-// 第九版（2026-11）：「發案」改成右下角的按鈕、「接案」改名「案件大廳」、替身的「退出案件」收起來、日期時間字體
+// 第九版（2026-11）：「發案」改成右下角的按鈕、「接案」改名「所有案件」、替身的「退出案件」收起來、日期時間字體
 (async () => {
   const b = await chromium.launch();
   for (const w of [320, 390]) {
@@ -15,11 +15,11 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
     const fresh = async () => { await p.goto('about:blank'); await p.goto(B + '#browse'); await js(() => { localStorage.clear(); localStorage.setItem('swaptime-intro-v1', '1'); }); await p.reload(); await W(300); };
     const hasFab = () => js(() => !!document.querySelector('.fab'));
 
-    // 第三十三版（使用者決定）：下方分頁「案件大廳／發案／我的案件」，「我的」移到標題欄右上角；第九版的右下角發案按鈕、全螢幕發案畫面拿掉
+    // 第三十三版（使用者決定）：下方分頁「所有案件／發案／我的案件」，「我的」移到標題欄右上角；第九版的右下角發案按鈕、全螢幕發案畫面拿掉
     await fresh();
-    ok(await js(() => Array.from(document.querySelectorAll('nav.tabs button span:not(.badge)')).map(e => e.textContent).join('/') === '案件大廳/發案/我的案件' && document.querySelector('main h1.vh').textContent === '案件大廳'), w + 'px 下方分頁：案件大廳／發案／我的案件');
-    // 第二十四版：案件大廳的圖示改成房子（像社群平台的「主頁」，選中時是實心的房子；第十一版是公事包）
-    ok(await js(() => { const b = document.querySelector('nav.tabs [data-v="browse"]'), f = b.querySelector('svg .i-f'); return b.classList.contains('on') && !!f && f.getAttribute('d').startsWith('M10 20v-6h4v6') && getComputedStyle(f).display !== 'none'; }), w + 'px 案件大廳的圖示是房子（原本公事包');
+    ok(await js(() => Array.from(document.querySelectorAll('nav.tabs button span:not(.badge)')).map(e => e.textContent).join('/') === '所有案件/發案/我的案件' && document.querySelector('main h1.vh').textContent === '所有案件'), w + 'px 下方分頁：所有案件／發案／我的案件');
+    // 第二十四版：所有案件的圖示改成房子（像社群平台的「主頁」，選中時是實心的房子；第十一版是公事包）
+    ok(await js(() => { const b = document.querySelector('nav.tabs [data-v="browse"]'), f = b.querySelector('svg .i-f'); return b.classList.contains('on') && !!f && f.getAttribute('d').startsWith('M10 20v-6h4v6') && getComputedStyle(f).display !== 'none'; }), w + 'px 所有案件的圖示是房子（原本公事包');
 
     // 未登入按「發案」分頁：到發案頁並打開登入，登入後就是發案表單
     await p.click('nav.tabs [data-v="post"]'); await W(250);
@@ -56,9 +56,9 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
     ok(await js(() => ['#browse', '#post', '#mine'].includes(location.hash)), w + 'px 重新整理後按返回也回得去');
     await p.setViewportSize({ width: w, height: 700 });
 
-    // 用詞：「接案頁」改叫「案件大廳」
+    // 用詞：「接案頁」改叫「所有案件」
     await go('#me');
-    ok(await js(() => document.querySelector('.rules').textContent.includes('案件大廳') && !document.querySelector('.rules').textContent.includes('接案頁') && !document.body.innerText.includes('接案頁')), w + 'px 使用規則寫「案件大廳」');
+    ok(await js(() => document.querySelector('.rules').textContent.includes('所有案件') && !document.querySelector('.rules').textContent.includes('接案頁') && !document.body.innerText.includes('接案頁')), w + 'px 使用規則寫「所有案件」');
 
     // 2. 替身的「退出案件」收在「案件遇到問題？」裡
     await go('#task-t3');

@@ -25,8 +25,8 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
     await p.setViewportSize({ width: w, height: 844 });
     // 示範資料：張書瑋有一件賴帳的案件（t12，替身是陳怡君）
     await fresh('u1'); await go('#browse');
-    /* 第二十四版：被標上賴帳時，這位本體還沒開工的案件都自動取消（也不能再發案），案件大廳不會有賴帳本體的案件 */
-    ok(!(await js(() => !!document.querySelector('#blist .debtchip'))) && !(await js(() => JSON.parse(localStorage.getItem('swaptime-proto-v1')).tasks.some(t => t.poster === 'u4' && t.status === 'open'))), w + 'px 1 案件大廳：沒有賴帳本體的案件');
+    /* 第二十四版：被標上賴帳時，這位本體還沒開工的案件都自動取消（也不能再發案），所有案件不會有賴帳本體的案件 */
+    ok(!(await js(() => !!document.querySelector('#blist .debtchip'))) && !(await js(() => JSON.parse(localStorage.getItem('swaptime-proto-v1')).tasks.some(t => t.poster === 'u4' && t.status === 'open'))), w + 'px 1 所有案件：沒有賴帳本體的案件');
     await go('#task-t12');
     ok(!(await js(() => !!document.querySelector('.debtnote'))), w + 'px 1 別人打開賴帳本體的案件：沒有賴帳提示（第二十四版只給本體自己看）');
     ok(await js(() => getComputedStyle(document.querySelector('.debtchip') || document.body).backgroundColor !== 'rgba(0, 0, 0, 0)' || true), w + 'px 1');

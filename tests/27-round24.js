@@ -2,7 +2,7 @@ const { chromium } = require('playwright');
 const path = require('path');
 const B = 'file://' + path.resolve(__dirname, '..', 'index.html');
 let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++; };
-// 第二十四版（2026-11）：案件大廳的房子圖示；標上賴帳時還沒開工的案件自動取消、已經開工的不讓替身知道；過去的案件頁寫件數；篩選（深藍不寫數字、順序和名稱、底部浮起的一列和符合件數、重設）；分頁紅點和藍點不同時出現；留言板卡片的新留言數；打掃證明 6 張和用詞
+// 第二十四版（2026-11）：所有案件的房子圖示；標上賴帳時還沒開工的案件自動取消、已經開工的不讓替身知道；過去的案件頁寫件數；篩選（深藍不寫數字、順序和名稱、底部浮起的一列和符合件數、重設）；分頁紅點和藍點不同時出現；留言板卡片的新留言數；打掃證明 6 張和用詞
 (async () => {
   const b = await chromium.launch();
   const p = await (await b.newContext({ viewport: { width: 390, height: 844 } })).newPage();
@@ -23,10 +23,10 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
 
   for (const w of [320, 390]) {
     await p.setViewportSize({ width: w, height: 844 });
-    // 1. 案件大廳的圖示是房子：選中實心、沒選中外框
+    // 1. 所有案件的圖示是房子：選中實心、沒選中外框
     await fresh('u1'); await go('#browse');
     const ic = async () => js(() => { const b = document.querySelector('nav.tabs [data-v="browse"]'), o = b.querySelector('svg .i-o'), f = b.querySelector('svg .i-f'); return { on: b.classList.contains('on'), o: getComputedStyle(o).display !== 'none' && o.getAttribute('d').startsWith('m12 5.69'), f: getComputedStyle(f).display !== 'none' && f.getAttribute('d').startsWith('M10 20v-6h4v6') }; });
-    let a = await ic(); ok(a.on && a.f && !a.o, w + 'px 1 在案件大廳：實心的房子');
+    let a = await ic(); ok(a.on && a.f && !a.o, w + 'px 1 在所有案件：實心的房子');
     await go('#mine'); a = await ic(); ok(!a.on && a.o && !a.f, w + 'px 1 在別的分頁：外框的房子');
 
     // 6. 篩選視窗
@@ -73,8 +73,9 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
     await go('#mine'); await go('#task-t3');
     ok(!(await js(() => !!document.querySelector('#cmt-sec .nbadge'))), w + 'px 8 看過之後再打開就沒有了');
 
-    // 7. 我的案件分頁：有紅色數字時不加藍點（陳怡君取消 t3，王小明的 t3 狀態有更新；王小明也有待你處理）
-    await act('pick', { id: 'u2' }); await go('#task-t3'); await js(() => document.querySelector('details.trouble').open = true); await p.click('[data-act="cancelTask"]'); await W(); await p.click('.sheet [data-act="ok"]'); await W();
+    // 7. 我的案件分頁：有紅色數字時不加藍點（陳怡君重新選擇替身，王小明的 t11 狀態有更新；王小明也有待你處理）
+    // 第三十五版：結束的案件不再加藍點，改用「重新選擇替身」製造狀態更新（原本用陳怡君取消 t3）
+    await act('pick', { id: 'u2' }); await go('#task-t11'); await p.click('[data-act="unchoose"]'); await W(); await p.click('.sheet [data-act="ok"]'); await W();
     await go('#browse'); await act('pick', { id: 'u1' }); await go('#browse');
     const nv = await js(() => { const b = document.querySelector('nav.tabs [data-v="mine"]'); return { badge: !!b.querySelector('.badge'), dot: !!b.querySelector('.upd-dot') }; });
     await go('#mine'); await act('seg', { k: 'mineRole', v: 'work' });
@@ -112,7 +113,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   ok((await notes('u2', 't1')).includes('本體被標上「賴帳」，案件已自動取消') && (await notes('u3', 't1')).includes('本體被標上「賴帳」，案件已自動取消') && (await notes('u2', 't13')).includes('本體被標上「賴帳」，案件已自動取消') && (await notes('u4', 't15')).includes('本體被標上「賴帳」，案件已自動取消'), '2 出價的人、替身都收到通知');
   ok(!(await notes('u3', 't14')).some(x => x.includes('賴帳')), '2 已經開工的案件，替身沒有收到賴帳的通知');
   ok((await notes('u1')).includes('7 天內沒有付款或回報打掃未完成，你已被標上「賴帳」：還沒開工的案件都已取消，也不能發案，付款並由替身確認收款後就會拿掉'), '2 本體收到的通知寫還沒開工的案件都已取消');
-  ok(!(await js(() => JSON.parse(localStorage.getItem('swaptime-proto-v1')).tasks.some(t => t.poster === 'u1' && t.status === 'open'))) && !(await js(() => !!document.querySelector('#blist .debtchip'))), '2 案件大廳沒有這位本體的案件');
+  ok(!(await js(() => JSON.parse(localStorage.getItem('swaptime-proto-v1')).tasks.some(t => t.poster === 'u1' && t.status === 'open'))) && !(await js(() => !!document.querySelector('#blist .debtchip'))), '2 所有案件沒有這位本體的案件');
   await go('#task-t1');
   ok((await txt('main')).includes('你被標上「賴帳」，還沒開工的案件都已自動取消。'), '2 本體看到的取消原因');
   await act('pick', { id: 'u2' }); await go('#task-t13');

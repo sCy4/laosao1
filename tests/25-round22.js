@@ -71,9 +71,9 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
     await go('#mine');
     ok(await js(() => { const c = document.querySelector('[data-act="open"][data-id="t8"]').closest('.card.task').querySelector('.tc-bar .grow').cloneNode(true); c.querySelectorAll('.vh').forEach(v => v.remove()); return /^請驗收並付款（還剩 \d+ (小時|天)）$/.test(c.textContent.trim()); }), w + 'px 2 待辦橫條是「請驗收並付款（還剩…）」');
 
-    // 3. 賴帳（第二十二版放在卡片底部一條；第二十四版：被標上時還沒開工的案件都自動取消，也不能再發案，案件大廳不會再有賴帳的卡片，底部那一條拿掉了）
+    // 3. 賴帳（第二十二版放在卡片底部一條；第二十四版：被標上時還沒開工的案件都自動取消，也不能再發案，所有案件不會再有賴帳的卡片，底部那一條拿掉了）
     await go('#browse');
-    ok(!(await js(() => !!document.querySelector('.tc-debt, #blist .debtchip'))), w + 'px 3 案件大廳沒有賴帳的卡片（第二十四版）');
+    ok(!(await js(() => !!document.querySelector('.tc-debt, #blist .debtchip'))), w + 'px 3 所有案件沒有賴帳的卡片（第二十四版）');
     await p.screenshot({ path: path.resolve(__dirname, 'out', 'r22-browse-' + w + '.png') });
     // 4. 搜尋列矮一點（56 → 48）
     const tb = await js(() => { const t = document.querySelector('.toolbar'), r = t.getBoundingClientRect(), f = t.querySelector('[data-act="openFilter"]').getBoundingClientRect(); return { h: r.height, rad: getComputedStyle(t).borderTopLeftRadius, inside: f.top >= r.top && f.bottom <= r.bottom, card: document.querySelector('.card.task').getBoundingClientRect().top }; });

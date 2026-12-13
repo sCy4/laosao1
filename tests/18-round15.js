@@ -71,15 +71,16 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   await go('#browse'); await act('pick', { id: 'u2' }); await go('#task-t3');
   await js(() => document.querySelector('details.trouble').open = true); await p.click('[data-act="cancelTask"]'); await W(); await p.click('.sheet [data-act="ok"]'); await W();
   await go('#browse'); await act('pick', { id: 'u1' }); await go('#mine'); await act('seg', { k: 'mineRole', v: 'work' });
-  ok(await js(() => { const g = Array.from(document.querySelectorAll('.grp')).find(s => s.innerText.startsWith('已完成或取消')); return !!g && !!g.querySelector('.upd-dot') && g.innerText.includes('本體取消了'); }), '5 被取消的案件先留在我的案件「已完成或取消」，有黃點');
-  await go('#task-t3'); await go('#mine'); await act('seg', { k: 'mineRole', v: 'work' });
-  ok(await js(() => !Array.from(document.querySelectorAll('.grp')).some(s => s.innerText.startsWith('已完成或取消'))), '5 打開後就移到「過去的案件」');
+  // 第三十五版（使用者決定）：結束的案件直接到過去的案件，不再留在我的案件、不加藍點；過去的案件那一列寫紅色數字
+  ok(await js(() => !Array.from(document.querySelectorAll('.grp')).some(s => s.innerText.startsWith('已完成或取消')) && !document.querySelector('nav.tabs .upd-dot') && (document.querySelector('[data-act="past"] .row-badge') || {}).textContent === '1'), '5 被取消的案件直接到過去的案件，那一列寫紅色數字 1（第三十五版）');
+  await p.click('[data-act="past"]'); await W(400); await go('#mine');
+  ok(await js(() => !document.querySelector('[data-act="past"] .row-badge')), '5 點進過去的案件就算看過，數字消失');
   // 重新整理後黃點還在
   /* 第二十二版：本體付款後替身要確認收款（是待你處理、紅點，不加藍點），改用「替身選案件失敗」測（本體這邊是已取消，不是待辦） */
   await go('#browse'); await act('pick', { id: 'u2' }); await go('#task-t6'); await act('pick', { id: 'u4' });
   await go('#task-t6'); await p.click('.card.next [data-act="failTask"]'); await W(); await p.fill('#nd-text', '來不及清完'); await p.click('form[data-form="fail"] button[type="submit"]'); await W(); await go('#browse');  /* 第二十七版：從收工卡按、寫原因 */
-  await act('pick', { id: 'u2' }); await p.reload(); await W(400);
-  ok(await js(() => !!document.querySelector('nav.tabs .upd-dot')), '5 重新整理後黃點還在');
+  await act('pick', { id: 'u2' }); await go('#mine'); await p.reload(); await W(400);
+  ok(await js(() => (document.querySelector('[data-act="past"] .row-badge') || {}).textContent === '1'), '5 重新整理後過去的案件的數字還在（第三十五版：原本是黃點）');
 
   for (const w of [320, 390]) { await p.setViewportSize({ width: w, height: 844 }); await go('#mine'); await p.screenshot({ path: path.resolve(__dirname, 'out', 'r15-mine-' + w + '.png') });
     ok(await js(() => document.documentElement.scrollWidth <= innerWidth), w + 'px 沒有左右捲動'); }

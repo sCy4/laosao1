@@ -18,9 +18,9 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   for (const w of [280, 320, 390]) {
     await p.setViewportSize({ width: w, height: 844 });
     await fresh('u2');
-    // 下方分頁：案件大廳｜發案｜我的案件，三個圖示一樣大
+    // 下方分頁：所有案件｜發案｜我的案件，三個圖示一樣大
     const tabs = await js(() => Array.from(document.querySelectorAll('nav.tabs button')).map(b => { const g = b.querySelector('svg g').getBBox(), r = b.querySelector('svg').getBoundingClientRect(); return { v: b.dataset.v, l: b.querySelector('span').textContent, h: Math.round(g.height * 10) / 10 }; }));
-    ok(tabs.map(t => t.l).join('/') === '案件大廳/發案/我的案件', w + 'px 下方分頁 ' + tabs.map(t => t.l).join('/'));
+    ok(tabs.map(t => t.l).join('/') === '所有案件/發案/我的案件', w + 'px 下方分頁 ' + tabs.map(t => t.l).join('/'));
     // 標題欄一排：品牌名、鈴鐺、我的
     const hd = await js(() => { const h = document.querySelector('header.top'), br = h.querySelector('.brand'), b = h.querySelector('[data-act="openNotes"]').getBoundingClientRect(), m = h.querySelector('[data-act="mePage"]').getBoundingClientRect();
       return { one: Math.abs(b.top - m.top) < 2 && h.getBoundingClientRect().height <= 72, brand: br.scrollWidth <= br.clientWidth + 1, order: m.left >= b.right - 1, inView: m.right <= innerWidth }; });
@@ -33,11 +33,11 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
     ok(await js(() => /^#task-t/.test(location.hash)), w + 'px 發布後打開新案件');
     // 我的：右上角
     await go('#browse'); await p.click('header [data-act="mePage"]'); await W(300);
-    ok(await js(() => location.hash === '#me' && document.querySelector('main h1.vh').textContent === '我的' && !document.querySelector('main .sec-head') && document.querySelector('nav.tabs [data-v="browse"]').classList.contains('on')), w + 'px 從案件大廳按「我的」：下方仍是案件大廳亮著');
+    ok(await js(() => location.hash === '#me' && document.querySelector('main h1.vh').textContent === '我的' && !document.querySelector('main .sec-head') && document.querySelector('nav.tabs [data-v="browse"]').classList.contains('on')), w + 'px 從所有案件按「我的」：下方仍是所有案件亮著');
     await p.click('[data-act="bankPage"]'); await W(300); await p.click('header [data-act="backMe"]'); await W(600);
     ok(await js(() => location.hash === '#me'), w + 'px 收款方式返回我的');
     await p.click('header [data-act="backMain"]'); await W(600);
-    ok(await js(() => location.hash === '#browse'), w + 'px 我的返回案件大廳');
+    ok(await js(() => location.hash === '#browse'), w + 'px 我的返回所有案件');
   }
   // 我的案件「你目前沒有當本體的案件」的「發案」按鈕換到發案分頁
   await p.setViewportSize({ width: 390, height: 844 });

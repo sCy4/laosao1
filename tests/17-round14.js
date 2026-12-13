@@ -27,7 +27,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   // 3、4. 發案頁的說明；篩選的標價區間只收 1～5,000 的整數
   await fresh('u1'); await go('#post');
   const post = await txt('main');
-  ok(post.includes('不填＝替身自由出價') && post.includes('等有人接受你的標價或自行出價後，你再從中選擇你的替身。'), '3、4 發案頁的說明');
+  ok(post.includes('不填 = 自由出價') && post.includes('在同學採納了你的標價或自行出價後，你可以從中選出自己的替身。'), '3、4 發案頁的說明（第三十五版使用者改寫）');
   await go('#browse');
   for (const [v, good] of [['0', false], ['5001', false], ['2.5', false], ['1', true]]) {
     await act('openFilter'); await W(200);

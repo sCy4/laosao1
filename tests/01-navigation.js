@@ -20,12 +20,12 @@ const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++
   const visibleInFirstScreen = sel => p.evaluate(s => { const el = document.querySelector(s); if (!el) return 'missing'; const r = el.getBoundingClientRect(); const tab = document.querySelector('nav.tabs').getBoundingClientRect().top; return r.bottom <= tab ? true : ('bottom ' + Math.round(r.bottom) + ' > ' + Math.round(tab)); }, sel);
 
   await p.goto(BASE); await p.evaluate(() => (localStorage.clear(),localStorage.setItem('swaptime-intro-v1','1'))); await p.goto(BASE); await W(500);
-  // 第九版：使用者要求「接案」改名「案件大廳」、「發案」改成右下角的按鈕（下方分頁剩三個）
-  ok((await hash()) === '' && (await txt()).includes('案件大廳'), 'guest lands on 案件大廳');
+  // 第九版：使用者要求「接案」改名「所有案件」、「發案」改成右下角的按鈕（下方分頁剩三個）
+  ok((await hash()) === '' && (await txt()).includes('所有案件'), 'guest lands on 所有案件');
   ok(await p.isVisible('header [data-act="login"]'), 'header shows 登入 for guest');
   const tabs = await p.$$eval('nav.tabs button span:not(.badge)', els => els.map(e => e.textContent));
   // 第三十三版（使用者決定）：「發案」改回分頁、放在中間，「我的」移到標題欄右上角（右下角的發案按鈕拿掉）
-  ok(JSON.stringify(tabs) === JSON.stringify(['案件大廳','發案','我的案件']) && !(await p.$('.fab')), 'tabs = ' + tabs.join('/') + '，沒有右下角的發案按鈕');
+  ok(JSON.stringify(tabs) === JSON.stringify(['所有案件','發案','我的案件']) && !(await p.$('.fab')), 'tabs = ' + tabs.join('/') + '，沒有右下角的發案按鈕');
   await shot('01-guest-browse');
 
   // guest -> 發案 : route + login modal, then login resumes on 發案
@@ -131,7 +131,7 @@ const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++
   ok(after === before + 1, 'after start time, 打掃完成 becomes a todo (' + before + ' -> ' + after + ')');
   await click('[data-act="openDemo"]'); await click('[data-act="nowReset"]'); await click('.sheet [data-act="close"]');
 
-  // post a task -> detail -> back -> 我的案子 / 我發的（第十版：發案按鈕只在案件大廳）
+  // post a task -> detail -> back -> 我的案子 / 我發的（第十版：發案按鈕只在所有案件）
   await click('nav.tabs [data-v="post"]'); await W(300);
   await p.fill('#p-b', '第一宿舍'); await p.fill('#p-meet', '第一宿舍大廳'); await p.fill('#p-budget', '250');
   await click('form[data-form="post"] button[type="submit"]'); await W(300);
