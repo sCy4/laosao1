@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>使用規則三種寫法</title>
+<style>
+:root{
+  --bg:#fff; --ink:#1a1c1e; --muted:#5b5f66; --line:#dde1e8; --soft:#f1f3f9;
+  --pri:#00639c; --pri-c:#cfe5ff; --sel:#d9e2ff;
+  --v1:#00639c; --v2:#8a5a00; --v3:#006a71;
+  --v1-c:#e3effb; --v2-c:#fff1dc; --v3-c:#dff5f6;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:15px/1.75 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
+.wrap{max-width:1200px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:22px;line-height:1.4;margin:0 0 4px}
+.lead{color:var(--muted);margin:0 0 18px;font-size:14px}
+h2{font-size:18px;margin:28px 0 10px}
+
+/* 總覽表 */
+.sum{width:100%;border-collapse:collapse;font-size:14px}
+.sum th,.sum td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+.sum thead th{background:var(--soft);font-weight:600}
+.sum tbody th{font-weight:600;white-space:nowrap;color:var(--muted)}
+.sumbox{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+.tag{display:inline-block;padding:0 10px;border-radius:999px;font-size:13px;font-weight:600;white-space:nowrap}
+.t1{background:var(--v1-c);color:var(--v1)} .t2{background:var(--v2-c);color:var(--v2)} .t3{background:var(--v3-c);color:var(--v3)}
+
+/* 切換 */
+.seg{display:flex;border:1px solid #72777f;border-radius:999px;overflow:hidden;margin:6px 0 16px;max-width:560px}
+.seg button{flex:1 1 0;border:0;background:transparent;padding:9px 6px;font:inherit;font-size:14px;color:var(--ink);cursor:pointer;min-height:40px}
+.seg button+button{border-left:1px solid #72777f}
+.seg button[aria-pressed="true"]{background:var(--sel);font-weight:600}
+
+/* 並排 */
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start}
+.col{border:1px solid var(--line);border-radius:12px;padding:14px 16px 16px;min-width:0}
+.col h3{margin:0 0 2px;font-size:17px}
+.col .meta{font-size:13px;color:var(--muted);margin-bottom:10px}
+.col h4{font-size:15px;margin:14px 0 2px}
+.col p{margin:0 0 6px}
+.col ul{margin:0 0 4px;padding-left:1.2em}
+.col li{margin:2px 0}
+.c1{border-top:4px solid var(--v1)} .c2{border-top:4px solid var(--v2)} .c3{border-top:4px solid var(--v3)}
+.c1 h3{color:var(--v1)} .c2 h3{color:var(--v2)} .c3 h3{color:var(--v3)}
+.q{font-weight:600;margin:12px 0 0}
+
+/* 手機：並排改成左右滑 */
+@media (max-width:860px){
+  .cols.side{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;
+    margin:0 -16px;padding:0 16px 8px;-webkit-overflow-scrolling:touch}
+  .cols.side .col{flex:0 0 86%;scroll-snap-align:start}
+  .swipe{display:block!important}
+}
+.swipe{display:none;font-size:13px;color:var(--muted);margin:-8px 0 10px}
+.cols.one{grid-template-columns:minmax(0,680px)}
+.cols.one .col{display:none}
+.cols.one .col.on{display:block}
+
+/* 逐項對照 */
+.topic{border:1px solid var(--line);border-radius:12px;margin:0 0 12px;overflow:hidden}
+.topic > h3{margin:0;padding:8px 14px;background:var(--soft);font-size:15px}
+.trow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.cell{padding:10px 14px;border-top:1px solid var(--line);min-width:0}
+.cell + .cell{border-left:1px solid var(--line)}
+.cell .tag{margin-bottom:4px}
+.cell p{margin:0}
+.none{color:var(--muted);font-style:normal}
+.none::before{content:"（沒寫）";color:#ba1a1a;font-weight:600}
+@media (max-width:860px){
+  .trow{grid-template-columns:1fr}
+  .cell + .cell{border-left:0}
+}
+.hide{display:none!important}
+.note{font-size:13px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>使用規則：三種寫法比對</h1>
+  <p class="lead">三個版本的規則內容一樣，差別在寫法和篇幅。下面先看總覽，再切換「並排」「逐項對照」「一次看一個」比對。</p>
+
+  <h2>總覽</h2>
+  <div class="sumbox">
+  <table class="sum">
+    <thead><tr><th></th><th><span class="tag t1">版本一</span><br>重點條列</th><th><span class="tag t2">版本二</span><br>照案件順序</th><th><span class="tag t3">版本三</span><br>常見問題</th></tr></thead>
+    <tbody>
+      <tr><th>怎麼寫</th><td>依主題分 8 組，每條一句</td><td>7 個步驟從發案走到完成，最後補「出了狀況」和「隱私」</td><td>13 個問題，一問一答</td></tr>
+      <tr><th>字數</th><td data-len="v1"></td><td data-len="v2"></td><td data-len="v3"></td></tr>
+      <tr><th>讀起來</th><td>最快掃過、好找某一條</td><td>最像在講故事，第一次用的人最好懂</td><td>口氣最親切，直接回答會擔心的事</td></tr>
+      <tr><th>缺點</th><td>比較像條文，沒有流程感</td><td>要找某一條規則得從頭看</td><td>少數細節沒寫（開工時間範圍、出價金額、收款方式要先設定）</td></tr>
+      <tr><th>適合放</th><td>「我的 → 使用規則」</td><td>第一次進入的介紹，或另做一頁「怎麼使用」</td><td>「我的 → 使用規則」或「常見問題」</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h2>比對</h2>
+  <div class="seg" role="group" aria-label="比對方式">
+    <button type="button" data-mode="side" aria-pressed="true">並排</button>
+    <button type="button" data-mode="topic" aria-pressed="false">逐項對照</button>
+    <button type="button" data-mode="one" aria-pressed="false">一次看一個</button>
+  </div>
+  <div class="seg hide" id="pick" role="group" aria-label="版本">
+    <button type="button" data-v="1" aria-pressed="true">版本一</button>
+    <button type="button" data-v="2" aria-pressed="false">版本二</button>
+    <button type="button" data-v="3" aria-pressed="false">版本三</button>
+  </div>
+  <p class="swipe" id="swipe">左右滑動看另外兩個版本 →</p>
+
+  <!-- 全文 -->
+  <div class="cols side" id="cols">
+    <section class="col c1 on" data-v="1" id="v1">
+      <h3>版本一：重點條列</h3>
+      <div class="meta">依主題分組，每條一句</div>
+      <h4>誰是誰</h4>
+      <ul>
+        <li>本體：發案、請人打掃的人。替身：接案、去打掃的人。</li>
+        <li>只限本校學生，用學校信箱登入。</li>
+      </ul>
+      <h4>發案與接案</h4>
+      <ul>
+        <li>開工時間要在 1 小時後到 60 天內。標價可以不填，讓替身自由出價。</li>
+        <li>出價前要先設定收款方式（銀行轉帳或 LINE Pay）。金額是 NT$ 1 到 5,000。</li>
+        <li>每個人同時最多接 3 件（等待開工或打掃中），讓很多人各接一些。</li>
+        <li>本體從出價的人裡選一位替身，替身要在開工前確認接案；開工時還沒確認，案件自動取消。</li>
+      </ul>
+      <h4>取消</h4>
+      <ul>
+        <li>開工前，本體可以取消案件，替身可以退出案件。</li>
+        <li>開工後就不能取消了，有狀況請在留言板說明。</li>
+      </ul>
+      <h4>完成與付款</h4>
+      <ul>
+        <li>打掃完，替身按「打掃完成」；結束 24 小時後還沒按，會自動算打掃完成。</li>
+        <li>本體要在 7 天內驗收並付款，或回報打掃未完成。</li>
+        <li>本體付款後按「我已付款」，替身收到後按「我已收款」，案件才算完成。</li>
+        <li>平台不經手款項，本體直接付款給替身。</li>
+      </ul>
+      <h4>沒有完成的時候</h4>
+      <ul>
+        <li>替身沒做完，可以選「打掃未完成：案件失敗」，寫下原因，本體不用付款。</li>
+        <li>本體認為沒做完，要等結束 24 小時後，寫下原因並附照片，才能選「打掃未完成：拒絕付款」。</li>
+        <li>本體付款 3 天後替身還沒收到，可以選「沒收到款項：結束案件」。</li>
+      </ul>
+      <h4>賴帳</h4>
+      <ul>
+        <li>本體 7 天內沒付款、也沒回報打掃未完成，會被標上「賴帳」：還沒開工的案件都會取消，也不能再發案（接案不受影響）。</li>
+        <li>付款並由替身確認收款後，標記就會拿掉。</li>
+      </ul>
+      <h4>隱私與標記</h4>
+      <ul>
+        <li>打掃證明和留言板的照片只有雙方看得到，案件結束 7 天後自動刪除。</li>
+        <li>你可以把合作過的人標記為可信賴、黑名單或自訂內容，只有你自己看得到。</li>
+      </ul>
+      <h4>最後</h4>
+      <ul>
+        <li>平台以信任為基礎，不處理糾紛。遇到問題請先在留言板好好溝通。</li>
+      </ul>
+    </section>
+
+    <section class="col c2" data-v="2" id="v2">
+      <h3>版本二：照案件順序</h3>
+      <div class="meta">從發案一路走到完成</div>
+      <h4>1. 發案</h4>
+      <p>本體填好打掃日期、時間、地點，就能發案。開工時間要在 1 小時後到 60 天內。可以訂一個標價，也可以不訂，讓替身自由出價。</p>
+      <h4>2. 出價</h4>
+      <p>替身看到想接的案件，可以接受本體標價，或自己出價（NT$ 1 到 5,000）。出價前要先設定收款方式。為了讓很多人都有機會，每個人同時最多接 3 件。</p>
+      <h4>3. 選替身、確認接案</h4>
+      <p>本體從出價的人裡選一位。被選中的替身要在開工前確認接案；開工時還沒確認，案件會自動取消。如果替身一直沒回應，本體 1 小時後可以重新選擇替身。</p>
+      <h4>4. 開工前</h4>
+      <p>雙方確認後，留言板就會打開，可以在裡面約細節。開工前，本體可以取消案件，替身也可以退出案件；開工後就不能取消了。</p>
+      <h4>5. 打掃</h4>
+      <p>替身準時到場打掃，完成後拍照留證明（選填），再按「打掃完成」。如果忘了按，結束 24 小時後會自動算打掃完成。</p>
+      <h4>6. 驗收與付款</h4>
+      <p>本體確認打掃完成後，直接付款給替身，再按「我已付款」。本體要在 7 天內付款或回報打掃未完成，否則會被標上「賴帳」：還沒開工的案件都會取消，也不能再發案，直到付款並由替身確認收款為止。</p>
+      <h4>7. 確認收款，案件完成</h4>
+      <p>替身收到款項後按「我已收款」，案件就完成了。平台不經手任何款項。</p>
+      <h4>如果出了狀況</h4>
+      <ul>
+        <li>替身自己知道沒做完：選「打掃未完成：案件失敗」，寫下原因，本體不用付款。</li>
+        <li>本體認為沒做完：結束 24 小時後，寫下原因並附照片，選「打掃未完成：拒絕付款」。</li>
+        <li>替身一直沒收到錢：本體付款 3 天後，選「沒收到款項：結束案件」。</li>
+        <li>平台以信任為基礎，不處理糾紛。請先在留言板溝通。</li>
+      </ul>
+      <h4>隱私</h4>
+      <p>照片只有雙方看得到，案件結束 7 天後自動刪除。你給別人的標記（可信賴、黑名單、自訂內容）只有你自己看得到。</p>
+    </section>
+
+    <section class="col c3" data-v="3" id="v3">
+      <h3>版本三：常見問題</h3>
+      <div class="meta">一問一答</div>
+      <p class="q">本體和替身是什麼？</p>
+      <p>本體是發案、請人打掃的人；替身是接案、去打掃的人。</p>
+      <p class="q">誰可以用？</p>
+      <p>只有本校學生，用學校信箱和驗證碼登入。</p>
+      <p class="q">標價一定要填嗎？</p>
+      <p>不用。不填的話，替身會自己出價，你再從中選。</p>
+      <p class="q">我可以同時接很多件嗎？</p>
+      <p>最多 3 件（等待開工或打掃中）。我們希望很多人各接一些，而不是少數人包辦。</p>
+      <p class="q">被選中之後要做什麼？</p>
+      <p>在開工前按「確認接案」。開工時還沒確認，案件會自動取消。</p>
+      <p class="q">可以臨時反悔嗎？</p>
+      <p>開工前可以：本體可以取消案件，替身可以退出案件。開工後就不行了。</p>
+      <p class="q">錢怎麼付？</p>
+      <p>本體驗收後直接轉帳或用 LINE Pay 付給替身，再按「我已付款」；替身收到後按「我已收款」。平台不經手款項。</p>
+      <p class="q">本體一直不付錢怎麼辦？</p>
+      <p>替身打掃完成後 7 天內，本體沒付款也沒回報打掃未完成，會被標上「賴帳」：還沒開工的案件都會取消，也不能再發案。付款並由替身確認收款後才會拿掉。</p>
+      <p class="q">替身忘記按「打掃完成」怎麼辦？</p>
+      <p>結束 24 小時後會自動算打掃完成。</p>
+      <p class="q">打掃沒做完怎麼辦？</p>
+      <p>替身可以自己選「打掃未完成：案件失敗」。本體也可以在結束 24 小時後，寫下原因並附照片，選「打掃未完成：拒絕付款」。兩種都不用付款。</p>
+      <p class="q">付了錢對方卻說沒收到？</p>
+      <p>本體付款 3 天後，替身還沒收到，可以選「沒收到款項：結束案件」。</p>
+      <p class="q">我的照片誰看得到？</p>
+      <p>只有你和對方。案件結束 7 天後會自動刪除，需要的話請先下載。</p>
+      <p class="q">遇到不守信用的人怎麼辦？</p>
+      <p>可以把對方標記為黑名單，只有你自己看得到，之後在案件上會看到這個標記。平台以信任為基礎，不處理糾紛，請先在留言板溝通。</p>
+    </section>
+  </div>
+
+  <!-- 逐項對照 -->
+  <div id="topics" class="hide">
+    <p class="note">同一條規則，三個版本各怎麼寫。紅字「（沒寫）」是那個版本沒有提到的地方。</p>
+
+    <div class="topic"><h3>本體和替身是誰、誰可以用</h3><div class="trow">
+      <div class="cell"><span class="tag t1">版本一</span><p>本體：發案、請人打掃的人。替身：接案、去打掃的人。只限本校學生，用學校信箱登入。</p></div>
+      <div class="cell"><span class="tag t2">版本二</span><p class="none">直接從發案開始講，沒有先說明本體、替身和誰可以用。</p></div>
+      <div class="cell"><span class="tag t3">版本三</span><p>本體和替身是什麼？本體是發案、請人打掃的人；替身是接案、去打掃的人。<br>誰可以用？只有本校學生，用學校信箱和驗證碼登入。</p></div>
+    </div></div>
+
+    <div class="topic"><h3>發案：開工時間、標價</h3><div class="trow">
+      <div class="cell"><span class="tag t1">版本一</span><p>開工時間要在 1 小時後到 60 天內。標價可以不填，讓替身自由出價。</p></div>
+      <div class="cell"><span class="tag t2">版本二</span><p>本體填好打掃日期、時間、地點，就能發案。開工時間要在 1 小時後到 60 天內。可以訂一個標價，也可以不訂，讓替身自由出價。</p></div>
+      <div class="cell"><span class="tag t3">版本三</span><p>標價一定要填嗎？不用。不填的話，替身會自己出價，你再從中選。<br><span class="none">開工時間的範圍。</span></p></div>
+    </div></div>
+
+    <div class="topic"><h3>出價：收款方式、金額、最多 3 件</h3><div class="trow">
+      <div class="cell"><span class="tag t1">版本一</span><p>出價前要先設定收款方式（銀行轉帳或 LINE Pay）。金額是 NT$ 1 到 5,000。<br>每個人同時最多接 3 件（等待開工或打掃中），讓很多人各接一些。</p></div>
+      <div class="cell"><span class="tag t2">版本二</span><p>替身看到想接的案件，可以接受本體標價，或自己出價（NT$ 1 到 5,000）。出價前要先設定收款方式。為了讓很多人都有機會，每個人同時最多接 3 件。</p></div>
+      <div class="cell"><span class="tag t3">版本三</span><p>我可以同時接很多件嗎？最多 3 件（等待開工或打掃中）。我們希望很多人各接一些，而不是少數人包辦。<br><span class="none">出價前要設定收款方式、出價金額範圍。</span></p></div>
+    </div></div>
+
+    <div class="topic"><h3>選替身、確認接案</h3><div class="trow">
+      <div class="cell"><span class="tag t1">版本一</span><p>本體從出價的人裡選一位替身，替身要在開工前確認接案；開工時還沒確認，案件自動取消。</p></div>
+      <div class="cell"><span class="tag t2">版本二</span><p>本體從出價的人裡選一位。被選中的替身要在開工前確認接案；開工時還沒確認，案件會自動取消。如果替身一直沒回應，本體 1 小時後可以重新選擇替身。<br><span class="note">（只有這版寫到「1 小時後可以重新選擇替身」）</span></p></div>
+      <div class="cell"><span class="tag t3">版本三</span><p>被選中之後要做什麼？在開工前按「確認接案」。開工時還沒確認，案件會自動取消。</p></div>
+    </div></div>
+
+    <div class="topic"><h3>取消、退出</h3><div class="trow">
+      <div class="cell"><span class="tag t1">版本一</span><p>開工前，本體可以取消案件，替身可以退出案件。開工後就不能取消了，有狀況請在留言板說明。</p></div>
+      <div class="cell"><span class="tag t2">版本二</span><p>雙方確認後，留言板就會打開，可以在裡面約細節。開工前，本體可以取消案件，替身也可以退出案件；開工後就不能取消了。<br><span class="note">（只有這版寫到留言板什麼時候打開）</span></p></div>
+      <div class="cell"><span class="tag t3">版本三</span><p>可以臨時反悔嗎？開工前可以：本體可以取消案件，替身可以退出案件。開工後就不行了。</p></div>
+    </div></div>
+
+    <div class="topic"><h3>打掃完成</h3><div class="trow">
+      <div class="cell"><span class="tag t1">版本一</span><p>打掃完，替身按「打掃完成」；結束 24 小時後還沒按，會自動算打掃完成。</p></div>
+      <div class="cell"><span class="tag t2">版本二</span><p>替身準時到場打掃，完成後拍照留證明（選填），再按「打掃完成」。如果忘了按，結束 24 小時後會自動算打掃完成。</p></div>
+      <div class="cell"><span class="tag t3">版本三</span><p>替身忘記按「打掃完成」怎麼辦？結束 24 小時後會自動算打掃完成。</p></div>
+    </div></div>
+
+    <div class="topic"><h3>驗收與付款</h3><div class="trow">
+      <div class="cell"><span class="tag t1">版本一</span><p>本體要在 7 天內驗收並付款，或回報打掃未完成。本體付款後按「我已付款」，替身收到後按「我已收款」，案件才算完成。平台不經手款項，本體直接付款給替身。</p></div>
+      <div class="cell"><span class="tag t2">版本二</span><p>本體確認打掃完成後，直接付款給替身，再按「我已付款」。……替身收到款項後按「我已收款」，案件就完成了。平台不經手任何款項。</p></div>
+      <div class="cell"><span class="tag t3">版本三</span><p>錢怎麼付？本體驗收後直接轉帳或用 LINE Pay 付給替身，再按「我已付款」；替身收到後按「我已收款」。平台不經手款項。</p></div>
+    </div></div>
+
+    <div class="topic"><h3>賴帳</h3><div class="trow">
+      <div class="cell"><span class="tag t1">版本一</span><p>本體 7 天內沒付款、也沒回報打掃未完成，會被標上「賴帳」：還沒開工的案件都會取消，也不能再發案（接案不受影響）。付款並由替身確認收款後，標記就會拿掉。</p></div>
+      <div class="cell"><span class="tag t2">版本二</span><p>本體要在 7 天內付款或回報打掃未完成，否則會被標上「賴帳」：還沒開工的案件都會取消，也不能再發案，直到付款並由替身確認收款為止。</p></div>
+      <div class="cell"><span class="tag t3">版本三</span><p>本體一直不付錢怎麼辦？替身打掃完成後 7 天內，本體沒付款也沒回報打掃未完成，會被標上「賴帳」：還沒開工的案件都會取消，也不能再發案。付款並由替身確認收款後才會拿掉。</p></div>
+    </div></div>
+
+    <div class="topic"><h3>打掃沒做完、沒收到錢</h3><div class="trow">
+      <div class="cell"><span class="tag t1">版本一</span><p>替身沒做完，可以選「打掃未完成：案件失敗」，寫下原因，本體不用付款。本體認為沒做完，要等結束 24 小時後，寫下原因並附照片，才能選「打掃未完成：拒絕付款」。本體付款 3 天後替身還沒收到，可以選「沒收到款項：結束案件」。</p></div>
+      <div class="cell"><span class="tag t2">版本二</span><p>替身自己知道沒做完：選「打掃未完成：案件失敗」，寫下原因，本體不用付款。本體認為沒做完：結束 24 小時後，寫下原因並附照片，選「打掃未完成：拒絕付款」。替身一直沒收到錢：本體付款 3 天後，選「沒收到款項：結束案件」。</p></div>
+      <div class="cell"><span class="tag t3">版本三</span><p>打掃沒做完怎麼辦？替身可以自己選「打掃未完成：案件失敗」。本體也可以在結束 24 小時後，寫下原因並附照片，選「打掃未完成：拒絕付款」。兩種都不用付款。<br>付了錢對方卻說沒收到？本體付款 3 天後，替身還沒收到，可以選「沒收到款項：結束案件」。</p></div>
+    </div></div>
+
+    <div class="topic"><h3>照片和標記</h3><div class="trow">
+      <div class="cell"><span class="tag t1">版本一</span><p>打掃證明和留言板的照片只有雙方看得到，案件結束 7 天後自動刪除。你可以把合作過的人標記為可信賴、黑名單或自訂內容，只有你自己看得到。</p></div>
+      <div class="cell"><span class="tag t2">版本二</span><p>照片只有雙方看得到，案件結束 7 天後自動刪除。你給別人的標記（可信賴、黑名單、自訂內容）只有你自己看得到。</p></div>
+      <div class="cell"><span class="tag t3">版本三</span><p>我的照片誰看得到？只有你和對方。案件結束 7 天後會自動刪除，需要的話請先下載。<br>遇到不守信用的人怎麼辦？可以把對方標記為黑名單，只有你自己看得到，之後在案件上會看到這個標記。</p></div>
+    </div></div>
+
+    <div class="topic"><h3>糾紛</h3><div class="trow">
+      <div class="cell"><span class="tag t1">版本一</span><p>平台以信任為基礎，不處理糾紛。遇到問題請先在留言板好好溝通。</p></div>
+      <div class="cell"><span class="tag t2">版本二</span><p>平台以信任為基礎，不處理糾紛。請先在留言板溝通。</p></div>
+      <div class="cell"><span class="tag t3">版本三</span><p>平台以信任為基礎，不處理糾紛，請先在留言板溝通。</p></div>
+    </div></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  // 字數（不算標點和空白）
+  document.querySelectorAll('[data-len]').forEach(function(td){
+    var el=document.getElementById(td.dataset.len);
+    var txt=el.innerText.split('\n').slice(2).join('');
+    var n=txt.replace(/[\s，。、；：「」（）？！…・,.:;()\-?!]/g,'').length;
+    td.textContent='約 '+n+' 字';
+  });
+  var cols=document.getElementById('cols'), topics=document.getElementById('topics'),
+      pick=document.getElementById('pick'), swipe=document.getElementById('swipe');
+  function press(group,btn){group.querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',b===btn?'true':'false');});}
+  document.querySelector('.seg[aria-label="比對方式"]').addEventListener('click',function(e){
+    var b=e.target.closest('button'); if(!b) return; press(this,b);
+    var m=b.dataset.mode;
+    cols.classList.toggle('hide',m==='topic');
+    topics.classList.toggle('hide',m!=='topic');
+    pick.classList.toggle('hide',m!=='one');
+    swipe.classList.toggle('hide',m!=='side');
+    cols.classList.toggle('side',m==='side');
+    cols.classList.toggle('one',m==='one');
+  });
+  pick.addEventListener('click',function(e){
+    var b=e.target.closest('button'); if(!b) return; press(this,b);
+    cols.querySelectorAll('.col').forEach(function(c){c.classList.toggle('on',c.dataset.v===b.dataset.v);});
+  });
+})();
+</script>
+</body>
+</html>
