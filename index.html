@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>替身掃者</title>
-<meta name="claude:search" content="替身掃者是校內寢室打掃媒合平台的手機網頁原型：同學發布打掃案件，其他同學出價接案，雙方在平台上確認、留言和付款。介面採用 Material Design 3 風格，所有案件、我的案件和案件詳情頁有 M3 Expressive 試做版，可切換新舊版比較，配色是靛藍。類似外包接案或跑腿媒合 App。">
+<meta name="claude:search" content="替身掃者是校內寢室打掃媒合平台的手機網頁原型：同學發布打掃案件，其他同學出價接案，雙方在平台上確認、留言和付款。介面採用 Material Design 3 風格，除了發案頁，其他頁面都有 M3 Expressive 試做版，可切換新舊版比較，配色是靛藍。類似外包接案或跑腿媒合 App。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -1119,7 +1119,7 @@ main>hr.past-sep+.card.linkrow{margin-top:4px;min-height:56px}
 </style>
 <style id="theme-xp">
 /* =====================================================================
-   試做版：所有案件、我的案件、案件詳情頁的 M3 Expressive（只在 #app.xp 時生效，其他頁面不受影響；示範工具旁邊可以切回原版比較）
+   試做版：所有案件、我的案件、案件詳情、「我的」頁的 M3 Expressive（只在 #app.xp 時生效，其他頁面不受影響；示範工具旁邊可以切回原版比較）
    - 字：標題、數字用最粗的字重（Expressive 的強調字級）
    - 形狀：卡片 24px 大圓角、填色不加外框；日期改成左邊一塊方塊；按下時圓角變小（形狀變形）並帶一點彈性
    - 動態：進到這一頁時卡片依序彈上來（系統設定減少動態時不播）
@@ -1235,15 +1235,61 @@ main>hr.past-sep+.card.linkrow{margin-top:4px;min-height:56px}
 #app.xp main .seg button:first-child:not(.on){border-radius:24px 8px 8px 24px}
 #app.xp main .seg button:last-child:not(.on){border-radius:8px 24px 24px 8px}
 #app.xp main .seg button:active{border-radius:12px}
-#app.xp main .seg button.on{background:var(--role-w);color:var(--on-role-w)}
-#app.xp main .seg button.on[data-v="own"]{background:var(--role-p);color:var(--on-role-p)}
+#app.xp main .seg button.on{background:var(--md-primary-container);color:var(--md-on-primary-container)}
+#app.xp main .seg button.on[data-k="mineRole"]{background:var(--role-w);color:var(--on-role-w)}  /* 我的案件的替身／本體切換用身分色 */
+#app.xp main .seg button.on[data-k="mineRole"][data-v="own"]{background:var(--role-p);color:var(--on-role-p)}
 #app.xp main .seg button.on::before{display:none}
 #app.xp main .tc-bar.bottom.todo{color:var(--md-error);font-weight:700}
-#app.xp main>p.small.muted{border-radius:20px;padding:14px 18px}
+#app.xp main>h1.vh+p.small.muted{border-radius:20px;padding:14px 18px}  /* 我的案件：「目前沒有需要你處理的事」 */
 #app.xp main hr.past-sep{margin-top:16px}
 #app.xp main .card.linkrow{min-height:60px;border-radius:24px;padding:12px 12px 12px 20px;background:var(--md-surface-container-low)}
 #app.xp main .card.linkrow .grow>b{font-weight:700}
 @media (prefers-reduced-motion:reduce){#app.xp main .seg button{transition:none}}
+/* ---------- 「我的」和它底下的頁面（M3 Expressive） ---------- */
+#app.xp main .sec-head h1{font-size:28px;line-height:34px;font-weight:900}
+#app.xp main .sec-head{margin-top:8px}
+/* 個人資料卡：品牌淺色、名字大字；和下面的收款方式連成一組（外側大圓角、相接處小圓角） */
+#app.xp main .card.me-card{padding:24px 100px 24px 22px;border-radius:28px 28px 6px 6px;background:var(--md-primary-container);color:var(--md-on-primary-container)}
+#app.xp main .card.me-card .id-name{font-size:28px;line-height:34px;font-weight:900}
+#app.xp main .card.me-card .idline{margin-top:4px;color:var(--md-on-primary-container)}
+#app.xp main .card.me-card .idline .dot{color:inherit;opacity:.5}
+#app.xp main .me-edit{top:20px;right:14px;height:40px;padding:0 16px 0 12px;border-radius:20px;background:var(--md-surface-container-lowest);color:var(--md-primary);font-weight:700;transition:border-radius .4s var(--xp-spring)}
+#app.xp main .me-edit:active{border-radius:10px}
+#app.xp main .card.linkrow{gap:16px;min-height:68px;padding:12px 12px 12px 20px;border-radius:6px;background:var(--md-surface-container-low);transition:border-radius .4s var(--xp-spring),background-color .2s}
+#app.xp main .card.linkrow+.card.linkrow{margin-top:-10px}
+#app.xp main .card.linkrow:not(.card.linkrow+.card.linkrow){border-radius:24px 24px 6px 6px}
+#app.xp main .card.linkrow:not(:has(+.card.linkrow)){border-radius:6px 6px 24px 24px}
+#app.xp main .card.linkrow:not(.card.linkrow+.card.linkrow):not(:has(+.card.linkrow)){border-radius:24px}
+#app.xp main .card.me-card+.card.linkrow{margin-top:-10px;border-radius:6px 6px 28px 28px}
+#app.xp main .card.me-card+.card.linkrow+.card.linkrow{margin-top:8px;border-radius:24px 24px 6px 6px}
+#app.xp main .card.linkrow:active{border-radius:16px}
+#app.xp main .card.linkrow::before{background:var(--md-primary)}
+#app.xp main .card.linkrow .grow>b{font-size:17px;font-weight:700}
+#app.xp main .card.linkrow .cnt{font-family:"Roboto","Noto Sans TC",sans-serif;font-weight:900}
+#app.xp main>.btn[data-act="logout"]{border-radius:24px;font-weight:700}
+/* 表單（編輯資料、收款方式）：輸入框圓角加大 */
+#app.xp main .card:not(.task) input:not([type=radio]):not([type=checkbox]):not([type=file]),#app.xp main .card:not(.task) select,#app.xp main .card:not(.task) .dt-btn{border-radius:14px;background:var(--md-surface-container-lowest)}
+#app.xp main .card:not(.task)>form,#app.xp main section.card:has(>form){gap:16px}
+#app.xp main .field:has(>:is(input,select,textarea,.dt-btn,.mail-in))>:is(label,.lbl){border-radius:6px;background:var(--md-surface-container-lowest)}
+#app.xp main .field.k-empty:not(:focus-within)>label{background:transparent}
+/* 男／女這種選一個的按鈕：和分段切換一樣，兩顆分開的膠囊 */
+#app.xp main .checks{height:48px;gap:4px;border:0;border-radius:0;overflow:visible}
+#app.xp main .checks label{border:0;border-radius:24px;background:var(--md-surface-container-high);font-size:15px;font-weight:700;transition:border-radius .4s var(--xp-spring),background-color .2s}
+#app.xp main .checks label+label{border-left:0}
+#app.xp main .checks label:first-child:not(:has(input:checked)){border-radius:24px 8px 8px 24px}
+#app.xp main .checks label:last-child:not(:has(input:checked)){border-radius:8px 24px 24px 8px}
+#app.xp main .checks label:not(:first-child):not(:last-child):not(:has(input:checked)){border-radius:8px}
+#app.xp main .checks label:has(input:checked){background:var(--md-primary-container);color:var(--md-on-primary-container)}
+#app.xp main .checks.days label{border-radius:50%}
+/* 過去的案件：篩選標籤改成膠囊 */
+#app.xp main .chip{height:36px;padding:0 16px;border-radius:18px;border-color:transparent;background:var(--md-surface-container-high);font-weight:700}
+#app.xp main .chip.on{padding-left:10px;background:var(--md-primary-container);color:var(--md-on-primary-container)}
+/* 收款方式的展開卡、標記過的人 */
+#app.xp main .card.acc{overflow:hidden}
+#app.xp main .card.acc .acc-h+.acc-b,#app.xp main .card.acc>*+*{border-color:var(--md-outline-variant)}
+#app.xp main .acc-t{font-weight:700}
+#app.xp main .card.mini.tp .id-name{font-size:18px;line-height:24px}
+@media (prefers-reduced-motion:reduce){#app.xp main .card.linkrow,#app.xp main .me-edit,#app.xp main .checks label{transition:none}}
 /* 進入這一頁：卡片依序彈上來 */
 @keyframes xpRise{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:none}}
 #app.xp main.xp-enter #blist>.card.task{animation:xpRise .55s var(--xp-spring) both}  /* 所有案件：只有卡片彈上來，搜尋列不動 */
@@ -1768,7 +1814,7 @@ function filterChips(){
 /* 試做版（M3 Expressive）：所有案件頁的新樣式，可以在頁面最下面切回原版比較；選擇記在這台裝置 */
 const XP_KEY='swaptime-xp';
 let XP=(()=>{try{return localStorage.getItem(XP_KEY)!=='0';}catch(e){return true;}})();
-function xpOn(){return ui.view==='detail'||(ui.view==='list'&&(ui.tab==='browse'||ui.tab==='mine'));}  /* 試做版目前套用在所有案件、我的案件、案件詳情 */
+function xpOn(){return ui.view==='detail'||(ui.view==='list'&&(ui.tab==='browse'||ui.tab==='mine'||ui.tab==='me'));}  /* 試做版目前套用在所有案件、我的案件、案件詳情、「我的」和它底下的頁面 */
 function xpPage(){return XP&&xpOn();}
 function browseView(){
   const m=me(),n=filterCount();
