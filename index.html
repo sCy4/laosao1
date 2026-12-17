@@ -539,7 +539,7 @@ main{padding-top:8px;gap:12px}
 .sec-head h1{font-size:24px;line-height:32px}
 .grp{gap:12px}
 .grp-h{margin:16px 0 0;font-size:18px;line-height:24px;font-weight:500;letter-spacing:0;color:var(--md-on-surface)}
-section[aria-label="待你處理"]>.grp-h{margin-top:8px}
+section[aria-label="需要處理"]>.grp-h{margin-top:8px}
 .grp-h .badge{display:none}
 .grp-h.sub{margin:8px 0 -4px;font-size:14px;line-height:20px;font-weight:500;letter-spacing:.1px;color:var(--md-primary)}
 /* 我的案件：沒有待辦時的一句話放在淺色容器裡，前面一個打勾圖示 */
@@ -1529,7 +1529,7 @@ function clearErr(el){const scope=el&&el.closest&&el.closest('.sheet,section,mai
 function ask(title,body,ok,fn,danger,cancel){ui.modal={type:'confirm',title,body,ok,danger:!!danger,cancel:cancel||'返回'};ui.pending=fn;}
 
 /* 待辦：只算「現在就能做、而且輪到你」的事 */
-/* 第二十五版：有未讀留言也算「待你處理」，打開案件讀過就移出 */
+/* 第二十五版：有未讀留言也算「需要處理」，打開案件讀過就移出 */
 function todoAny(t,id){return todo(t,id)||unread(t,id)>0;}
 function todo(t,id){
   const r=role(t,id),s=t.status;
@@ -1604,7 +1604,7 @@ function endedAt(t){return t.status==='closed'?t.closedAt:t.status==='cancelled'
 function canFail(t){return (t.status==='assigned'&&now()>=t.start)||(t.status==='done'&&!t.defaulted);}  /* 替身的「打掃未完成：案件失敗」：開工後到本體付款前 */
 function canEndNotDone(t){return payStage(t)&&!t.defaulted&&now()>=autoDoneAt(t);}  /* 第二十二版：替身很早就按了打掃完成，本體也要等開工時間結束 24 小時後才能按「打掃未完成：拒絕付款」 */  /* 本體在「驗收與付款」卡按「打掃未完成」：替身按了打掃完成（或自動算完成）之後、付款前；被標上賴帳後就不行了 */
 function photosGoneAt(t){return endedAt(t)+PHOTO_KEEP;}      /* 照片自動刪除 */
-/* 待辦的截止時間，用來排序「待你處理」 */
+/* 待辦的截止時間，用來排序「需要處理」 */
 function dueAt(t){
   const nu=S.me&&unread(t)?t.comments.find(c=>c.user!==S.me&&c.at>((t.seen||{})[S.me]||0)):null;if(nu)return nu.at;  /* 有未讀留言：排在最前面（從最早一則未讀算） */
   if(t.status==='pending'||t.status==='open')return t.start;
@@ -1845,7 +1845,7 @@ function sortSheet(){
     return '<button class="opt-row'+(on?' on':'')+'" role="radio" aria-checked="'+on+'" data-act="pickSort" data-k="'+k+'" data-v="'+dir+'"><span>'+l+'</span>'+(on?'<span class="tm-check">✓</span>':'')+'</button>';}).join('')+'</div>';
 }
 
-/* 我的案件：上方「待你處理」不分身分；下方用「我是替身／我是本體」切換，依狀態分組 */
+/* 我的案件：上方「需要處理」不分身分；下方用「我是替身／我是本體」切換，依狀態分組 */
 /* 第三十五版（使用者決定）：完成或取消的案件直接放到「過去的案件」，不再留在我的案件、也不加藍點；
    還沒看過的件數用紅色數字寫在「過去的案件」那一列，點進去就算看過，並自動切到、捲到最近結束的那一件 */
 function changedEnd(t,id){const s=(t.stSeen||{})[id];return s!==undefined&&s<(t.stN||0);}
@@ -1880,9 +1880,9 @@ function mineView(){
     :'<div class="empty"><b>你目前沒有當本體的案件</b><span class="small">填好日期、時間和地點就能發案。</span><button class="btn ghost sm" data-act="newPost">發案</button></div>';
   return '<h1 class="vh">我的案件</h1>'+
   (todos.length
-    ?'<section class="grp" aria-label="待你處理"><h2 class="grp-h">待你處理（'+todos.length+'）</h2>'+todos.map(t=>taskCard(t,{bar:true})).join('')+'</section>'
+    ?'<section class="grp" aria-label="需要處理"><h2 class="grp-h">需要處理（'+todos.length+'）</h2>'+todos.map(t=>taskCard(t,{bar:true})).join('')+'</section>'
     :'<p class="small muted">目前沒有需要你處理的事。</p>')+
-  '<h2 class="grp-h">全部案件（'+S.tasks.filter(t=>G.work.some(g=>g[1](t))||G.own.some(g=>g[1](t))).length+'）'+dot(updK('work')||updK('own'))+'</h2>'+
+  '<h2 class="grp-h">我的全部案件（'+S.tasks.filter(t=>G.work.some(g=>g[1](t))||G.own.some(g=>g[1](t))).length+'）'+dot(updK('work')||updK('own'))+'</h2>'+
   '<div class="seg" role="tablist">'+[['work','我是替身'],['own','我是本體']].map(([v,l])=>'<button role="tab" aria-selected="'+(k===v)+'" class="'+(k===v?'on':'')+'" data-act="seg" data-k="mineRole" data-v="'+v+'">'+l+'<span class="muted small">（'+cnt(v)+'）</span>'+dot(updK(v))+'</button>').join('')+'</div>'+
   (groups||none)+
   /* 第十八版：我的案件最下面也能到過去的案件；第二十二版：上面加一條分隔線，看得出不是案件列表的一部分 */
