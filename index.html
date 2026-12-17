@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>替身掃者</title>
-<meta name="claude:search" content="替身掃者是校內寢室打掃媒合平台的手機網頁原型：同學發布打掃案件，其他同學出價接案，雙方在平台上確認、留言和付款。介面採用 Material Design 3 風格，所有案件頁有 M3 Expressive 試做版，可切換新舊版比較。類似外包接案或跑腿媒合 App。">
+<meta name="claude:search" content="替身掃者是校內寢室打掃媒合平台的手機網頁原型：同學發布打掃案件，其他同學出價接案，雙方在平台上確認、留言和付款。介面採用 Material Design 3 風格，所有案件頁有 M3 Expressive 試做版，可切換新舊版比較，也能在示範工具裡試幾組不同配色。類似外包接案或跑腿媒合 App。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -425,6 +425,7 @@ label.btn{display:flex;align-items:center;justify-content:center}
   --md-elev-1:0 1px 2px rgba(0,0,0,.3),0 1px 3px 1px rgba(0,0,0,.15);
   --md-elev-2:0 1px 2px rgba(0,0,0,.3),0 2px 6px 2px rgba(0,0,0,.15);
   --md-elev-3:0 1px 3px rgba(0,0,0,.3),0 4px 8px 3px rgba(0,0,0,.15);
+  --ok:#c8f0cf;--on-ok:#00531f;  /* 正面：完成、可信賴 */
   --tag-custom:#cfe5ff;--on-tag-custom:#004a77;  /* 標記「自訂內容」：淡藍色（primary-container，2026-11 使用者從淡黃改來） */
   --md-ease:cubic-bezier(.2,0,0,1);--md-ease-decel:cubic-bezier(.05,.7,.1,1);
   /* 基本樣式用的色票改指向 M3 顏色角色：這一段沒有特別寫到的元件也會跟著換色 */
@@ -630,7 +631,7 @@ main>h1.vh+p.small::before{--ic:var(--ic-checkCircle);color:var(--md-primary)}
 .pill.s-bid{background:var(--md-secondary-container);color:var(--md-on-secondary-container)}
 .pill.s-off{background:var(--md-surface-container-highest);color:var(--md-on-surface-variant);border:0}
 .pill.s-bad{background:transparent;color:var(--md-error);box-shadow:inset 0 0 0 1px currentColor}
-.pill.s-good{background:#c8f0cf;color:#00531f}
+.pill.s-good{background:var(--ok);color:var(--on-ok)}
 .pill.s-assigned,.pill.s-open{background:var(--md-surface-container-highest);color:var(--md-on-surface-variant)}
 
 /* ---------- 接案頁：搜尋列（search bar），排序、篩選是列裡的圖示按鈕 ---------- */
@@ -880,14 +881,14 @@ form[data-form="post"]>.field>.lbl,form[data-form="post"]>p.small{padding-left:1
 .taglink[aria-expanded="true"]{background:var(--md-secondary-container);border-color:transparent;color:var(--md-on-secondary-container)}
 .taglink.tagged{border-color:transparent}
 .taglink.tagged .i-o{display:none}.taglink.tagged .i-f{display:inline}
-.taglink.tg-trust{background:#c8f0cf;color:#00531f}
+.taglink.tg-trust{background:var(--ok);color:var(--on-ok)}
 .taglink.tg-black{background:var(--md-error-container);color:var(--md-on-error-container)}
 .taglink.tg-custom{background:var(--tag-custom);color:var(--on-tag-custom)}
 .tagchip{display:inline-flex;align-items:center;gap:4px;max-width:100%;height:24px;padding:0 8px 0 4px;border-radius:8px;font-size:12px;line-height:16px;font-weight:500;letter-spacing:.4px;vertical-align:middle;white-space:nowrap}
 .tagchip svg{flex:none;width:16px;height:16px}
 .tagchip .i-o{display:none}.tagchip .i-f{display:inline}
 .tagchip .tg-lbl{min-width:0;overflow:hidden;text-overflow:ellipsis}
-.tagchip.tg-trust{background:#c8f0cf;color:#00531f}
+.tagchip.tg-trust{background:var(--ok);color:var(--on-ok)}
 .tagchip.tg-black{background:var(--md-error-container);color:var(--md-on-error-container)}
 .tagchip.tg-custom{background:var(--tag-custom);color:var(--on-tag-custom)}
 .row-badge{flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 6px;margin-right:4px;border-radius:10px;background:var(--md-error);color:var(--md-on-error);font-size:12px;line-height:16px;font-weight:500}  /* 第三十五版：過去的案件，剛結束還沒看過的件數 */
@@ -910,7 +911,7 @@ form[data-form="post"]>.field>.lbl,form[data-form="post"]>p.small{padding-left:1
 .tagmenu{position:absolute;right:0;top:calc(100% + 4px);z-index:30;width:max-content;min-width:220px;max-width:min(300px,calc(100vw - 48px));margin:0}
 .tm-full{display:flex;align-items:flex-start;gap:8px;margin:0 8px 4px;padding:8px 12px;border-radius:8px;font-size:14px;line-height:20px;font-weight:500;overflow-wrap:anywhere}
 .tm-full svg{flex:none;width:20px;height:20px}.tm-full .i-o{display:none}.tm-full .i-f{display:inline}
-.tm-full.tg-trust{background:#c8f0cf;color:#00531f}
+.tm-full.tg-trust{background:var(--ok);color:var(--on-ok)}
 .tm-full.tg-black{background:var(--md-error-container);color:var(--md-on-error-container)}
 .tm-full.tg-custom{background:var(--tag-custom);color:var(--on-tag-custom)}
 /* 取消、退出、案件遇到問題？：最下面、最低調（text button） */
@@ -1119,32 +1120,16 @@ main>hr.past-sep+.card.linkrow{margin-top:4px;min-height:56px}
 <style id="theme-xp">
 /* =====================================================================
    試做版：所有案件頁的 M3 Expressive（只在 #app.xp 時生效，其他頁面不受影響；示範工具旁邊可以切回原版比較）
-   - 品牌：上方一塊替身青的看板，寫「幾件案件等替身」；右邊是品牌圖案：掃具放在 M3 Expressive 的「餅乾」形狀裡，
-     後面一個虛線的分身＝替身
    - 字：標題、數字用最粗的字重（Expressive 的強調字級）
    - 形狀：卡片 24px 大圓角、填色不加外框；日期改成左邊一塊方塊；按下時圓角變小（形狀變形）並帶一點彈性
    - 動態：進到這一頁時卡片依序彈上來（系統設定減少動態時不播）
    ===================================================================== */
-:root{--xp-spring:cubic-bezier(.34,1.45,.64,1);--xp-blue:#d6e6ff;--on-xp-blue:#0b3d78;--xp-rose:#ffdfe4;--on-xp-rose:#8a1730}
+:root{--xp-spring:cubic-bezier(.34,1.45,.64,1)}
 #app.xp header.top .brand{font-size:24px;font-weight:900;letter-spacing:.04em;color:var(--md-primary)}
 #app.xp main{gap:14px}
-/* 品牌看板 */
-.xp-hero{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 116px;align-items:center;gap:4px;margin-top:4px;padding:20px 12px 20px 22px;border-radius:28px;background:var(--role-w);color:var(--on-role-w);overflow:hidden}
-.xp-hero::before{content:"";position:absolute;right:-40px;top:-56px;width:180px;height:180px;border-radius:50%;background:#c4f3f7}
-.xp-copy{position:relative;display:flex;flex-direction:column;gap:2px}
-.xp-n{display:flex;align-items:baseline;gap:6px;margin:0;font-size:20px;line-height:28px;font-weight:700}
-.xp-n b{font-family:"Roboto",sans-serif;font-size:60px;line-height:60px;font-weight:900;letter-spacing:-1px}
-.xp-s{margin:4px 0 0;font-size:14px;line-height:20px;color:#1b5257}
-.xp-mark{position:relative;width:116px;height:116px;justify-self:end}
-.xp-mark .ghost{fill:none;stroke:var(--on-role-w);stroke-width:2.2;stroke-dasharray:4.5 5;opacity:.5}
-.xp-mark .shade{fill:var(--on-role-w);opacity:.14}
-.xp-mark .body{fill:#fff}
-.xp-mark .icon{fill:var(--on-role-w)}
-/* 搜尋列：加高、全圓角；篩選按鈕按下或套用條件時變成方一點的形狀 */
+/* 搜尋列：加高、全圓角；篩選按鈕一律是膠囊形（放在搜尋列裡，變方會不協調），套用條件時只換顏色 */
 #app.xp .toolbar{height:56px;border-radius:28px;padding:0 8px 0 18px}
-#app.xp .ftbtn{height:40px;padding:0 16px 0 12px;border-radius:20px;font-weight:700;transition:border-radius .35s var(--xp-spring),background-color .2s}
-#app.xp .ftbtn:active{border-radius:10px}
-#app.xp .ftbtn.active{border-radius:12px}
+#app.xp .ftbtn{height:40px;padding:0 16px 0 12px;border-radius:20px;font-weight:700;transition:background-color .2s}
 #app.xp .bl-head{margin:0}
 #app.xp .sortbtn{margin-left:0;padding:0 14px 0 10px;background:var(--md-surface-container-high);color:var(--md-on-surface);font-weight:700}
 #app.xp .bl-count.all{display:none}
@@ -1156,36 +1141,70 @@ main>hr.past-sep+.card.linkrow{margin-top:4px;min-height:56px}
 #app.xp main .tc-tab{top:-12px;height:24px;border-radius:12px;padding:0 10px;font-weight:700;box-shadow:0 0 0 3px var(--md-surface)}
 #app.xp main .tc-body{display:grid;grid-template-columns:64px minmax(0,1fr);column-gap:14px;row-gap:4px;align-items:center}
 #app.xp main .tc-date{display:contents}
-#app.xp main .tc-d{grid-row:1/span 2;align-self:stretch;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px 0;border-radius:20px;background:var(--md-primary-container);color:var(--md-on-primary-container);white-space:nowrap}
+#app.xp main .tc-d{grid-row:1/span 2;align-self:stretch;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px 0;border-radius:20px;background:var(--md-surface-container-lowest);color:var(--md-on-surface-variant);white-space:nowrap}  /* 日期方塊是中性的白底，只有日期數字用品牌色（不和任何有意義的顏色撞色） */
 #app.xp main .tc-d .dm,#app.xp main .tc-d .dw{font-size:13px;line-height:16px;font-weight:500}
-#app.xp main .tc-d .dnum{font-family:"Roboto",sans-serif;font-size:28px;line-height:32px;font-weight:900}
+#app.xp main .tc-d .dnum{font-family:"Roboto",sans-serif;font-size:28px;line-height:32px;font-weight:900;color:var(--md-primary)}
 #app.xp main .tc-d .dday,#app.xp main .tc-d .pa{display:none}
 #app.xp main .tc-d .dw::before{content:"週"}
 #app.xp main .tc-time{grid-column:2;grid-row:1;font-family:"Roboto","Noto Sans TC",sans-serif;font-size:19px;line-height:26px;font-weight:700;letter-spacing:0}
 #app.xp main .tc-row{grid-column:2;grid-row:2;align-items:center}
 #app.xp main .tc-place{font-size:15px;color:var(--md-on-surface-variant)}
-#app.xp main .gtxt{box-shadow:none;height:24px;border-radius:12px;padding:0 10px;font-weight:700}
-#app.xp main .gtxt.male{background:var(--xp-blue);color:var(--on-xp-blue)}
-#app.xp main .gtxt.female{background:var(--xp-rose);color:var(--on-xp-rose)}
+/* 限男、限女：中性灰底＋男女符號，不用顏色（藍色、紅色已經有別的意思） */
+#app.xp main .gtxt{gap:2px;box-shadow:none;height:24px;border-radius:12px;padding:0 10px 0 6px;background:var(--md-surface-container-highest);color:var(--md-on-surface);font-weight:700}
+#app.xp main .gtxt::before{content:"";flex:none;width:16px;height:16px;background:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
+#app.xp main .gtxt.male{--ic:var(--ic-male)}
+#app.xp main .gtxt.female{--ic:var(--ic-female)}
 #app.xp main .tc-side .price{font-family:"Roboto","Noto Sans TC",sans-serif;font-size:26px;line-height:30px;font-weight:900;letter-spacing:-.3px}
 #app.xp main .tc-side .price .cur{font-size:13px;font-weight:700;letter-spacing:.3px}
-#app.xp main .tc-side .price .muted{display:inline-block;padding:4px 12px;border-radius:14px;background:var(--md-tertiary-container);color:var(--md-on-tertiary-container);font-size:14px;line-height:20px;font-weight:700;letter-spacing:0}
+#app.xp main .tc-side .price .muted{font-size:16px;line-height:24px;font-weight:700;letter-spacing:0;color:var(--md-on-surface-variant)}
 #app.xp main .tc-bar,#app.xp main .tc-bar.bottom{margin:14px -16px -16px;padding:10px 18px;border-top:0;border-radius:0 0 24px 24px;background:var(--md-surface-container)}
 /* 進入這一頁：卡片依序彈上來 */
 @keyframes xpRise{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:none}}
-@keyframes xpPop{from{opacity:0;transform:scale(.6) rotate(-20deg)}to{opacity:1;transform:none}}
-#app.xp main.xp-enter .xp-hero,#app.xp main.xp-enter .card.task{animation:xpRise .55s var(--xp-spring) both}
-#app.xp main.xp-enter .xp-mark{animation:xpPop .7s var(--xp-spring) .1s both}
+#app.xp main.xp-enter .card.task{animation:xpRise .55s var(--xp-spring) both}
 #app.xp main.xp-enter .card.task:nth-child(2){animation-delay:.05s}
 #app.xp main.xp-enter .card.task:nth-child(3){animation-delay:.1s}
 #app.xp main.xp-enter .card.task:nth-child(4){animation-delay:.15s}
 #app.xp main.xp-enter .card.task:nth-child(n+5){animation-delay:.2s}
 @media (prefers-reduced-motion:reduce){
-  #app.xp main.xp-enter .xp-hero,#app.xp main.xp-enter .card.task,#app.xp main.xp-enter .xp-mark{animation:none}
+  #app.xp main.xp-enter .card.task{animation:none}
   #app.xp main .card.task,#app.xp .ftbtn{transition:none}
   #app.xp main .card.task:has(.tc-open:active){transform:none}
 }
-@media (max-width:360px){.xp-hero{grid-template-columns:minmax(0,1fr) 92px;padding-left:18px}.xp-mark{width:92px;height:92px}.xp-n b{font-size:50px}}
+/* =====================================================================
+   配色試做（示範工具裡切換，選擇記在這台裝置；沒選＝目前的配色）
+   顏色只分六種角色，每種只有一個意思：
+   1 品牌色（深＋淺）：主要按鈕、目前分頁、連結、進度條、篩選已套用、有更新的點、注意事項框、自訂標記
+   2 中性灰（同一個色調的幾階）：底色、卡片、線、字、日期方塊、性別標籤、自由出價
+   3 紅：需要你處理、未讀、錯誤、黑名單
+   4 綠：完成、可信賴
+   5 本體色　6 替身色
+   ===================================================================== */
+:root[data-pal]{--md-tertiary-container:var(--md-primary-container);--md-on-tertiary-container:var(--md-on-primary-container);
+  --tag-custom:var(--md-primary-container);--on-tag-custom:var(--md-on-primary-container);--md-surface-container-lowest:#fff}
+/* 靛藍：穩重、接近現在 */
+:root[data-pal=indigo]{--md-primary:#3949ab;--md-on-primary:#fff;--md-primary-container:#dfe3ff;--md-on-primary-container:#1a237e;
+  --md-secondary:#5c6390;--md-secondary-container:#e4e6f5;--md-on-secondary-container:#232a5c;--md-tertiary:#5c6390;
+  --md-surface-container-low:#f3f4f8;--md-surface-container:#edeef3;--md-surface-container-high:#e7e8ee;--md-surface-container-highest:#e1e2e9;
+  --role-p:#ffd59a;--on-role-p:#4a2c00;--role-w:#a6ebef;--on-role-w:#00393d;--ok:#cdeccf;--on-ok:#0f4a1f;
+  --st-p-hover:rgba(57,73,171,.08);--st-p-press:rgba(57,73,171,.1)}
+/* 墨黑：極簡，顏色只留給身分、提醒和完成 */
+:root[data-pal=ink]{--md-primary:#1f1f1f;--md-on-primary:#fff;--md-primary-container:#ececeb;--md-on-primary-container:#1f1f1f;
+  --md-secondary:#555;--md-secondary-container:#e8e8e7;--md-on-secondary-container:#1f1f1f;--md-tertiary:#555;
+  --md-surface-container-low:#f5f5f4;--md-surface-container:#efefee;--md-surface-container-high:#e8e8e7;--md-surface-container-highest:#e0e0df;
+  --role-p:#ffd28a;--on-role-p:#432800;--role-w:#9fe6ec;--on-role-w:#00363b;--ok:#cdeccf;--on-ok:#0f4a1f;
+  --st-p-hover:rgba(0,0,0,.06);--st-p-press:rgba(0,0,0,.1)}
+/* 葡萄紫：活潑，最有 M3 Expressive 的感覺 */
+:root[data-pal=grape]{--md-primary:#6a3fc1;--md-on-primary:#fff;--md-primary-container:#ebddff;--md-on-primary-container:#2b0f62;
+  --md-secondary:#6f5c93;--md-secondary-container:#efe6fb;--md-on-secondary-container:#3b2468;--md-tertiary:#6f5c93;
+  --md-surface-container-low:#f6f3fa;--md-surface-container:#f0ecf6;--md-surface-container-high:#eae5f1;--md-surface-container-highest:#e3deec;
+  --role-p:#ffd59a;--on-role-p:#4a2c00;--role-w:#a6ebef;--on-role-w:#00393d;--ok:#cdeccf;--on-ok:#0f4a1f;
+  --st-p-hover:rgba(106,63,193,.08);--st-p-press:rgba(106,63,193,.1)}
+/* 宿舍綠：和「交換時間」同一家族；綠色已經是品牌色，替身改成淡紫，「完成」直接用品牌綠 */
+:root[data-pal=dorm]{--md-primary:#0d7765;--md-on-primary:#fff;--md-primary-container:#c9efe3;--md-on-primary-container:#00382d;
+  --md-secondary:#4a6b62;--md-secondary-container:#dcefe8;--md-on-secondary-container:#17473c;--md-tertiary:#4a6b62;
+  --md-surface-container-low:#f2f6f4;--md-surface-container:#ecf1ef;--md-surface-container-high:#e6ece9;--md-surface-container-highest:#dfe6e3;
+  --role-p:#ffd59a;--on-role-p:#4a2c00;--role-w:#e2dbff;--on-role-w:#33255e;--ok:#c9efe3;--on-ok:#00382d;
+  --st-p-hover:rgba(13,119,101,.08);--st-p-press:rgba(13,119,101,.1)}
 </style>
 </head>
 <body>
@@ -1682,17 +1701,14 @@ function filterChips(){
 const XP_KEY='swaptime-xp';
 let XP=(()=>{try{return localStorage.getItem(XP_KEY)!=='0';}catch(e){return true;}})();
 function xpPage(){return XP&&ui.view==='list'&&ui.tab==='browse';}
-const XP_COOKIE="M0.0 -43.6L3.0 -42.8L5.7 -40.7L8.1 -38.0L10.2 -35.7L12.4 -34.2L15.1 -33.9L18.3 -34.3L21.8 -34.9L25.2 -34.7L28.0 -33.4L29.8 -30.9L30.6 -27.5L30.6 -23.9L30.7 -20.7L31.5 -18.2L33.3 -16.3L36.1 -14.6L39.1 -12.7L41.6 -10.4L42.9 -7.6L42.7 -4.5L41.1 -1.4L38.9 1.4L36.9 3.9L35.8 6.3L36.0 9.0L37.0 12.0L38.1 15.4L38.6 18.8L37.8 21.8L35.6 24.0L32.4 25.3L28.9 26.0L25.8 26.7L23.4 27.9L21.8 30.0L20.6 33.0L19.3 36.3L17.5 39.2L14.9 41.0L11.8 41.3L8.5 40.2L5.4 38.5L2.6 37.0L0.0 36.4L-2.6 37.0L-5.4 38.5L-8.5 40.2L-11.8 41.3L-14.9 41.0L-17.5 39.2L-19.3 36.3L-20.6 33.0L-21.8 30.0L-23.4 27.9L-25.8 26.7L-28.9 26.0L-32.4 25.3L-35.6 24.0L-37.8 21.8L-38.6 18.8L-38.1 15.4L-37.0 12.0L-36.0 9.0L-35.8 6.3L-36.9 3.9L-38.9 1.4L-41.1 -1.4L-42.7 -4.5L-42.9 -7.6L-41.6 -10.4L-39.1 -12.7L-36.1 -14.6L-33.3 -16.3L-31.5 -18.2L-30.7 -20.7L-30.6 -23.9L-30.6 -27.5L-29.8 -30.9L-28.0 -33.4L-25.2 -34.7L-21.8 -34.9L-18.3 -34.3L-15.1 -33.9L-12.4 -34.2L-10.2 -35.7L-8.1 -38.0L-5.7 -40.7L-3.0 -42.8Z";
-function xpHero(){
-  const n=S.tasks.filter(t=>t.status==='open').length;
-  const mark='<svg class="xp-mark" viewBox="0 0 120 120" aria-hidden="true"><path class="ghost" transform="translate(70 52) rotate(14)" d="'+XP_COOKIE+'"/><path class="shade" transform="translate(56 70)" d="'+XP_COOKIE+'"/><path class="body" transform="translate(52 64)" d="'+XP_COOKIE+'"/><path class="icon" transform="translate(52 64) scale(2.1) translate(-12 -12)" d="M16 11h-1V3c0-1.1-.9-2-2-2h-2c-1.1 0-2 .9-2 2v8H8c-2.76 0-5 2.24-5 5v7h18v-7c0-2.76-2.24-5-5-5zm-5-8h2v8h-2V3zm8 18h-2v-3c0-.55-.45-1-1-1s-1 .45-1 1v3h-2v-3c0-.55-.45-1-1-1s-1 .45-1 1v3H9v-3c0-.55-.45-1-1-1s-1 .45-1 1v3H5v-5c0-1.65 1.35-3 3-3h8c1.65 0 3 1.35 3 3v5z"/></svg>';
-  return '<section class="xp-hero" aria-label="案件總數"><div class="xp-copy">'+
-    (n?'<p class="xp-n"><b>'+n+'</b><span>件案件等替身</span></p>':'<p class="xp-n"><span>目前沒有案件等替身</span></p>')+
-    '<p class="xp-s">'+(S.me?'出價後，由本體選出替身。':'登入後就能出價。')+'</p></div>'+mark+'</section>';
-}
+/* 配色試做：示範工具裡切換，記在這台裝置 */
+const PAL_KEY='swaptime-pal',PALS=[['','目前'],['indigo','靛藍'],['ink','墨黑'],['grape','葡萄紫'],['dorm','宿舍綠']];
+let PAL=(()=>{try{const v=localStorage.getItem(PAL_KEY)||'';return PALS.some(x=>x[0]===v)?v:'';}catch(e){return '';}})();
+function applyPal(){if(PAL)document.documentElement.dataset.pal=PAL;else delete document.documentElement.dataset.pal;}
+applyPal();
 function browseView(){
   const m=me(),n=filterCount();
-  return '<h1 class="vh">所有案件</h1>'+(xpPage()?xpHero():'')+
+  return '<h1 class="vh">所有案件</h1>'+
   '<div class="toolbar"><div class="search">'+IC.search+'<input id="q" type="search" enterkeyhint="search" placeholder="搜尋案件" aria-label="搜尋案件（地點、集合位置、備註）" value="'+esc(ui.q)+'"></div>'+
   '<button class="ftbtn'+(n?' active':'')+'" data-act="openFilter" aria-haspopup="dialog" aria-label="篩選'+(n?'，已套用 '+n+' 個條件':'')+'">'+IC.filter+'<span aria-hidden="true">篩選</span></button>'+
   '</div>'+
@@ -2406,6 +2422,7 @@ function modalView(){
     '<div class="acct-list">'+S.users.map(x=>'<button class="acct-row '+(x.id===S.me?'on':'')+'" data-act="pick" data-id="'+x.id+'"><div class="grow"><b>'+esc(x.name)+'</b><div class="small muted">'+esc(deptLine(x)||'未填系級')+'</div></div>'+'</button>').join('')+'</div>';
     if(md.type==='demo')inner+='<h3>模擬時間</h3><p class="small">現在是 '+fmtTime(now())+(S.clockOffset?'（已快轉 '+span(S.clockOffset)+'）':'')+'</p>'+
       '<div class="row wrap">'+[[30,'+30 分鐘'],[60,'+1 小時'],[1440,'+1 天'],[2880,'+2 天'],[10080,'+7 天']].map(([n,l])=>'<button class="btn ghost sm" data-act="ff" data-v="'+n+'">'+l+'</button>').join('')+(S.clockOffset?'<button class="btn ghost sm" data-act="nowReset">回到現在</button>':'')+'</div>'+
+      '<h3>配色（試做）</h3><div class="row wrap">'+PALS.map(([v,l])=>'<button class="btn '+(PAL===v?'':'ghost ')+'sm" data-act="pickPal" data-v="'+v+'" aria-pressed="'+(PAL===v)+'">'+l+'</button>').join('')+'</div>'+
       '<h3>資料</h3><div class="row wrap"><button class="btn ghost sm" data-act="reset">重設示範資料</button><button class="btn ghost sm" data-act="showIntro">重看介紹</button>'+(S.me?'<button class="btn ghost sm" data-act="logout">登出</button>':'')+'<button class="btn sm" data-act="close">關閉</button></div>';
   }
   if(md.type==='confirm')inner='<h2>'+esc(md.title)+'</h2>'+(md.body?'<p>'+esc(md.body)+'</p>':'')+'<div class="row end"><button class="btn ghost" data-act="close">'+esc(md.cancel||'返回')+'</button><button class="btn '+(md.danger?'danger-solid':'')+'" data-act="ok">'+esc(md.ok)+'</button></div>';
@@ -2547,6 +2564,7 @@ function render(){
 /* ---------- 動作 ---------- */
 const A={
   login(d){openLogin(d&&d.why);},
+  pickPal(d){PAL=d.v||'';try{if(PAL)localStorage.setItem(PAL_KEY,PAL);else localStorage.removeItem(PAL_KEY);}catch(e){}applyPal();},
   xpToggle(){XP=!XP;try{localStorage.setItem(XP_KEY,XP?'1':'0');}catch(e){}ui.xpEnter=XP;ui.top=true;},
   /* 登入後停在原本的畫面（網址沒變），例如按「發案」被要求登入，登入後就直接是發案頁。pick 只給示範工具切換帳號用 */
   pick(d){loginAs(d.id);},
