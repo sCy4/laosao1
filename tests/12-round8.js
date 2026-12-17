@@ -23,19 +23,19 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
     ok(e.bell >= e.card && e.badge >= e.card - 2, w + 'px 1 鈴鐺和紅點都在卡片右邊以內 ' + JSON.stringify(e));
 
     // 4. 卡片的日期和時間：第八版是粗體；第九版使用者覺得太重，改成一般字體
-    ok(await js(() => Array.from(document.querySelectorAll('.card.task')).every(c => getComputedStyle(c.querySelector('.tc-d')).fontWeight === '400' && getComputedStyle(c.querySelector('.tc-time')).fontWeight === '400')), w + 'px 4 卡片的日期和時間都是一般字體（第九版）');
+    ok(await js(() => Array.from(document.querySelectorAll('.card.task')).every(c => getComputedStyle(c.querySelector('.tc-d')).fontWeight === '700' && getComputedStyle(c.querySelector('.tc-time')).fontWeight === '400')), w + 'px 4 卡片的日期粗體、時間一般字體（第十四版）');
 
     // 5. 不是待你處理的橫條：黑字（和日期同色），不是灰字
-    await go('#mine');
+    await go('#task-t3'); await go('#mine');  /* 第二十五版：有未讀留言的 t3 也算待你處理，先打開讀過，才有一般的橫條可以比 */
     ok(await js(() => { const n = document.querySelector('.tc-bar:not(.todo)'), t = document.querySelector('.tc-bar.todo'), d = document.querySelector('.tc-date'); return getComputedStyle(n).color === getComputedStyle(d).color && getComputedStyle(n).color !== getComputedStyle(t).color; }), w + 'px 5 一般的橫條是黑字，輪到你仍是紅字');
 
     // 6. 詳情頁：日期和時間一樣大、都粗體，而且不會撞到右上角的身分標籤
     for (const id of ['t1', 't11']) {
       await go('#task-' + id);
       const d = await js(() => { const a = getComputedStyle(document.querySelector('.sum-date')), b = getComputedStyle(document.querySelector('.sum-time')), dr = document.querySelector('.sum-date .dw').getBoundingClientRect(), rr = document.querySelector('.sum-role').getBoundingClientRect(), dd = document.querySelector('.sum-date').getBoundingClientRect();
-        return { same: parseFloat(a.fontSize) > parseFloat(b.fontSize) && a.fontWeight === '400' && b.fontWeight === '400', apart: dr.right <= rr.left, one: dd.height <= parseFloat(a.lineHeight) + 1, size: a.fontSize + '／' + b.fontSize }; });
+        return { same: parseFloat(a.fontSize) > parseFloat(b.fontSize) && a.fontWeight === '700' && b.fontWeight === '400', apart: dr.right <= rr.left, one: dd.height <= parseFloat(a.lineHeight) + 1, size: a.fontSize + '／' + b.fontSize }; });
       // 第八版是「同樣大小、都粗體」；第九版使用者要求日期比時間大一點、都不粗體
-      ok(d.same && d.apart && d.one, w + 'px 6 ' + id + ' 詳情頁日期比時間大一點（' + d.size + '）、都不粗體，日期一行、不撞到身分標籤');
+      ok(d.same && d.apart && d.one, w + 'px 6 ' + id + ' 詳情頁日期比時間大一點（' + d.size + '）、日期粗體（第十四版），日期一行、不撞到身分標籤');
     }
 
     // 7. 本體的「取消案件」收在「案件遇到問題？」裡（召喚替身、待替身確認、待開工都一樣）
@@ -52,9 +52,9 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
 
     // 8. 通知：第二行是「地點・日期 開工至結束時間」，第一行粗體
     await go('#browse'); await act('openNotes'); await W(200);
-    const n = await js(() => Array.from(document.querySelectorAll('.note')).map(x => ({ t: x.querySelector('.note-time span').textContent, w: getComputedStyle(x.querySelector('.note-txt')).fontWeight })));
-    ok(n.length > 0 && n.every(x => /^\S+・\d+月\d+日（[日一二三四五六]）\d\d:\d\d 至 \d\d:\d\d$/.test(x.t) && x.w === '700'), w + 'px 8 通知第二行寫地點、日期、開工到結束時間，第一行粗體 → ' + (n[0] && n[0].t));
-    ok(await js(() => document.documentElement.scrollWidth <= innerWidth && Array.from(document.querySelectorAll('.note-time')).every(x => x.scrollWidth <= x.clientWidth + 1)), w + 'px 8 通知第二行放得下（放不下時「多久以前」換到下一行）');
+    const n = await js(() => Array.from(document.querySelectorAll('.note')).map(x => ({ t: x.querySelector('.note-case').textContent, l: !!x.querySelector('.note-case-l'), w: getComputedStyle(x.querySelector('.note-txt')).fontWeight })));  /* 第二十二版：拿掉第二行前面的「案件」小標籤（使用者覺得礙眼） */
+    ok(n.length > 0 && n.every(x => /^\S+・\d+月\d+日（[日一二三四五六]）\d\d:\d\d 至 \d\d:\d\d$/.test(x.t) && !x.l && x.w === '700'), w + 'px 8 通知第二行寫地點、日期、開工到結束時間（第二十二版不再有「案件」小標籤），第一行粗體 → ' + (n[0] && n[0].t));
+    ok(await js(() => document.documentElement.scrollWidth <= innerWidth && Array.from(document.querySelectorAll('.note-case, .note-top')).every(x => x.scrollWidth <= x.clientWidth + 1)), w + 'px 8 通知每一行都放得下（時間在第一行右邊）');
     await act('close');
 
     ok(errs.length === 0, w + 'px no console errors ' + JSON.stringify(errs));
