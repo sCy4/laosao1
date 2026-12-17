@@ -101,7 +101,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   }
   // 使用規則寫到新的規則
   await fresh('u1'); await go('#me');
-  ok(await js(() => /結束 24 小時後/.test(document.querySelector('.rules').textContent) && document.querySelector('.rules').textContent.includes('打掃未完成：拒絕付款')), '使用規則寫「打掃未完成：拒絕付款」要等開工時間結束 24 小時後');
+  ok(await js(() => !document.querySelector('.rules') && !document.body.innerText.includes('使用規則')), '使用規則已拿掉（使用者之後自己加回來）');
   ok(errs.length === 0, 'no console errors ' + JSON.stringify(errs));
   console.log(fails ? fails + ' FAILED' : 'ALL PASSED');
   await b.close();

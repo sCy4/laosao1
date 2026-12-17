@@ -132,7 +132,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   await act('pick', { id: 'u1' }); await go('#task-t14');
   ok((await txt('.debtnote')).includes('你目前被標上「賴帳」'), '2 本體自己的案件詳情仍有提示');
   await go('#me');
-  ok(await js(() => /還沒開工的案件都會自動取消/.test(document.querySelector('.rules').textContent)), '2 使用規則寫還沒開工的案件會自動取消');
+  ok(await js(() => !document.querySelector('.rules') && !document.body.innerText.includes('使用規則')), '2 使用規則已拿掉（使用者之後自己加回來）');
 
   ok(errs.length === 0, 'no console errors ' + JSON.stringify(errs));
   console.log(fails ? fails + ' FAILED' : 'ALL PASSED');

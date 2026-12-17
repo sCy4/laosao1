@@ -89,7 +89,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
 
   // 8. 使用規則
   await go('#me');
-  ok(await js(() => { const t = document.querySelector('.rules').textContent; return t.includes('7 天內付款或回報打掃未完成，不然會被標上「賴帳」') && !t.includes('自動驗收'); }), '8 使用規則寫新規則、沒有自動驗收');
+  ok(await js(() => !document.querySelector('.rules') && !document.body.innerText.includes('使用規則') && !document.body.innerText.includes('自動驗收')), '8 使用規則已拿掉、沒有自動驗收');
 
   ok(errs.length === 0, 'no console errors ' + JSON.stringify(errs));
   console.log(fails ? fails + ' FAILED' : 'ALL PASSED');

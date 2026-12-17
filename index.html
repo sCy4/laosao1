@@ -446,7 +446,6 @@ label.btn{display:flex;align-items:center;justify-content:center}
   --ic-star:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Cpath d=%27M22 9.24l-7.19-.62L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21 12 17.27 18.18 21l-1.63-7.03L22 9.24zM12 15.4l-3.76 2.27 1-4.28-3.32-2.88 4.38-.38L12 6.1l1.71 4.04 4.38.38-3.32 2.88 1 4.28L12 15.4z%27/%3E%3C/svg%3E");
   --ic-tag:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Cpath d=%27M21.41 11.41l-8.83-8.83c-.37-.37-.88-.58-1.41-.58H4c-1.1 0-2 .9-2 2v7.17c0 .53.21 1.04.59 1.41l8.83 8.83c.78.78 2.05.78 2.83 0l7.17-7.17c.78-.78.78-2.04-.01-2.83zM12.83 20L4 11.17V4h7.17L20 12.83 12.83 20zM6.5 5C5.67 5 5 5.67 5 6.5S5.67 8 6.5 8 8 7.33 8 6.5 7.33 5 6.5 5z%27/%3E%3C/svg%3E");
   --ic-edit:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Cpath d=%27M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM5.92 19H5v-.92l9.06-9.06.92.92L5.92 19zM20.71 5.63l-2.34-2.34a.996.996 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83a.996.996 0 0 0 0-1.41z%27/%3E%3C/svg%3E");
-  --ic-rule:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Cpath d=%27M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zM6 20V4h7v5h5v11H6zm2-6h8v2H8zm0 3h5v2H8zm0-6h8v2H8z%27/%3E%3C/svg%3E");
   --ic-logout:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Cpath d=%27M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z%27/%3E%3C/svg%3E");
   --ic-bookmark:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Cpath d=%27M17 3H7c-1.1 0-1.99.9-1.99 2L5 21l7-3 7 3V5c0-1.1-.9-2-2-2zm0 15l-5-2.18L7 18V5h10v13z%27/%3E%3C/svg%3E");
   --ic-chev:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Cpath d=%27M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z%27/%3E%3C/svg%3E");
@@ -575,7 +574,7 @@ main>h1.vh+p.small::before{--ic:var(--ic-checkCircle);color:var(--md-primary)}
 
 /* ---------- 卡片 ---------- */
 .card{background:var(--md-surface-container-lowest);border:1px solid var(--md-outline-variant);border-radius:12px;padding:16px;gap:12px;box-shadow:none}
-.card.linkrow,.card.me-card,.card.rules{border:0}  /* 「我的」的設定清單維持淺灰填色 */
+.card.linkrow,.card.me-card{border:0}  /* 「我的」的設定清單維持淺灰填色 */
 .card h2{font-size:22px;line-height:28px}
 
 /* 案件卡片（outlined card）：第一排「11月23日（一）  14:00 至 16:00」（日期固定寬度，卡片疊起來時日期和時間各自對齊在同一條直線上），
@@ -925,16 +924,8 @@ form[data-form="post"]>.field>.lbl,form[data-form="post"]>p.small{padding-left:1
 .me-edit{position:absolute;top:16px;right:8px;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px 0 10px;border:0;border-radius:20px;background:none;font:inherit;font-size:14px;font-weight:500;color:var(--md-primary);cursor:pointer}
 .me-edit::before{content:"";width:18px;height:18px;background:currentColor;-webkit-mask:var(--ic-edit) center/contain no-repeat;mask:var(--ic-edit) center/contain no-repeat}
 @media (hover:hover){.me-edit:hover{background:var(--st-p-hover)}}
-.card.linkrow::before,.rules>summary::before,main>.btn[data-act="logout"]::before{content:"";flex:none;width:24px;height:24px;background:var(--md-on-surface-variant);-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
+.card.linkrow::before,main>.btn[data-act="logout"]::before{content:"";flex:none;width:24px;height:24px;background:var(--md-on-surface-variant);-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
 .card.linkrow[data-act="bankPage"]{--ic:var(--ic-card)}.card.linkrow[data-act="favs"]{--ic:var(--ic-star)}.card.linkrow[data-act="past"]{--ic:var(--ic-history)}.card.linkrow[data-act="tagsPage"]{--ic:var(--ic-bookmark)}
-details.rules{display:block;padding:0;gap:0;margin-top:4px;border-radius:16px;overflow:hidden}
-.rules>summary{display:flex;align-items:center;gap:16px;min-height:56px;padding:0 8px 0 16px;list-style:none;cursor:pointer;--ic:var(--ic-rule)}
-.rules>summary::-webkit-details-marker{display:none}
-.rules>summary h2{flex:1;font-size:16px;line-height:24px;font-weight:500}
-.rules>summary::after{content:"";width:24px;height:24px;margin-right:0;background:var(--md-on-surface-variant);-webkit-mask:var(--ic-chev) center/contain no-repeat;mask:var(--ic-chev) center/contain no-repeat;transition:transform .2s var(--md-ease)}
-.rules[open]>summary::after{transform:rotate(90deg)}
-@media (hover:hover){.rules>summary:hover{background:var(--st-hover)}}
-.rules>ul.small{padding:4px 16px 16px 58px!important}
 main>.btn[data-act="logout"]{display:flex;align-items:center;justify-content:flex-start;gap:16px;width:100%;min-height:56px;margin-top:4px;padding:0 16px;border:0;border-radius:16px;background:transparent;color:var(--md-on-surface-variant);font-size:16px;line-height:24px;--ic:var(--ic-logout)}
 @media (hover:hover){main>.btn[data-act="logout"]:hover{background-image:linear-gradient(var(--st-hover),var(--st-hover))}}
 /* 收款方式、收藏、過去的案件、標記的人：一組相連的清單（像手機的設定頁），頭尾圓角 */
@@ -947,8 +938,6 @@ main>.btn[data-act="logout"]{display:flex;align-items:center;justify-content:fle
 .card.linkrow .grow>b{font-size:16px;line-height:24px;font-weight:500}
 .card.linkrow .chev{font-size:24px;line-height:1;padding:0 8px}
 .cnt{font-weight:500;color:var(--md-on-surface)}
-.rules ul.small{gap:8px!important;line-height:20px}
-.rules ul.small li::marker{color:var(--md-primary)}
 
 /* ---------- 從下面滑出的視窗（bottom sheet）：28px 圓角、上方一條拖曳把手 ---------- */
 .scrim{background:rgba(0,0,0,.32)}
@@ -1123,7 +1112,7 @@ main>hr.past-sep+.card.linkrow{margin-top:4px;min-height:56px}
   .icon-btn:active:not(:disabled),.tc-open:active,.tool:active{background:var(--st-press)}
   .seg button:active,.note:active,.acct-row:active,.card.linkrow:active,.opt-row:active,.checks label:active{background-image:linear-gradient(var(--st-press),var(--st-press))}
   nav.tabs button.on.k-in::before,.seg button.on.k-in::before,.m-layer .sheet.fx-in,.d-layer .sheet.fx-in,.moremenu{animation:none}
-  header.top,.card.task,.tc-open,.icon-btn,.btn,#toast,nav.tabs button::before,.intro-dots i,.trouble summary::after,.acc-h .chev,.taglink,.rules>summary::after{transition:none}
+  header.top,.card.task,.tc-open,.icon-btn,.btn,#toast,nav.tabs button::before,.intro-dots i,.trouble summary::after,.acc-h .chev,.taglink{transition:none}
 }
 </style>
 </head>
@@ -1804,14 +1793,7 @@ function meView(){
   pastRow('past')+  /* 第二十三版：不寫已完成、已取消幾筆（不鼓勵比件數）；第三十五版：剛結束還沒看過的件數用紅色數字 */
   row('favs','收藏的案件',cnt(fn)+' 筆')+
   row('tagsPage','標記過的人',cnt(Object.keys(S.tags[S.me]||{}).length)+' 人')+
-  '<details class="card rules"><summary><h2>使用規則</h2></summary><ul class="small" style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px">'+
-  '<li>本體：發案、請人打掃的人。替身：接案、去打掃的人。</li>'+
-  '<li>每個人同時進行的案件（等待開工或打掃中）最多 '+MAX_JOBS+' 件，讓很多人各接一些。</li>'+
-  '<li>開工前，本體和替身都可以取消。</li><li>本體選了替身之後，替身要在開工前確認接案，開工時還沒確認，案件會自動取消。本體選擇 1 小時後，可以重新選擇替身。</li><li>開工時間結束 24 小時後，替身還沒按「打掃完成」，會自動算打掃完成。</li><li>替身打掃完成後，本體要在 7 天內付款或回報打掃未完成，不然會被標上「賴帳」：還沒開工的案件都會自動取消，而且不能再發案（接案不受影響）；付款並由替身確認收款後就會拿掉。</li><li>本體認為打掃未完成時，要等開工時間結束 24 小時後，才能選「打掃未完成：拒絕付款」，並寫下原因、附上照片。</li>'+
-  '<li>付款要雙方都確認：本體按「我已付款」，替身按「我已收款」。</li><li>打掃證明和留言板的照片只有雙方看得到，案件完成或取消 7 天後自動刪除。</li>'+
-  '<li>平台不經手款項，本體驗收後直接付款給替身。</li>'+
-  '<li>可以標記合作過的人（可信賴、黑名單或自訂內容），只有你自己看得到。之後在「所有案件」的案件卡片和案件裡，都會看到你的標記。</li>'+
-  '<li>平台以信任為基礎，不處理糾紛。遇到問題請先在留言板溝通。</li></ul></details>'+
+  /* 使用規則：先拿掉，之後改好再加回來 */
   '<button class="btn ghost block" data-act="logout">登出</button>';
 }
 

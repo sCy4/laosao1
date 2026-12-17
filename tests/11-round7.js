@@ -96,7 +96,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   await ff(25 * 60);
   ok((await task('t1')).status === 'pending' && !(await notes('u1')).some(x => /撤銷|期限內/.test(x)), '8 選中 25 小時後仍是「待替身確認」，沒有自動撤銷');
   await act('pick', { id: 'u1' }); await go('#me');
-  ok(await js(() => document.querySelector('.rules').textContent.includes('替身要在開工前確認接案，開工時還沒確認，案件會自動取消。') && !document.querySelector('.rules').textContent.includes('24 小時內、而且')), '8 使用規則改成開工前確認');
+  ok(await js(() => !document.querySelector('.rules') && !document.body.innerText.includes('使用規則')), '8 使用規則已拿掉（使用者之後自己加回來）');
   await ff(3 * 1440);
   const t1c = await task('t1');
   ok(t1c.status === 'cancelled' && t1c.cancelKind === 'noconfirm' && (await notes('u1')).includes('替身沒有在開工前確認，案件已自動取消'), '8 開工時還沒確認：整個案件自動取消');

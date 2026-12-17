@@ -68,7 +68,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   await act('pick', { id: 'u1' }); await go('#task-t2');
   ok(await js(() => !!document.querySelector('.card.next [data-act="openBid"]')), '3 打掃完成一件後，又可以出價');
   await go('#me');
-  ok(await js(() => document.querySelector('.rules').textContent.includes('每個人同時進行的案件（等待開工或打掃中）最多 3 件')), '3 使用規則寫上限');
+  ok(await js(() => !document.querySelector('.rules') && !document.body.innerText.includes('使用規則')), '3 使用規則已拿掉（使用者之後自己加回來）');
 
   ok(errs.length === 0, 'no console errors ' + JSON.stringify(errs));
   console.log(fails ? fails + ' FAILED' : 'ALL PASSED');

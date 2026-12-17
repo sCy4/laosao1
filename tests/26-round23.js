@@ -111,7 +111,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   await p.click('nav.tabs [data-v="post"]'); await W();
   ok((await txt('main')).includes('目前不能發案'), '4 新被標上賴帳的人也不能發案');
   await go('#me');
-  ok(await js(() => /不能再發案（接案不受影響）/.test(document.querySelector('.rules').textContent)), '4 使用規則寫賴帳不能發案');
+  ok(await js(() => !document.querySelector('.rules') && !document.body.innerText.includes('使用規則')), '4 使用規則已拿掉（使用者之後自己加回來）');
 
   ok(errs.length === 0, 'no console errors ' + JSON.stringify(errs));
   console.log(fails ? fails + ' FAILED' : 'ALL PASSED');
