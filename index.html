@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>替身掃者</title>
-<meta name="claude:search" content="替身掃者是校內寢室打掃媒合平台的手機網頁原型：同學發布打掃案件，其他同學出價接案，雙方在平台上確認、留言和付款。介面採用 Material Design 3 風格，所有案件和案件詳情頁有 M3 Expressive 試做版，可切換新舊版比較，配色是靛藍。類似外包接案或跑腿媒合 App。">
+<meta name="claude:search" content="替身掃者是校內寢室打掃媒合平台的手機網頁原型：同學發布打掃案件，其他同學出價接案，雙方在平台上確認、留言和付款。介面採用 Material Design 3 風格，所有案件、我的案件和案件詳情頁有 M3 Expressive 試做版，可切換新舊版比較，配色是靛藍。類似外包接案或跑腿媒合 App。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -1119,7 +1119,7 @@ main>hr.past-sep+.card.linkrow{margin-top:4px;min-height:56px}
 </style>
 <style id="theme-xp">
 /* =====================================================================
-   試做版：所有案件頁、案件詳情頁的 M3 Expressive（只在 #app.xp 時生效，其他頁面不受影響；示範工具旁邊可以切回原版比較）
+   試做版：所有案件、我的案件、案件詳情頁的 M3 Expressive（只在 #app.xp 時生效，其他頁面不受影響；示範工具旁邊可以切回原版比較）
    - 字：標題、數字用最粗的字重（Expressive 的強調字級）
    - 形狀：卡片 24px 大圓角、填色不加外框；日期改成左邊一塊方塊；按下時圓角變小（形狀變形）並帶一點彈性
    - 動態：進到這一頁時卡片依序彈上來（系統設定減少動態時不播）
@@ -1219,19 +1219,38 @@ main>hr.past-sep+.card.linkrow{margin-top:4px;min-height:56px}
 #app.xp main .btn{transition:border-radius .4s var(--xp-spring),background-color .2s}
 #app.xp main .btn:active:not(:disabled){border-radius:12px}
 /* 進到詳情頁：一張張彈上來 */
-#app.xp main.xp-enter>:not(.demo-entry){animation:xpRise .5s var(--xp-spring) both}
+#app.xp main.xp-enter>:not(.demo-entry):not(#blist):not(.toolbar){animation:xpRise .5s var(--xp-spring) both}  /* 詳情、我的案件：一區一區彈上來 */
 #app.xp main.xp-enter>:nth-child(2){animation-delay:.04s}
 #app.xp main.xp-enter>:nth-child(3){animation-delay:.08s}
 #app.xp main.xp-enter>:nth-child(4){animation-delay:.12s}
-#app.xp main.xp-enter>:nth-child(n+5):not(.demo-entry){animation-delay:.16s}
+#app.xp main.xp-enter>:nth-child(n+5){animation-delay:.16s}
 @media (prefers-reduced-motion:reduce){#app.xp main.xp-enter>*{animation:none}#app.xp main .btn{transition:none}}
+/* ---------- 我的案件（M3 Expressive）：卡片沿用所有案件頁；標題加粗；替身／本體切換改成兩顆分開的膠囊，選中的用身分色 ---------- */
+#app.xp main .grp-h{margin-top:12px;font-size:22px;line-height:28px;font-weight:900}
+#app.xp main .grp-h.sub{margin:10px 0 -2px;font-size:15px;line-height:20px;font-weight:700;color:var(--md-primary)}
+#app.xp main .grp+.grp-h{margin-top:20px}
+#app.xp main .seg{height:48px;gap:4px;border:0;border-radius:0;overflow:visible}
+#app.xp main .seg button{border:0;border-radius:24px;background:var(--md-surface-container-high);color:var(--md-on-surface-variant);font-size:15px;font-weight:700;transition:border-radius .4s var(--xp-spring),background-color .2s}
+#app.xp main .seg button+button{border-left:0}
+#app.xp main .seg button:first-child:not(.on){border-radius:24px 8px 8px 24px}
+#app.xp main .seg button:last-child:not(.on){border-radius:8px 24px 24px 8px}
+#app.xp main .seg button:active{border-radius:12px}
+#app.xp main .seg button.on{background:var(--role-w);color:var(--on-role-w)}
+#app.xp main .seg button.on[data-v="own"]{background:var(--role-p);color:var(--on-role-p)}
+#app.xp main .seg button.on::before{display:none}
+#app.xp main .tc-bar.bottom.todo{color:var(--md-error);font-weight:700}
+#app.xp main>p.small.muted{border-radius:20px;padding:14px 18px}
+#app.xp main hr.past-sep{margin-top:16px}
+#app.xp main .card.linkrow{min-height:60px;border-radius:24px;padding:12px 12px 12px 20px;background:var(--md-surface-container-low)}
+#app.xp main .card.linkrow .grow>b{font-weight:700}
+@media (prefers-reduced-motion:reduce){#app.xp main .seg button{transition:none}}
 /* 進入這一頁：卡片依序彈上來 */
 @keyframes xpRise{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:none}}
-#app.xp main.xp-enter .card.task{animation:xpRise .55s var(--xp-spring) both}
-#app.xp main.xp-enter .card.task:nth-child(2){animation-delay:.05s}
-#app.xp main.xp-enter .card.task:nth-child(3){animation-delay:.1s}
-#app.xp main.xp-enter .card.task:nth-child(4){animation-delay:.15s}
-#app.xp main.xp-enter .card.task:nth-child(n+5){animation-delay:.2s}
+#app.xp main.xp-enter #blist>.card.task{animation:xpRise .55s var(--xp-spring) both}  /* 所有案件：只有卡片彈上來，搜尋列不動 */
+#app.xp main.xp-enter #blist>.card.task:nth-child(2){animation-delay:.05s}
+#app.xp main.xp-enter #blist>.card.task:nth-child(3){animation-delay:.1s}
+#app.xp main.xp-enter #blist>.card.task:nth-child(4){animation-delay:.15s}
+#app.xp main.xp-enter #blist>.card.task:nth-child(n+5){animation-delay:.2s}
 @media (prefers-reduced-motion:reduce){
   #app.xp main.xp-enter .card.task{animation:none}
   #app.xp main .card.task,#app.xp .ftbtn{transition:none}
@@ -1749,7 +1768,8 @@ function filterChips(){
 /* 試做版（M3 Expressive）：所有案件頁的新樣式，可以在頁面最下面切回原版比較；選擇記在這台裝置 */
 const XP_KEY='swaptime-xp';
 let XP=(()=>{try{return localStorage.getItem(XP_KEY)!=='0';}catch(e){return true;}})();
-function xpPage(){return XP&&(ui.view==='detail'||(ui.view==='list'&&ui.tab==='browse'));}  /* 試做版目前套用在所有案件和案件詳情 */
+function xpOn(){return ui.view==='detail'||(ui.view==='list'&&(ui.tab==='browse'||ui.tab==='mine'));}  /* 試做版目前套用在所有案件、我的案件、案件詳情 */
+function xpPage(){return XP&&xpOn();}
 function browseView(){
   const m=me(),n=filterCount();
   return '<h1 class="vh">所有案件</h1>'+
@@ -2579,7 +2599,7 @@ function render(){
   else body=({browse:browseView,post:postView,mine:mineView,me:meView}[ui.tab]||browseView)();
   /* 示範工具只在原型裡用，放在每一頁內容的最下面，不佔標題欄 */
   const keepM=app.querySelector('.m-layer .sheet'),keepD=app.querySelector('.d-layer .sheet'),topM=keepM?keepM.scrollTop:0,topD=keepD?keepD.scrollTop:0;
-  app.innerHTML=headerView()+'<main>'+body+'<div class="demo-entry"><button class="btn ghost sm" data-act="openDemo">示範工具</button><span class="small muted">原型才有，正式版不會出現</span>'+(ui.view==='detail'||(ui.view==='list'&&ui.tab==='browse')?'<button class="btn ghost sm" data-act="xpToggle">'+(XP?'看原版':'看新版')+'</button>':'')+'</div></main>'+tabsView()+modalView()+dlgView();
+  app.innerHTML=headerView()+'<main>'+body+'<div class="demo-entry"><button class="btn ghost sm" data-act="openDemo">示範工具</button><span class="small muted">原型才有，正式版不會出現</span>'+(xpOn()?'<button class="btn ghost sm" data-act="xpToggle">'+(XP?'看原版':'看新版')+'</button>':'')+'</div></main>'+tabsView()+modalView()+dlgView();
   const k={p:[ui.view,ui.tab,ui.detailId,ui.meSub,ui.mineRole,ui.pastKind,ui.histSeg].join('|'),
     m:ui.modal?[ui.modal.type,ui.modal.step||0,ui.modal.title||''].join('|'):'',d:ui.dlg?ui.dlg.kind+'|'+ui.dlg.target:''};
   const pk=fxKeys||{p:k.p,m:'',d:''};  /* 第一次畫面不播換頁動畫，但第一次進入的介紹視窗會播 */
