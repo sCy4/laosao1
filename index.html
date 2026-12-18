@@ -403,7 +403,7 @@ label.btn{display:flex;align-items:center;justify-content:center}
    - 形狀：卡片 12px、標籤 8px、按鈕和分段按鈕全圓角、底部視窗和對話框 28px
    - 互動：可以按的地方有狀態層（滑過 8%），按下時有水波紋；動態用 M3 的 emphasized 曲線，換頁沒有特效
    - 圖示：Material Icons（程式裡 IC 的 SVG）；純裝飾的小圖示（身分標籤、箭頭、勾勾）用 CSS mask 畫
-   - 紅色（error）仍只有一種意思：需要你處理，或有未讀
+   - 紅色（error）仍只有一種意思：需要你回應，或有未讀
    ===================================================================== */
 :root{
   --md-primary:#00639c;--md-on-primary:#fff;--md-primary-container:#cfe5ff;--md-on-primary-container:#004a77;
@@ -539,7 +539,7 @@ main{padding-top:8px;gap:12px}
 .sec-head h1{font-size:24px;line-height:32px}
 .grp{gap:12px}
 .grp-h{margin:16px 0 0;font-size:18px;line-height:24px;font-weight:500;letter-spacing:0;color:var(--md-on-surface)}
-section[aria-label="需要處理"]>.grp-h{margin-top:8px}
+section[aria-label="需要回應"]>.grp-h{margin-top:8px}
 .grp-h .badge{display:none}
 .grp-h.sub{margin:8px 0 -4px;font-size:14px;line-height:20px;font-weight:500;letter-spacing:.1px;color:var(--md-primary)}
 /* 我的案件：沒有待辦時的一句話放在淺色容器裡，前面一個打勾圖示 */
@@ -622,7 +622,7 @@ main>h1.vh+p.small::before{--ic:var(--ic-checkCircle);color:var(--md-primary)}
 .tc-bar,.tc-bar.bottom{display:flex;align-items:center;gap:12px;min-height:40px;margin:12px -16px -12px;padding:8px 16px;
   border:0;border-top:1px solid var(--md-outline-variant);border-radius:0 0 12px 12px;background:transparent;
   font-size:14px;line-height:20px;font-weight:400;letter-spacing:.25px;color:var(--md-on-surface)}  /* 一般的狀態是黑字（使用者覺得灰字太淡）；輪到你是紅字 */
-.tc-bar.bottom.todo{background:transparent;color:var(--md-error);font-weight:500;border-top-color:var(--md-outline-variant)}  /* 輪到你：底部一行紅字（紅色只代表需要你處理），不做成像按鈕的膠囊 */
+.tc-bar.bottom.todo{background:transparent;color:var(--md-error);font-weight:500;border-top-color:var(--md-outline-variant)}  /* 輪到你：底部一行紅字（紅色只代表需要你回應），不做成像按鈕的膠囊 */
 .tc-bar.todo::after{content:"";flex:none;width:20px;height:20px;margin-right:-4px;background:currentColor;-webkit-mask:var(--ic-chev) center/contain no-repeat;mask:var(--ic-chev) center/contain no-repeat}
 .tc-dot{width:8px;height:8px;border-radius:50%;background:var(--md-error)}
 .card.task .tc-bar .grow{display:block}.tc-bar .nw{white-space:nowrap}  /* 一般的文字排版（「（還剩 2 天）」不從中間斷行，放不下才整段換到下一行） */
@@ -1056,7 +1056,7 @@ main>.btn[data-act="logout"]{display:flex;align-items:center;justify-content:fle
 .tc-tab::before,.sum-role::before{display:none}  /* 身分標籤不放房子和掃具圖示 */
 .tc-tab,.sum-role{padding:0 8px}
 .offer-full{margin-top:6px;font-size:12px;line-height:16px;font-weight:500;letter-spacing:.4px;color:var(--md-on-tertiary-container)}
-/* 狀態有更新：黃點（紅點仍只代表需要你處理或有未讀） */
+/* 狀態有更新：黃點（紅點仍只代表需要你回應或有未讀） */
 .upd-dot{flex:none;display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--upd)}
 nav.tabs .upd-dot.tab{position:absolute;top:12px;left:calc(50% - 26px);width:10px;height:10px;box-shadow:0 0 0 2px var(--md-surface-container)}
 .grp-h .upd-dot{width:10px;height:10px}
@@ -1242,7 +1242,7 @@ main>hr.past-sep+.card.linkrow{margin-top:4px;min-height:56px}
 #app.xp :is(main,.m-layer,.d-layer) .tc-bar.bottom.todo{color:var(--md-on-surface);font-weight:700}  /* 輪到你：紅點＋深色粗體字；只有很急的倒數膠囊是紅色 */
 #app.xp :is(main,.m-layer,.d-layer) .tc-bar.todo::after{display:none}  /* 整張卡片都能點，狀態列不另外放箭頭 */
 #app.xp :is(main,.m-layer,.d-layer) .tc-bar .grow{flex:1;min-width:0}
-#app.xp main>h1.vh+p.small.muted{border-radius:20px;padding:14px 18px}  /* 我的案件：「目前沒有需要你處理的事」 */
+#app.xp main>h1.vh+p.small.muted{border-radius:20px;padding:14px 18px}  /* 我的案件：「目前沒有需要你回應的事」 */
 #app.xp :is(main,.m-layer,.d-layer) hr.past-sep{margin-top:16px}
 #app.xp :is(main,.m-layer,.d-layer) .card.linkrow{min-height:60px;border-radius:24px;padding:12px 12px 12px 20px;background:var(--md-surface-container-low)}
 #app.xp :is(main,.m-layer,.d-layer) .card.linkrow .grow>b{font-weight:700}
@@ -1308,7 +1308,20 @@ main>hr.past-sep+.card.linkrow{margin-top:4px;min-height:56px}
 #app.xp .m-layer .f-foot{border-radius:28px 28px 0 0}
 #app.xp .moremenu{border-radius:20px;overflow:hidden}
 #app.xp #toast{border-radius:16px;font-weight:500}
-/* ---------- 第二輪（依評審建議）：數字膠囊、倒數膠囊、需要處理的精簡列、身分標籤放進卡片、頁尾 ---------- */
+/* ---------- 第三輪 ---------- */
+/* 卡片上「本體 陳怡君」後面同一排接標記 */
+.tc-who{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px}
+.tc-who .tagchip{max-width:100%}
+/* 通知第二行和需要回應的清單同格式 */
+.note .note-sub{margin-top:4px}
+/* 你的下一步（輪到你）：不再整片藍底，改成白底＋靛藍外框，標題用靛藍 */
+#app.xp :is(main,.m-layer,.d-layer) .card.next.act{background:var(--md-surface-container-lowest);color:var(--md-on-surface);--field-bg:var(--md-surface-container-lowest);box-shadow:inset 0 0 0 2px var(--md-primary)}
+#app.xp :is(main,.m-layer,.d-layer) .card.next.act>h2:first-child{color:var(--md-primary)}
+#app.xp :is(main,.m-layer,.d-layer) .card.next.act .small.muted,#app.xp :is(main,.m-layer,.d-layer) .card.next.act .card-hint{color:var(--md-on-surface-variant)}
+#app.xp :is(main,.m-layer,.d-layer) .card.next.act :is(.banner,.chosen){background:var(--md-surface-container-low)}
+#app.xp :is(main,.m-layer,.d-layer) .card.next.act .offer{border-top-color:var(--md-outline-variant)}
+#app.xp :is(main,.m-layer,.d-layer) .card.next.act .taglink.tg-custom{background:var(--md-primary-container)}
+/* ---------- 第二輪（依評審建議）：數字膠囊、倒數膠囊、需要回應的精簡列、身分標籤放進卡片、頁尾 ---------- */
 .cnt-pill{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:24px;margin-left:8px;padding:0 8px;border-radius:12px;background:var(--md-surface-container-highest);color:var(--md-on-surface-variant);font:700 13px/1 "Roboto","Noto Sans TC",sans-serif;vertical-align:middle}
 .grp-h{display:flex;align-items:center;flex-wrap:wrap}
 .grp-note{margin-left:auto;font-size:13px;line-height:20px;font-weight:500;color:var(--md-on-surface-variant)}
@@ -1362,7 +1375,7 @@ main>hr.past-sep+.card.linkrow{margin-top:4px;min-height:56px}
    顏色只分六種角色，每種只有一個意思：
    1 品牌色（深＋淺）：主要按鈕、目前分頁、連結、進度條、篩選已套用、有更新的點、注意事項框、自訂標記
    2 中性灰（同一個色調的幾階）：底色、卡片、線、字、日期方塊、性別標籤、自由出價
-   3 紅：需要你處理、未讀、錯誤、黑名單
+   3 紅：需要你回應、未讀、錯誤、黑名單
    4 綠：完成、可信賴
    5 本體色　6 替身色
    ===================================================================== */
@@ -1568,7 +1581,7 @@ function clearErr(el){const scope=el&&el.closest&&el.closest('.sheet,section,mai
 function ask(title,body,ok,fn,danger,cancel){ui.modal={type:'confirm',title,body,ok,danger:!!danger,cancel:cancel||'返回'};ui.pending=fn;}
 
 /* 待辦：只算「現在就能做、而且輪到你」的事 */
-/* 第二十五版：有未讀留言也算「需要處理」，打開案件讀過就移出 */
+/* 第二十五版：有未讀留言也算「需要回應」，打開案件讀過就移出 */
 function todoAny(t,id){return todo(t,id)||unread(t,id)>0;}
 function todo(t,id){
   const r=role(t,id),s=t.status;
@@ -1643,7 +1656,7 @@ function endedAt(t){return t.status==='closed'?t.closedAt:t.status==='cancelled'
 function canFail(t){return (t.status==='assigned'&&now()>=t.start)||(t.status==='done'&&!t.defaulted);}  /* 替身的「打掃未完成：案件失敗」：開工後到本體付款前 */
 function canEndNotDone(t){return payStage(t)&&!t.defaulted&&now()>=autoDoneAt(t);}  /* 第二十二版：替身很早就按了打掃完成，本體也要等開工時間結束 24 小時後才能按「打掃未完成：拒絕付款」 */  /* 本體在「驗收與付款」卡按「打掃未完成」：替身按了打掃完成（或自動算完成）之後、付款前；被標上賴帳後就不行了 */
 function photosGoneAt(t){return endedAt(t)+PHOTO_KEEP;}      /* 照片自動刪除 */
-/* 待辦的截止時間，用來排序「需要處理」 */
+/* 待辦的截止時間，用來排序「需要回應」 */
 function dueAt(t){
   const nu=S.me&&unread(t)?t.comments.find(c=>c.user!==S.me&&c.at>((t.seen||{})[S.me]||0)):null;if(nu)return nu.at;  /* 有未讀留言：排在最前面（從最早一則未讀算） */
   if(t.status==='pending'||t.status==='open')return t.start;
@@ -1757,7 +1770,7 @@ function tabsView(){
   const tabs=[['browse','所有案件',IC.lobby],['post','發案',IC.postTab],['mine','我的案件',IC.clip]];
   const cur=ui.tab==='me'?ui.lastTab:ui.tab;  /* 在「我的」時，保留從哪個分頁進來的高亮（和案件詳情一樣） */
   const badge=m?{mine:S.tasks.filter(t=>todoAny(t,m.id)).length}:{},upd=m?{mine:S.tasks.filter(t=>changed(t,m.id)).length}:{};
-  const al=k=>{const a=[];if(badge[k])a.push(badge[k]+' 件需要你處理');if(upd[k])a.push(upd[k]+' 件狀態有更新');return a.length?' aria-label="'+tabs.find(x=>x[0]===k)[1]+'，'+a.join('，')+'"':'';};
+  const al=k=>{const a=[];if(badge[k])a.push(badge[k]+' 件需要你回應');if(upd[k])a.push(upd[k]+' 件狀態有更新');return a.length?' aria-label="'+tabs.find(x=>x[0]===k)[1]+'，'+a.join('，')+'"':'';};
   return '<nav class="tabs n3">'+tabs.map(([k,l,ic])=>'<button class="'+(cur===k?'on':'')+'" data-act="tab" data-v="'+k+'"'+(ui.tab===k&&ui.view==='list'?' aria-current="page"':'')+al(k)+'>'+ic+'<span>'+l+'</span>'+(badge[k]?'<span class="badge">'+badge[k]+'</span>':'')+(upd[k]&&!badge[k]?'<span class="upd-dot tab" aria-hidden="true"></span>':'')+'</button>').join('')+'</nav>';
 }
 function gateView(tab){
@@ -1780,12 +1793,17 @@ function splitBar(txt){const m=/^(.*)（([^（）]*)）$/.exec(txt);return m?[m[
 /* 很急：輪到你處理、而且期限在 24 小時內（或已經過了）。只有很急的倒數才用紅色 */
 function dueSoon(t){if(!S.me||!todo(t,S.me))return false;const s=t.status,d=(s==='open'||s==='pending')?t.start:s==='assigned'?t.end:s==='paid'?payRemindAt(t):payStage(t)?defaultAt(t):null;return d!=null&&d-now()<D;}
 function duePill(t,txt){return txt?'<span class="tc-due'+(dueSoon(t)?' urgent':'')+'">'+esc(txt)+'</span>':'';}
-/* 我的案件最上面「需要處理」：精簡的一列（要做的事、身分、日期地點、倒數），完整卡片在下面「我的全部案件」 */
+/* 我的案件最上面「需要回應」：精簡的一列（要做的事、身分、日期地點、倒數），完整卡片在下面「我的全部案件」 */
+/* 案件的一行資訊：身分標籤＋開工日期時間・地點（需要回應的清單和通知共用） */
+function caseLine(t){
+  const id=S.me,r=!id?'':t.poster===id?'p':(t.assignee===id||!!offerOf(t,id))?'w':'';
+  return (r?'<span class="tr-role '+(r==='p'?'is-poster':'is-worker')+'">'+(r==='p'?'我是本體':'我是替身')+'</span>':'')+'<span class="tr-when">'+mdw(new Date(t.start))+' '+hhmm(t.start)+'・'+esc(t.building)+'</span>';
+}
 function todoRow(t){
   const nu=unread(t),td=todo(t,S.me),own=t.poster===S.me,sp=splitBar(barText(t,S.me)),act=nu&&!td?nu+' 則未讀留言':sp[0];
   return '<button class="todo-row'+(dueSoon(t)?' urgent':'')+'" data-act="open" data-id="'+t.id+'"><span class="tc-dot" aria-hidden="true"></span>'+
     '<span class="tr-main"><span class="tr-top"><b class="tr-act">'+esc(act)+(nu&&td?'<span class="tr-nu">・'+nu+' 則未讀留言</span>':'')+'</b>'+duePill(t,nu&&!td?'':sp[1])+'</span>'+
-    '<span class="tr-sub"><span class="tr-role '+(own?'is-poster':'is-worker')+'">'+(own?'我是本體':'我是替身')+'</span><span class="tr-when">'+mdw(new Date(t.start))+' '+hhmm(t.start)+'・'+esc(t.building)+'</span></span></span>'+
+    '<span class="tr-sub">'+caseLine(t)+'</span></span>'+
     '<span class="tr-chev" aria-hidden="true"></span></button>';  /* 第二行只寫開工時間（放得下一行），完整時間在下面的卡片和詳情頁 */
 }
 function cntPill(n){return '<span class="cnt-pill">'+n+'<span class="vh"> 件</span></span>';}
@@ -1798,15 +1816,15 @@ function taskCard(t,opt){
   const roleTag=!S.me?'':own?'我是本體':(t.assignee===S.me||!!offerOf(t,S.me))?'我是替身':'';
   let bar='';
   const up=!td&&(changed(t,S.me)||(ui.meSub==='past'&&ui.view==='list'&&(ui.pastNew||[]).indexOf(t.id)>=0));  /* 第三十六版：過去的案件裡剛結束的那幾件，這次打開時橫條前面有藍點（和其他「有更新」一樣） */  /* 狀態有更新：橫條前面一個黃點 */
-  if(opt.bar||myBid)bar='<div class="tc-bar bottom'+(td?' todo':'')+(td&&dueSoon(t)?' urgent':'')+(up?' upd':'')+'">'+(td?'<span class="tc-dot" aria-hidden="true"></span>':'')+(up?'<span class="upd-dot" aria-hidden="true"></span>':'')+'<span class="grow">'+(td?'<span class="vh">需要你處理：</span>':'')+(up?'<span class="vh">狀態有更新：</span>':'')+(nu?nu+' 則未讀留言':esc(splitBar(barText(t,S.me))[0]))+'</span>'+(nu?'':duePill(t,splitBar(barText(t,S.me))[1]))+'</div>';  /* 有未讀留言時，橫條先寫幾則未讀（讀過就回到原本的句子） */  /* 「（還剩 2 天）」不從中間斷行 */
+  if(opt.bar||myBid)bar='<div class="tc-bar bottom'+(td?' todo':'')+(td&&dueSoon(t)?' urgent':'')+(up?' upd':'')+'">'+(td?'<span class="tc-dot" aria-hidden="true"></span>':'')+(up?'<span class="upd-dot" aria-hidden="true"></span>':'')+'<span class="grow">'+(td?'<span class="vh">需要你回應：</span>':'')+(up?'<span class="vh">狀態有更新：</span>':'')+(nu?nu+' 則未讀留言':esc(splitBar(barText(t,S.me))[0]))+'</span>'+(nu?'':duePill(t,splitBar(barText(t,S.me))[1]))+'</div>';  /* 有未讀留言時，橫條先寫幾則未讀（讀過就回到原本的句子） */  /* 「（還剩 2 天）」不從中間斷行 */
   const rk=own?'is-poster':roleTag?'is-worker':'',boss=t.assignee===S.me&&S.me&&t.status!=='pending'?u(t.poster):null;
   return '<div class="card task'+(rk?' '+rk:'')+'">'+(roleTag?'<span class="tc-tab">'+roleTag+'</span>':'')+
     '<button class="tc-open" data-act="open" data-id="'+t.id+'" aria-label="查看 '+dateLabel(t)+esc(t.building)+' 的案件"></button>'+
     '<div class="tc-body"><div class="tc-date"><span class="tc-d">'+cardDate(t)+'</span><span class="tc-time">'+cardTime(t)+'</span></div>'+
     '<div class="tc-row"><div class="tc-main">'+
-      '<div class="tc-place">'+esc(t.building)+'</div>'+(boss?'<div class="tc-who">本體 '+esc(boss.name)+'</div>':'')+
+      '<div class="tc-place">'+esc(t.building)+'</div>'+(boss?'<div class="tc-who"><span>本體 '+esc(boss.name)+'</span>'+(tagOf(t.poster)?tagChip(tagOf(t.poster)):'')+'</div>':'')+
       (t.gender==='不限'?'':'<div class="tc-g">'+genderText(t.gender)+'</div>')+
-      (S.me&&!own&&tagOf(t.poster)?'<div class="tc-tag">'+tagChip(tagOf(t.poster))+'</div>':'')+  /* 第三十一版：標記過的本體，標記放在左邊文字最下面（放右邊像價格的備註）；黑名單也照樣顯示 */
+      (S.me&&!own&&!boss&&tagOf(t.poster)?'<div class="tc-tag">'+tagChip(tagOf(t.poster))+'</div>':'')+  /* 第三十一版：標記過的本體，標記放在左邊文字最下面（放右邊像價格的備註）；黑名單也照樣顯示 */
     '</div><div class="tc-side"><div class="tc-bottom">'+
       '<span class="price">'+(price?ntd(price):'<span class="muted">自由出價</span>')+'</span></div></div></div></div>'+
     bar+'</div>';  /* 第二十四版：拿掉卡片底部的賴帳（被標上時還沒開工的案件都取消了，也不能再發案） */
@@ -1898,7 +1916,7 @@ function sortSheet(){
     return '<button class="opt-row'+(on?' on':'')+'" role="radio" aria-checked="'+on+'" data-act="pickSort" data-k="'+k+'" data-v="'+dir+'"><span>'+l+'</span>'+(on?'<span class="tm-check">✓</span>':'')+'</button>';}).join('')+'</div>';
 }
 
-/* 我的案件：上方「需要處理」不分身分；下方用「我是替身／我是本體」切換，依狀態分組 */
+/* 我的案件：上方「需要回應」不分身分；下方用「我是替身／我是本體」切換，依狀態分組 */
 /* 第三十五版（使用者決定）：完成或取消的案件直接放到「過去的案件」，不再留在我的案件、也不加藍點；
    還沒看過的件數用紅色數字寫在「過去的案件」那一列，點進去就算看過，並自動切到、捲到最近結束的那一件 */
 function changedEnd(t,id){const s=(t.stSeen||{})[id];return s!==undefined&&s<(t.stN||0);}
@@ -1922,23 +1940,21 @@ function mineGroups(id){
 function mineView(){
   const id=S.me,G=mineGroups(id);
   const todos=S.tasks.filter(t=>todoAny(t,id)).sort((a,b)=>dueAt(a)-dueAt(b));
-  const cnt=k=>S.tasks.filter(t=>G[k].some(g=>g[1](t))).length,updK=k=>S.tasks.some(t=>G[k].some(g=>g[1](t))&&changed(t,id));
+  /* 第三十七版（使用者決定）：拿掉「我是替身／我是本體」切換，案件不多，放在一起用卡片上的身分標籤分辨 */
+  const inG=(gi,t)=>G.work[gi][1](t)||G.own[gi][1](t);
+  const all=S.tasks.filter(t=>G.work.some((g,gi)=>inG(gi,t)));
+  const upd=all.some(t=>changed(t,id));
   const dot=on=>on?'<span class="upd-dot" aria-hidden="true"></span><span class="vh">（有狀態更新）</span>':'';
-  if(!ui.mineRole)ui.mineRole=(updK('own')&&!updK('work'))||(!cnt('work')&&cnt('own'))?'own':'work';  /* 有狀態更新的那一邊先打開 */
-  const k=ui.mineRole;
-  const groups=G[k].map(([title,fn],gi)=>{const list=S.tasks.filter(fn).sort((a,b)=>a.start-b.start);
+  const groups=G.work.map(([title],gi)=>{const list=S.tasks.filter(t=>inG(gi,t)).sort((a,b)=>a.start-b.start);
     return list.length?'<section class="grp"><h3 class="grp-h sub" data-n="0'+(gi+1)+'">'+title+cntPill(list.length)+'</h3>'+list.map(t=>taskCard(t,{bar:true})).join('')+'</section>':'';}).join('');
-  const none=k==='work'
-    ?'<div class="empty"><b>你目前沒有當替身的案件</b><span class="small">出價後的案件會出現在這裡。</span><button class="btn ghost sm" data-act="tab" data-v="browse">去看看有哪些案件</button></div>'
-    :'<div class="empty"><b>你目前沒有當本體的案件</b><span class="small">填好日期、時間和地點就能發案。</span><button class="btn ghost sm" data-act="newPost">發案</button></div>';
+  const none='<div class="empty"><b>你目前沒有進行中的案件</b><span class="small">出價或發案後，案件會出現在這裡。</span><span class="row" style="gap:8px;justify-content:center"><button class="btn ghost sm" data-act="tab" data-v="browse">去看看有哪些案件</button><button class="btn ghost sm" data-act="newPost">發案</button></span></div>';
   return '<h1 class="vh">我的案件</h1>'+
   (todos.length
-    ?'<section class="grp" aria-label="需要處理"><h2 class="grp-h">需要處理'+cntPill(todos.length)+'<span class="grp-note">依期限排序</span></h2><div class="todo-list">'+todos.map(todoRow).join('')+'</div></section>'
-    :'<p class="small muted">目前沒有需要你處理的事。</p>')+
-  '<h2 class="grp-h">我的全部案件'+cntPill(S.tasks.filter(t=>G.work.some(g=>g[1](t))||G.own.some(g=>g[1](t))).length)+dot(updK('work')||updK('own'))+'</h2>'+
-  '<div class="seg" role="tablist">'+[['work','我是替身'],['own','我是本體']].map(([v,l])=>'<button role="tab" aria-selected="'+(k===v)+'" class="'+(k===v?'on':'')+'" data-act="seg" data-k="mineRole" data-v="'+v+'">'+l+'<span class="muted small">（'+cnt(v)+'）</span>'+dot(updK(v))+'</button>').join('')+'</div>'+
+    ?'<section class="grp" aria-label="需要回應"><h2 class="grp-h">需要回應'+cntPill(todos.length)+'</h2><div class="todo-list">'+todos.map(todoRow).join('')+'</div></section>'
+    :'<p class="small muted">目前沒有需要你回應的事。</p>')+
+  '<h2 class="grp-h">我的全部案件'+cntPill(all.length)+dot(upd)+'</h2>'+
   (groups||none)+
-  /* 第十八版：我的案件最下面也能到過去的案件；第二十二版：上面加一條分隔線，看得出不是案件列表的一部分 */
+  /* 第十八版：我的案件最下面也能到過去的案件 */
   '<hr class="past-sep">'+pastRow('past');
 }
 
@@ -2104,7 +2120,7 @@ function notesSheet(){
   return '<div class="row between"><h2>通知</h2><button class="btn ghost sm" data-act="close">關閉</button></div>'+
     (list.length?'<div class="notes">'+list.map(n=>{const t=n.taskId?T(n.taskId):null;
       return '<button class="note'+(fresh.indexOf(n.id)>=0?' new':'')+'" data-act="openNote" data-id="'+n.id+'"><span class="note-top"><span class="note-txt">'+esc(n.text)+'</span><span class="note-ago">'+ago(n.at)+'</span></span>'+
-        (t?'<span class="note-case">'+esc(label(t))+'</span>':'')+'</button>';  /* 第十八版：通知的時間放在第一行右邊；第二行前面標「案件」，看得出那是案件的日期時間 */}).join('')+'</div>'
+        (t?'<span class="tr-sub note-sub">'+caseLine(t)+'</span>':'')+'</button>';  /* 第十八版：通知的時間放在第一行右邊；第二行前面標「案件」，看得出那是案件的日期時間 */}).join('')+'</div>'
       :'<p class="small muted">目前沒有通知。</p>');
 }
 function sweep(){
