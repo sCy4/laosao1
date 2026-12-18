@@ -1308,6 +1308,15 @@ main>hr.past-sep+.card.linkrow{margin-top:4px;min-height:56px}
 #app.xp .m-layer .f-foot{border-radius:28px 28px 0 0}
 #app.xp .moremenu{border-radius:20px;overflow:hidden}
 #app.xp #toast{border-radius:16px;font-weight:500}
+/* ---------- 第四輪 ---------- */
+/* 發案頁：不要灰底卡片，欄位直接放在頁面上 */
+#app.xp :is(main,.m-layer,.d-layer) form[data-form="post"].card{background:transparent;box-shadow:none;padding:0}
+/* 收到的出價：標記緊接在名字右邊、寬度縮短；「選擇」改成淺靛藍底的按鈕 */
+.offer-row .tagwrap{justify-self:start;max-width:min(100%,9em)}
+.offer-row .tagwrap .taglink{max-width:100%}
+#app.xp :is(main,.m-layer,.d-layer) .offer .btn.sm{min-width:72px;background:var(--md-primary-container);color:var(--md-on-primary-container);font-weight:700}
+/* 窄手機：詳情頁摘要卡右上角的身分標籤會壓到時間，時間往下移一點 */
+@media (max-width:380px){#app.xp :is(main,.m-layer,.d-layer) .sum-top:has(.sum-role) .sum-time{padding-top:28px}}
 /* ---------- 第三輪 ---------- */
 /* 卡片上「本體 陳怡君」後面同一排接標記 */
 .tc-who{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px}
@@ -1427,8 +1436,8 @@ const BUILDINGS=['第一宿舍','第二宿舍','第三宿舍','第四宿舍','�
 const GENDERS=['不限','限男生','限女生'];
 const BANKS={'004':'臺灣銀行','013':'國泰世華','700':'中華郵政','808':'玉山銀行','812':'台新銀行','822':'中國信託'};
 /* 狀態名稱：全站只用這一套（用詞表見 CLAUDE.md） */
-const ST={open:{label:'媒合',cls:'s-open'},pending:{label:'等待替身確認',cls:'s-wait'},assigned:{label:'等待開工',cls:'s-assigned'},done:{label:'等待驗收',cls:'s-wait'},confirmed:{label:'等待付款',cls:'s-wait'},paid:{label:'等待確認收款',cls:'s-wait'},closed:{label:'已完成',cls:'s-good'},cancelled:{label:'已取消',cls:'s-off'}};
-const STEPS=['媒合','進行中','驗收與付款','完成'];  /* 第二十一版：驗收和付款合併成一步 */
+const ST={open:{label:'媒合中',cls:'s-open'},pending:{label:'等待替身確認',cls:'s-wait'},assigned:{label:'等待開工',cls:'s-assigned'},done:{label:'等待驗收',cls:'s-wait'},confirmed:{label:'等待付款',cls:'s-wait'},paid:{label:'等待確認收款',cls:'s-wait'},closed:{label:'已完成',cls:'s-good'},cancelled:{label:'已取消',cls:'s-off'}};
+const STEPS=['媒合中','進行中','驗收與付款','完成'];  /* 第二十一版：驗收和付款合併成一步 */
 const SORTS=[['created','desc','發布時間：新到舊'],['created','asc','發布時間：舊到新'],['price','desc','標價：高到低'],['price','asc','標價：低到高'],['start','asc','開工時間：近到遠'],['start','desc','開工時間：遠到近']];
 const IDX={open:0,pending:0,assigned:1,done:2,confirmed:2,paid:2,closed:3};
 const YEARS=['大一','大二','大三','大四','大五以上','碩一','碩二','博士班'];
@@ -1806,7 +1815,7 @@ function todoRow(t){
     '<span class="tr-sub">'+caseLine(t)+'</span></span>'+
     '<span class="tr-chev" aria-hidden="true"></span></button>';  /* 第二行只寫開工時間（放得下一行），完整時間在下面的卡片和詳情頁 */
 }
-function cntPill(n){return '<span class="cnt-pill">'+n+'<span class="vh"> 件</span></span>';}
+function cntPill(n){return '（'+n+'）';}  /* 第三十八版（使用者決定）：數量和「收到的出價（2）」一樣用括號，不用圓點 */
 function taskCard(t,opt){
   opt=opt||{};
   const nu=unread(t),td=todo(t,S.me)||nu>0,own=t.poster===S.me;
@@ -1926,12 +1935,12 @@ function pastRow(act){const n=unseenEnded(S.me).length;return '<button class="ca
 function mineGroups(id){
   return {
     work:[
-      ['媒合',t=>(t.status==='open'||t.status==='pending')&&t.poster!==id&&!!offerOf(t,id)],
+      ['媒合中',t=>(t.status==='open'||t.status==='pending')&&t.poster!==id&&!!offerOf(t,id)],
       ['進行中',t=>t.assignee===id&&t.status==='assigned'],
       ['驗收與付款',t=>t.assignee===id&&(t.status==='paid'||(payStage(t)&&!t.defaulted))]
     ],
     own:[
-      ['媒合',t=>t.poster===id&&(t.status==='open'||t.status==='pending')],
+      ['媒合中',t=>t.poster===id&&(t.status==='open'||t.status==='pending')],
       ['進行中',t=>t.poster===id&&t.status==='assigned'],
       ['驗收與付款',t=>t.poster===id&&['done','confirmed','paid'].includes(t.status)]
     ]
@@ -2246,7 +2255,7 @@ function offerRow(t,o,i,canChoose){
   /* 已接滿的替身：左邊標記下面註明，但不擋本體選（替身可能為了這件取消別的案件） */
   /* 第二十九版：標記和姓名同一排、靠右；出價在最右邊，和摘要卡的本體標價對齊，「選這位」在出價下面 */
   return '<div class="offer"><div class="row between offer-row"><div class="grow">'+idBlock(x)+(g?tagLine(x.id,'替身'):'')+(full?'<div class="offer-full">已達到同時最多接 '+MAX_JOBS+' 件的限制</div>':'')+'</div>'+
-    '<div class="offer-side"><span class="price">'+ntd(o.price)+'</span>'+(canChoose?'<button class="btn sm" data-act="choose" data-id="'+t.id+'" data-oid="'+o.id+'">選這位</button>':'')+'</div></div></div>';
+    '<div class="offer-side"><span class="price">'+ntd(o.price)+'</span>'+(canChoose?'<button class="btn sm" data-act="choose" data-id="'+t.id+'" data-oid="'+o.id+'">選擇</button>':'')+'</div></div></div>';
 }
 /* ---------- 案件詳情 ----------
    由上到下：進度條（只有當事人）→ 摘要 → 你的下一步 → 留言板 → 對方資訊 → 取消或退出 */
@@ -2320,7 +2329,7 @@ function nextStep(t,r){
   const m=me(),w=t.assignee?u(t.assignee):null;
   const card=(title,body,act,hint)=>'<section class="card next'+(act?' act':'')+'">'+(title?'<h2>'+title+'</h2>':'')+body+(hint?'<p class="small muted card-hint">'+hint+'</p>':'')+'</section>';  /* hint：卡片最下面的提示字（第二十六版；第二十七版放進卡片裡，才看得出是說明哪一步） */
   if(t.status==='open'){
-    if(r==='poster')return card('收到的出價（'+t.offers.length+'）',(t.offers.length?'<p class="np-lead">請選擇你的替身</p>':'')+(t.matchNote?'<div class="banner warn">'+esc(t.matchNote)+'</div>':'')+
+    if(r==='poster')return card('收到的出價（'+t.offers.length+'）',(t.offers.length?'<p class="np-lead">選出你的替身</p>':'')+(t.matchNote?'<div class="banner warn">'+esc(t.matchNote)+'</div>':'')+
       (t.offers.length?'<div>'+t.offers.slice().sort((a,b)=>a.price-b.price).map((o,i)=>offerRow(t,o,i,true)).join('')+'</div>':'<p class="small muted">還沒有人出價。</p>'),t.offers.length>0);
     if(!m)return card('接案','<button class="btn block" data-act="login" data-why="登入後才能出價或接受本體標價。">登入後出價</button>',true,'本體將從所有出價者中選擇替身。');
     const mine=offerOf(t,m.id),took=mine&&t.budget&&mine.price===t.budget,full=jobsFull(m.id),ok=genderOk(t,m)&&hasPay(m)&&!full;
