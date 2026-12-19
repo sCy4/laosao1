@@ -717,7 +717,7 @@ form[data-form="post"].card{--field-bg:var(--md-surface)}
 .sheet.dlg{--field-bg:var(--md-surface-container-high)}
 .field:has(>:is(input,select,textarea,.mail-in):focus-within)>label{color:var(--md-primary)}
 .field>label{transition:top .15s var(--md-ease),font-size .15s var(--md-ease),line-height .15s var(--md-ease)}
-.field.k-empty:not(:focus-within)>label{top:16px;left:13px;font-size:16px;line-height:24px;letter-spacing:.15px;background:transparent;color:var(--md-on-surface-variant)}
+.field.k-empty-off:not(:focus-within)>label{top:16px;left:13px;font-size:16px;line-height:24px;letter-spacing:.15px;background:transparent;color:var(--md-on-surface-variant)}
 .field>.small,.two+p.small{padding-left:16px;font-size:12px;line-height:16px;letter-spacing:.4px}
 .field>.ferr{padding-left:16px}
 /* 日期、時間欄（按了打開選擇視窗）：和輸入框一樣的填色框 */
@@ -1273,7 +1273,7 @@ main>hr.past-sep+.card.linkrow{margin-top:4px;min-height:56px}
 #app.xp :is(main,.m-layer,.d-layer) .field>:is(input,select,textarea,.dt-btn,.mail-in){border-radius:14px;background:var(--md-surface-container-lowest)}  /* 全站的輸入框：圓角加大、白底 */
 #app.xp :is(main,.m-layer,.d-layer) .card:not(.task)>form,#app.xp :is(main,.m-layer,.d-layer) section.card:has(>form){gap:16px}
 #app.xp :is(main,.m-layer,.d-layer) .field:has(>:is(input,select,textarea,.dt-btn,.mail-in))>:is(label,.lbl){border-radius:6px;background:var(--md-surface-container-lowest)}
-#app.xp :is(main,.m-layer,.d-layer) .field.k-empty:not(:focus-within)>label{background:transparent}
+
 /* 男／女這種選一個的按鈕：和分段切換一樣，兩顆分開的膠囊 */
 #app.xp :is(main,.m-layer,.d-layer) .checks{height:48px;gap:4px;border:0;border-radius:0;overflow:visible}
 #app.xp :is(main,.m-layer,.d-layer) .checks label{border:0;border-radius:24px;background:var(--md-surface-container-high);font-size:15px;font-weight:700;transition:border-radius .4s var(--xp-spring),background-color .2s}
@@ -1308,6 +1308,15 @@ main>hr.past-sep+.card.linkrow{margin-top:4px;min-height:56px}
 #app.xp .m-layer .f-foot{border-radius:28px 28px 0 0}
 #app.xp .moremenu{border-radius:20px;overflow:hidden}
 #app.xp #toast{border-radius:16px;font-weight:500}
+/* ---------- 第五輪 ---------- */
+/* 提示字（placeholder）用較淺的灰，和填進去的深色字分得出來 */
+#app :is(input,textarea)::placeholder,#app .pc-input input::placeholder{color:var(--md-outline);opacity:1}
+/* 沒填好的欄位：點進去打字時外框和欄位名稱仍是紅色，直到填了東西 */
+#app :is(main,.m-layer,.d-layer) :is(input,textarea)[aria-invalid="true"],#app :is(main,.m-layer,.d-layer) :is(input,textarea)[aria-invalid="true"]:focus{border-color:var(--md-error);box-shadow:inset 0 0 0 2px var(--md-error)}
+#app :is(main,.m-layer,.d-layer) .field:has(>[aria-invalid="true"])>label{color:var(--md-error)}
+/* 替身性別沒選：三個選項外框變紅 */
+.field:has(>.ferr) .checks label{box-shadow:inset 0 0 0 1px var(--md-error)}
+.field .checks~.ferr{padding-left:16px}
 /* ---------- 第四輪 ---------- */
 /* 發案頁：不要灰底卡片，欄位直接放在頁面上 */
 #app.xp :is(main,.m-layer,.d-layer) form[data-form="post"].card{background:transparent;box-shadow:none;padding:0}
@@ -1586,7 +1595,21 @@ function ferr(el,msg){
   p.scrollIntoView({block:'nearest'});
   return false;
 }
-function clearErr(el){const scope=el&&el.closest&&el.closest('.sheet,section,main');if(!scope||!scope.querySelector('.ferr'))return;scope.querySelectorAll('.ferr').forEach(x=>x.remove());scope.querySelectorAll('[aria-invalid="true"]').forEach(x=>x.removeAttribute('aria-invalid'));}
+/* 一次標出好幾個欄位的錯誤：每個欄位下面一行紅字、外框變紅；畫面捲到第一個（不被上方標題列擋住），游標放進去 */
+function ferrs(list){
+  const scope=list[0][0].closest('.sheet,section,main')||document;
+  scope.querySelectorAll('.ferr').forEach(x=>x.remove());scope.querySelectorAll('[aria-invalid="true"]').forEach(x=>x.removeAttribute('aria-invalid'));
+  list.forEach(([el,msg],i)=>{const box=el.closest('.field');const p=document.createElement('p');p.className='ferr';if(!i)p.setAttribute('role','alert');p.textContent=msg;(box||el).appendChild(p);
+    if(el.matches('input:not([type=radio]),textarea'))el.setAttribute('aria-invalid','true');});
+  const first=list[0][0],box=first.closest('.field')||first;
+  box.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+  try{first.focus({preventScroll:true});}catch(x){}
+  return false;
+}
+function clearErr(el){
+  /* 只清掉正在改的那一欄（其他欄位的錯誤留著，填完一個看得到還剩哪些） */
+  const fb=el&&el.closest&&el.closest('form[data-form="post"] .field');if(fb){fb.querySelectorAll(':scope>.ferr').forEach(x=>x.remove());fb.querySelectorAll('[aria-invalid="true"]').forEach(x=>x.removeAttribute('aria-invalid'));fb.classList.remove('has-err');return;}
+const scope=el&&el.closest&&el.closest('.sheet,section,main');if(!scope||!scope.querySelector('.ferr'))return;scope.querySelectorAll('.ferr').forEach(x=>x.remove());scope.querySelectorAll('[aria-invalid="true"]').forEach(x=>x.removeAttribute('aria-invalid'));}
 function ask(title,body,ok,fn,danger,cancel){ui.modal={type:'confirm',title,body,ok,danger:!!danger,cancel:cancel||'返回'};ui.pending=fn;}
 
 /* 待辦：只算「現在就能做、而且輪到你」的事 */
@@ -2757,6 +2780,7 @@ function render(){
   fixNotes();
   document.querySelectorAll('.cmts').forEach(c=>{c.scrollTop=c.scrollHeight;});
   fitBtns();
+  {const m=document.querySelector('.tagmenu');if(m){const r=m.getBoundingClientRect(),W=document.documentElement.clientWidth,pad=12;let dx=0;if(r.right>W-pad)dx=W-pad-r.right;if(r.left+dx<pad)dx=pad-r.left;if(dx)m.style.transform='translateX('+Math.round(dx)+'px)';}}  /* 第三十九版：標記選單一律留在畫面內（收到的出價裡標記靠左，原本會超出左邊） */
   if(ui.tagScroll){ui.tagScroll=false;const m=document.querySelector('.tagmenu');if(m)m.scrollIntoView({block:'nearest'});}  /* 打開標記選單時，捲到整個選單都看得到 */
   if(ui.tagCustom){const i=document.querySelector('.tm-custom input');if(i&&document.activeElement!==i)i.focus();}
   const af=document.querySelector('.sheet [data-autofocus]');if(af&&document.activeElement!==af){try{af.focus({preventScroll:true});}catch(x){}}
@@ -2927,11 +2951,13 @@ const F={
     const start=new Date(pf.date+'T'+pf.start).getTime(),end=new Date(pf.date+'T'+pf.end).getTime();
     if(!(end>start))return ferr(f.querySelector('[data-w="end"]'),'結束時間要晚於開工時間');
     if(!(start>now()+POST_LEAD))return ferr(f.querySelector('[data-w="start"]'),'開工時間至少要在 1 小時後');
-    if(!v(f,'building'))return ferr(f.elements.building,'請填地點');
-    if(!v(f,'meet'))return ferr(f.elements.meet,'請填集合位置');
-    const g=f.querySelector('input[name=gender]:checked');if(!g)return ferr(f.elements.gender,'請選擇替身性別');
-    const bs=v(f,'budget');let budget=null;
-    if(bs){budget=Math.round(Number(bs));if(!priceOk(budget))return ferr(f.elements.budget,'標價請在 NT$ '+money(PRICE_MIN)+' 到 '+money(PRICE_MAX)+' 之間');}
+    /* 第三十九版：一次檢查全部欄位，每個沒填好的欄位下面都寫原因，畫面捲到第一個 */
+    const bad=[],g=f.querySelector('input[name=gender]:checked'),bs=v(f,'budget');let budget=null;
+    if(!v(f,'building'))bad.push([f.elements.building,'請填地點']);
+    if(!v(f,'meet'))bad.push([f.elements.meet,'請填集合位置']);
+    if(!g)bad.push([f.querySelector('input[name=gender]'),'請選擇替身性別']);
+    if(bs){budget=Math.round(Number(bs));if(!priceOk(budget))bad.push([f.elements.budget,'標價請在 NT$ '+money(PRICE_MIN)+' 到 '+money(PRICE_MAX)+' 之間']);}
+    if(bad.length)return ferrs(bad);
     /* 案件發布後不能修改，所以先給本體看一次摘要，確認後才發布 */
     ui.postDraft={building:v(f,'building'),meet:v(f,'meet'),gender:g.value,start,end,budget,note:v(f,'note')};ui.modal={type:'postConfirm'};
   },
